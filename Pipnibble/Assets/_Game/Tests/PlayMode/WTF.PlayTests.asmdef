@@ -1,0 +1,9 @@
+{
+  "name": "WTF.PlayTests",
+  "rootNamespace": "WTF.PlayTests",
+  "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "WTF.Core", "WTF.Data", "WTF.Presentation", "WTF.UI", "WTF.App"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

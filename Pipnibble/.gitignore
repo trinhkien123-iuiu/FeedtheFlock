@@ -1,0 +1,59 @@
+# Unity-generated folders (this file belongs beside Assets/ and ProjectSettings/)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Build output
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.unitypackage
+/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/*_BurstDebugInformation_DoNotShip/
+
+# Unity crash reports and local captures
+sysinfo.txt
+/crashlytics-build.properties
+
+# Generated IDE projects and local settings
+/.vs/
+/.idea/
+/.vscode/
+/.gradle/
+/.consulo/
+/.mcp.json
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Operating-system temporary files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*~
+
+# Keep Assets/, Packages/, ProjectSettings/, and Unity .meta files tracked.
+# Plugin DLLs and source art are intentionally not ignored.

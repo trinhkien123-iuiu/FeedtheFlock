@@ -1,0 +1,7 @@
+{
+  "name": "WTF.Editor",
+  "rootNamespace": "WTF.Editor",
+  "references": ["WTF.Core", "WTF.Data", "WTF.Presentation", "WTF.App"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

@@ -1,0 +1,7 @@
+{
+  "name": "WTF.Data",
+  "rootNamespace": "WTF.Data",
+  "references": ["WTF.Core"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

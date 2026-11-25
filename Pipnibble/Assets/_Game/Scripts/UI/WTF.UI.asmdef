@@ -1,0 +1,12 @@
+{
+  "name": "WTF.UI",
+  "rootNamespace": "WTF.UI",
+  "references": [
+    "WTF.Core",
+    "WTF.Data",
+    "WTF.Presentation",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ],
+  "autoReferenced": true
+}

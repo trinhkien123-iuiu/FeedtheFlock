@@ -1,0 +1,16 @@
+# APK and Android build archives
+*.apk
+*.aab
+
+# Extracted game projects and unpacked data
+/export/
+/export_primary/
+/unpacked/
+/prototype/
+/docs/
+AssetRipper_*.log
+
+# Operating-system temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini

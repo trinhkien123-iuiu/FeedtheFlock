@@ -1,0 +1,6 @@
+{
+  "name": "WTF.App",
+  "rootNamespace": "WTF.App",
+  "references": ["WTF.Core", "WTF.Data", "WTF.Presentation", "WTF.UI"],
+  "autoReferenced": true
+}
