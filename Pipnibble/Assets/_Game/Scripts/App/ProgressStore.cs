@@ -6,6 +6,21 @@ namespace WTF.App
     public sealed class ProgressStore
     {
         private const string LevelKey = "wtf.level";
+        private const string CoinsKey = "wtf.coins";
+
+        /// <summary>Xu tặng lần đầu mở game.</summary>
+        public const int StartCoins = 100;
+
+        public int Coins => PlayerPrefs.GetInt(CoinsKey, StartCoins);
+
+        /// <summary>Cộng xu, trả về số xu mới.</summary>
+        public int AddCoins(int amount)
+        {
+            var coins = Mathf.Max(0, Coins + amount);
+            PlayerPrefs.SetInt(CoinsKey, coins);
+            PlayerPrefs.Save();
+            return coins;
+        }
 
         public int CurrentLevelIndex
         {

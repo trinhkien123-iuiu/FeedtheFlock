@@ -12,11 +12,14 @@ using WTF.Presentation.Util;
 
 namespace WTF.Presentation.Flow
 {
+    /// <summary>Cảm xúc ếch muốn khoe (thứ tự khớp bộ icon trong EmoteSet).</summary>
+    public enum FrogMood { Smug, Shock, Angry, Cry, Wink, Yummy }
+
     /// <summary>
     /// Diễn lại danh sách sự kiện Core trả về sau mỗi lần chạm. Không tự quyết định luật —
     /// chỉ biến <see cref="IGameEvent"/> thành chuyển động / animation / âm thanh.
-    /// Nhiều lần chạm có thể diễn song song; hành động của cùng một con chim xếp hàng qua cờ Busy,
-    /// còn chim ăn thì chờ hạt cùng màu chạm đáy rồi mổ dần (PeckLoop).
+    /// Nhiều lần chạm có thể diễn song song; hành động của cùng một con ếch xếp hàng qua cờ Busy,
+    /// còn ếch ăn thì chờ hạt cùng màu chạm đáy rồi ngoạm dần (BiteLoop).
     /// </summary>
     public sealed class EventPlayer : MonoBehaviour
     {
@@ -25,20 +28,23 @@ namespace WTF.Presentation.Flow
         {
             [Tooltip("Tốc độ đi trên bàn (ô/giây)")] public float boardSpeed = 12f;
             [Tooltip("Tốc độ khối thức ăn trên ống (đơn vị/giây)")] public float chuteSpeed = 11f;
-            public float birdJumpTime = 0.45f;
-            [Tooltip("Tốc độ bay từ bàn lên cọc (đơn vị/giây)")] public float birdFlySpeed = 14f;
-            public float birdJumpHeight = 1.6f;
+            public float frogJumpTime = 0.45f;
+            [Tooltip("Tốc độ nhảy từ bàn lên cọc (đơn vị/giây)")] public float frogLeapSpeed = 14f;
+            public float frogJumpHeight = 1.6f;
             public float hopIntoPotTime = 0.35f;
-            public float flyAwayTime = 0.9f;
+            public float leaveTime = 0.9f;
             public float spawnSlideTime = 0.25f;
             public float revealTime = 0.25f;
+            [Tooltip("Thang máy: chờ vật cuối rời sàn rồi mới mở cửa")] public float elevatorDelay = 0.2f;
+            [Tooltip("Thang máy: thời gian lượt mới trồi lên")] public float elevatorRiseTime = 0.22f;
+            [Tooltip("Thang máy: lượt mới bắt đầu thấp hơn sàn bao nhiêu")] public float elevatorDepth = 1.1f;
             public float rejectShake = 0.12f;
             [Tooltip("Khối nhún lấy đà trước khi vọt đi")] public float foodAnticipation = 0.07f;
-            [Tooltip("Hạt cùng màu đầu tiên chạm đáy → sau ngần này giây chim nhảy xuống mổ")] public float eatReactDelay = 0.5f;
+            [Tooltip("Hạt cùng màu đầu tiên chạm đáy → sau ngần này giây ếch nhảy xuống ngoạm")] public float eatReactDelay = 0.5f;
         }
 
         [Serializable]
-        public sealed class BirdStates
+        public sealed class FrogStates
         {
             public string idle = "Idle 01 (Base)";
             [Tooltip("Đứng trong nồi chờ mẻ hạt tiếp")] public string lookAround = "Idle 02";
@@ -46,7 +52,7 @@ namespace WTF.Presentation.Flow
             public string jumpOff = "JumpOff";
             public string land = "Land";
             public string eat = "Eat";
-            public string fly = "FlyIdle";
+            public string leap = "Leap";
             public string sleep = "SleepIdle";
             public string toSleep = "RevealToSleep";
             public string wake = "SleepToReveal";
@@ -55,47 +61,60 @@ namespace WTF.Presentation.Flow
         [Serializable]
         public sealed class Facing
         {
-            [Tooltip("Góc Y để chim quay mặt về camera khi đứng yên (model gốc nhìn theo +Z, camera ở phía −Z → 180)")]
+            [Tooltip("Góc Y để ếch quay mặt về camera khi đứng yên (model gốc nhìn theo +Z, camera ở phía −Z → 180)")]
             public float idleYaw = 180f;
             [Tooltip("Thời gian xoay người khi đổi hướng")]
             public float turnTime = 0.12f;
         }
 
         [Serializable]
-        public sealed class PeckStyle
+        public sealed class BiteStyle
         {
             [Tooltip("Hạt xa hơn tầm này thì nhảy một bước tới")] public float reach = 0.6f;
-            [Tooltip("Đứng cách hạt bao xa khi mổ")] public float standOff = 0.38f;
-            [Tooltip("Mỏ cách gốc chim bao xa (theo hướng mặt)")] public float beakOffset = 0.35f;
-            [Tooltip("Bán kính quanh mỏ lấy hạt mỗi lần mổ")] public float peckRadius = 0.45f;
-            public int seedsPerPeckMin = 3;
-            public int seedsPerPeckMax = 6;
-            [Tooltip("Mỗi nhát hút hạt trong bán kính này quanh chỗ mổ (gần trước) — rộng hơn peckRadius để gom cả hạt lác đác")] public float gatherRadius = 1.1f;
-            [Tooltip("Chọn chỗ mổ: mỗi đơn vị khoảng cách trừ ngần này 'hạt' khi so độ dày cụm")] public float distancePenalty = 4f;
-            [Tooltip("Quanh chỗ mổ chưa đủ seedsPerPeckMin hạt thì đợi tối đa ngần này giây cho hạt rơi thêm")] public float waitForCluster = 0.35f;
-            [Tooltip("Thời gian từ lúc bắt đầu cúi tới lúc hạt vào mỏ")] public float headDownTime = 0.16f;
-            [Tooltip("Một nhịp mổ dài bao lâu")] public float peckTime = 0.42f;
+            [Tooltip("Đứng cách hạt bao xa khi ngoạm")] public float standOff = 0.38f;
+            [Tooltip("Miệng cách gốc ếch bao xa (theo hướng mặt)")] public float mouthOffset = 0.35f;
+            [Tooltip("Bán kính quanh miệng lấy hạt mỗi lần ngoạm")] public float biteRadius = 0.45f;
+            public int seedsPerBiteMin = 3;
+            public int seedsPerBiteMax = 6;
+            [Tooltip("Mỗi nhát hút hạt trong bán kính này quanh chỗ ngoạm (gần trước) — rộng hơn biteRadius để gom cả hạt lác đác")] public float gatherRadius = 1.1f;
+            [Tooltip("Chọn chỗ ngoạm: mỗi đơn vị khoảng cách trừ ngần này 'hạt' khi so độ dày cụm")] public float distancePenalty = 4f;
+            [Tooltip("Quanh chỗ ngoạm chưa đủ seedsPerBiteMin hạt thì đợi tối đa ngần này giây cho hạt rơi thêm")] public float waitForCluster = 0.35f;
+            [Tooltip("Thời gian từ lúc bắt đầu cúi tới lúc hạt vào miệng")] public float headDownTime = 0.16f;
+            [Tooltip("Một nhịp ngoạm dài bao lâu")] public float biteTime = 0.42f;
             [Tooltip("Mặt lệch ngẫu nhiên tối đa so với hướng hạt (độ)")] public float faceJitter = 18f;
-            [Tooltip("Mổ bao nhiêu nhịp thì ngẩng lên ngó một lần")] public int lookUpEvery = 3;
+            [Tooltip("Ngoạm bao nhiêu nhịp thì ngẩng lên ngó một lần")] public int lookUpEvery = 3;
             public float lookTime = 0.3f;
             [Tooltip("Khi ngẩng lên, lệch ngẫu nhiên quanh hướng nhìn ra người chơi (độ)")] public float lookYaw = 35f;
             public float stepSpeed = 3.2f;
             public float stepHeight = 0.18f;
             [Tooltip("Không có hạt quá ngần này giây thì thôi")] public float waitTimeout = 3f;
+            [Tooltip("Cụm hạt đã có con khác đứng: ở trong tầm này thì đứng tại chỗ hút từ xa, không chen vào")] public float suckReach = 2.2f;
+            [Tooltip("Xa hơn tầm hút: đợi ngần này giây cho chỗ trống, vẫn kín thì nhảy vòng qua đầu con kia")] public float blockedWait = 0.8f;
+            [Tooltip("Độ cao cú nhảy qua đầu khi đường thẳng có con khác chắn")] public float hopOverHeight = 1.4f;
+            [Tooltip("Vừa bị con khác hất thì ngần này giây không quay lại chỗ nó")] public float avoidTime = 3f;
+            [Tooltip("Chỗ đứng trong nồi cách tâm nồi tối đa bao xa — nhân vật to (ếch) để nhỏ hơn cho thân không tràn qua vành")]
+            public float standRadius = 2.1f;
+            [Tooltip("Nhảy đổi chỗ trong nồi: thời gian nhảy tối thiểu / tối đa (giây)")]
+            public float hopTimeMin = 0.18f;
+            public float hopTimeMax = 0.45f;
+            [Tooltip("Nén người lấy đà trước khi bật nhảy (giây) — 0 = bật ngay")]
+            public float hopWindup = 0f;
         }
 
         [SerializeField] private BoardLayout _layout;
         [SerializeField] private BoardObjectFactory _factory;
         [SerializeField] private BoardBuilder _board;
         [SerializeField] private PotView _pot;
+        [Tooltip("Va chạm giữa các con ếch trong nồi (để trống = đi xuyên nhau)")]
+        [SerializeField] private PotCrowd _crowd;
         [SerializeField] private Timings _timings = new Timings();
-        [SerializeField] private BirdStates _birdStates = new BirdStates();
+        [SerializeField] private FrogStates _frogStates = new FrogStates();
         [SerializeField] private Facing _facing = new Facing();
-        [SerializeField] private PeckStyle _peck = new PeckStyle();
+        [SerializeField] private BiteStyle _bites = new BiteStyle();
         [Tooltip("Âm thanh (để trống = im lặng)")]
         [SerializeField] private SoundPlayer _sound;
-        [Tooltip("Dòng hạt rơi cách chim cùng màu bao xa (về phía lòng nồi)")]
-        [SerializeField, Min(0f)] private float _aimBesideBird = 0.75f;
+        [Tooltip("Dòng hạt rơi cách ếch cùng màu bao xa (về phía lòng nồi)")]
+        [SerializeField, Min(0f)] private float _aimBesideFrog = 0.75f;
 
         private Quaternion IdleRotation => Quaternion.Euler(0f, _facing.idleYaw, 0f);
 
@@ -113,9 +132,9 @@ namespace WTF.Presentation.Flow
         }
 
         private readonly Dictionary<int, BoardObjectView> _onPot = new Dictionary<int, BoardObjectView>();
-        /// <summary>Chim đã nhảy xuống nồi (ở lại tới khi no).</summary>
+        /// <summary>Ếch đã nhảy xuống nồi (ở lại tới khi no).</summary>
         private readonly HashSet<int> _inPot = new HashSet<int>();
-        /// <summary>Số mẻ ăn Core đã báo mà chim chưa diễn xong.</summary>
+        /// <summary>Số mẻ ăn Core đã báo mà ếch chưa diễn xong.</summary>
         private readonly Dictionary<int, int> _pendingEats = new Dictionary<int, int>();
         private int PendingEats(int id) => _pendingEats.TryGetValue(id, out var n) ? n : 0;
         private IGameSessionReadOnly _session;
@@ -123,58 +142,309 @@ namespace WTF.Presentation.Flow
 
         /// <summary>Không còn chuyển động nào đang diễn.</summary>
         public bool IsIdle => _running == 0;
+        public int LastDepartedFrogColorId { get; private set; } = -1;
+
+        private int _foodsWaiting;
+
+        /// <summary>
+        /// Số khối thức ăn đã rời bàn nhưng CHƯA vào máy nghiền (đang chạy tới / xếp hàng trên băng chuyền).
+        /// Khối đang bị nghiền không tính. App dùng để giới hạn hàng chờ.
+        /// </summary>
+        public int FoodsWaiting => _foodsWaiting;
+
+        /// <summary>
+        /// Chỗ ngồi THẬT trên màn hình. Core nhả cọc ngay khi ếch được đưa đủ hạt (luật: chỗ trống ngay khi ếch đủ phần),
+        /// còn ếch thì vẫn ngồi chờ hạt rơi. Con đã đủ phần nhả cọc ngay khi nhảy xuống nồi (nó không quay lại nữa).
+        /// Ếch mới lên mà chưa có cọc trống thật → nhảy thẳng vào lòng nồi (ăn luôn nếu có hạt, không thì đứng chờ trong nồi),
+        /// cọc nào trống thì nhảy lên.
+        /// </summary>
+        private readonly List<int> _seatOwners = new List<int>();   // id ếch trên từng cọc, -1 = trống
+        private readonly List<int> _waitSeat = new List<int>();    // id ếch ở từng chỗ chờ trong nồi, -1 = trống
+        private readonly List<int> _waitOrder = new List<int>();   // thứ tự ếch chờ (lên trước được cọc trước)
+
+        private static void Fill(List<int> seats, int count)
+        {
+            while (seats.Count < count) seats.Add(-1);
+        }
+
+        /// <summary>Ếch Core báo đã đủ phần: không bao giờ quay lại cọc.</summary>
+        private readonly HashSet<int> _fullFrogs = new HashSet<int>();
+
+        private bool HasSeat(int frogId) => _seatOwners.Contains(frogId);
+
+        /// <summary>Giữ một cọc đang trống thật; hết cọc thì giữ một chỗ chờ trong nồi.</summary>
+        private void TakeSeat(int frogId)
+        {
+            Fill(_seatOwners, _pot.SeatCount);
+            var idx = _seatOwners.IndexOf(-1);
+            if (idx >= 0)
+            {
+                _seatOwners[idx] = frogId;
+                _seatOf[frogId] = idx;
+                return;
+            }
+            Fill(_waitSeat, Mathf.Max(1, _pot.WaitSpotCount));
+            var w = _waitSeat.IndexOf(-1);
+            if (w < 0) { _waitSeat.Add(frogId); w = _waitSeat.Count - 1; }   // thiếu chỗ chờ đặt sẵn → dồn chung chỗ cuối
+            else _waitSeat[w] = frogId;
+            _waitOrder.Add(frogId);
+        }
+
+        /// <summary>Ếch không cần chỗ nữa: nhả chỗ; cọc vừa trống thì ếch chờ lâu nhất được cọc.</summary>
+        private void LeaveSeat(int frogId)
+        {
+            var w = _waitSeat.IndexOf(frogId);
+            if (w >= 0) _waitSeat[w] = -1;
+            _waitOrder.Remove(frogId);
+            var idx = _seatOwners.IndexOf(frogId);
+            if (idx < 0) return;
+            _seatOwners[idx] = -1;
+            _seatOf.Remove(frogId);
+            if (_waitOrder.Count == 0) return;
+            var next = _waitOrder[0];
+            _waitOrder.RemoveAt(0);
+            var nw = _waitSeat.IndexOf(next);
+            if (nw >= 0) _waitSeat[nw] = -1;
+            _seatOwners[idx] = next;
+            _seatOf[next] = idx;
+            Track(MoveToSeat(next));
+        }
+
+        /// <summary>Chỗ của ếch lúc này: trên cọc của nó, hoặc điểm đứng chờ trong lòng nồi.</summary>
+        private Vector3 SeatPosition(int frogId)
+        {
+            if (_seatOf.TryGetValue(frogId, out var p)) return _pot.SeatPoint(p).position;
+            var w = _waitSeat.IndexOf(frogId);
+            if (w < 0) Debug.LogWarning($"[WTF] Ếch #{frogId} chưa được cấp chỗ → đứng tạm ở chỗ chờ đầu tiên");
+            return WaitPosition(w);
+        }
+
+        /// <summary>Mốc WaitSpot (đặt trong Scene) chiếu xuống đáy nồi.</summary>
+        private Vector3 WaitPosition(int w) => _pot.OnFloor(_pot.WaitSpot(Mathf.Max(0, w)).position, _bites.standRadius);
+
+        // ---------- cho công cụ debug (chỉ đọc)
+        /// <summary>Một con ếch đang ở nồi, nhìn từ phía HIỂN THỊ.</summary>
+        public struct PotFrog
+        {
+            public int Id;
+            public BoardObjectView View;
+            /// <summary>Cọc / chỗ chờ đang giữ trên màn hình (-1 = không giữ).</summary>
+            public int Seat, WaitSpot;
+            public bool InPot;
+            public int PendingEats;
+            /// <summary>Vị trí đứng đúng của chỗ đang giữ (null nếu không giữ chỗ nào).</summary>
+            public Vector3? Spot;
+        }
+
+        public void GetPotFrogs(List<PotFrog> into)
+        {
+            into.Clear();
+            foreach (var kv in _onPot)
+            {
+                var seat = _seatOwners.IndexOf(kv.Key);
+                var wait = _waitSeat.IndexOf(kv.Key);
+                into.Add(new PotFrog
+                {
+                    Id = kv.Key, View = kv.Value, Seat = seat, WaitSpot = wait,
+                    InPot = _inPot.Contains(kv.Key), PendingEats = PendingEats(kv.Key),
+                    Spot = seat >= 0 ? _pot.SeatPoint(seat).position : wait >= 0 ? WaitPosition(wait) : (Vector3?)null,
+                });
+            }
+            into.Sort((a, b) => a.Id.CompareTo(b.Id));
+        }
+
+        /// <summary>Ếch chờ vừa được cọc: rảnh (không đang nhảy, không còn mẻ hạt nào phải ăn) thì nhảy từ trong nồi lên cọc.</summary>
+        private IEnumerator MoveToSeat(int frogId)
+        {
+            BoardObjectView v;
+            while (!_onPot.TryGetValue(frogId, out v)) yield return null;
+            while (v != null && (v.Busy || Dazed(v) || PendingEats(frogId) > 0)) yield return null;
+            if (v == null || !_onPot.ContainsKey(frogId) || _fullFrogs.Contains(frogId) || !HasSeat(frogId)) yield break;
+            var seat = SeatPosition(frogId);
+            if (Vector3.Distance(v.transform.position, seat) < 0.05f) yield break;   // đã ở đúng cọc (vừa ăn xong nhảy về)
+            v.Busy = true;
+            _inPot.Remove(frogId);
+            yield return JumpTo(v, seat, _timings.frogJumpHeight * 0.6f, _timings.hopIntoPotTime);
+            v.PlayAnim(_frogStates.land);
+            yield return Turn(v.transform, IdleRotation);
+            v.PlayAnim(_frogStates.idle);
+            v.Busy = false;
+        }
+
+        /// <summary>Số chỗ ếch đang dùng theo luật (Core): ếch đã đủ phần không tính → bộ đếm cộng lại chỗ ngay.</summary>
+        private void RefreshSeatCounter()
+        {
+            if (_session == null) return;
+            var total = _session.Rules.SeatCount;
+            _pot.SetSeats(total - _session.Seats.FreeCount, total);
+        }
+
+        /// <summary>Chạm ếch khi hết chỗ: lắc ếch + bộ đếm chỗ nháy đỏ.</summary>
+        public void FlashSeatsFull() => _pot.FlashSeatsFull();
+
+        /// <summary>Chạm bị từ chối ở tầng App (vd. băng chuyền đầy): lắc vật + tiếng "không được".</summary>
+        public void RejectTap(int objectId)
+        {
+            var v = _factory.Get(objectId);
+            if (v != null && !v.Busy) Shake(v);
+            Sfx(SoundId.Rejected);
+        }
+
+        // ---------- lắc báo "không được": mỗi vật một cú lắc, luôn tính từ ĐÚNG Ô của nó
+        private readonly Dictionary<int, Coroutine> _shakes = new Dictionary<int, Coroutine>();
+
+        /// <summary>Chạm dồn lúc đang lắc: dừng cú cũ, đặt lại giữa ô rồi mới lắc — không cộng dồn thành đứng lệch.</summary>
+        private void Shake(BoardObjectView v)
+        {
+            StopShake(v);
+            if (_session != null && _session.Board.TryGet(v.Id, out var o)) v.transform.position = _layout.CellToWorld(o.Position);
+            // không Track: lắc không giữ chân bảng kết quả, và dừng giữa chừng không làm lệch bộ đếm IsIdle
+            _shakes[v.Id] = StartCoroutine(Tween.Shake(v.transform, _timings.rejectShake, 0.3f));
+        }
+
+        private void StopShake(BoardObjectView v)
+        {
+            if (!_shakes.TryGetValue(v.Id, out var running)) return;
+            if (running != null) StopCoroutine(running);
+            _shakes.Remove(v.Id);
+        }
 
         public event Action<IGameEvent> Played;
 
         public void ResetLevel(IGameSessionReadOnly session)
         {
             StopAllCoroutines();
+            _shakes.Clear();
             _running = 0;
+            LastDepartedFrogColorId = -1;
             _onPot.Clear();
             _inPot.Clear();
             _pendingEats.Clear();
-            _perchOf.Clear();
+            _seatOf.Clear();
+            _seatOwners.Clear();
+            _waitSeat.Clear();
+            _waitOrder.Clear();
+            _fullFrogs.Clear();
+            if (_crowd != null) _crowd.Clear();
+            _claims.Clear();
+            _avoid.Clear();
+            _foodsWaiting = 0;
             _factory.ClearAll();
             _pot.ResetPot(session.Rules.PotCapacity);
             _session = session;
             foreach (var o in session.Board.Objects)
             {
-                var rot = o.Kind == ObjectKind.Bird ? _layout.Rotation * IdleRotation : _layout.Rotation;
+                var rot = o.Kind == ObjectKind.Frog ? _layout.Rotation * IdleRotation : _layout.Rotation;
                 var v = _factory.Create(o.Id, new ObjectSpec(o.Kind, o.Color, o.Hidden), _layout.CellToWorld(o.Position), rot);
-                if (o.Kind == ObjectKind.Bird) v.PlayAnim(_birdStates.idle, 0f);
+                if (o.Kind == ObjectKind.Frog) v.PlayAnim(_frogStates.idle, 0f);
             }
             RefreshSleep(true);
+            RefreshSeatCounter();
         }
 
         /// <summary>
-        /// Chim chưa có đường ra thì ngủ (mắt nhắm), có đường thì thức dậy — như bản gốc.
-        /// Chỉ là hiển thị: hỏi Core xem ô của chim có đường tới cửa ra không.
+        /// Ếch chưa có đường ra thì ngủ (mắt nhắm), có đường thì thức dậy — như bản gốc.
+        /// Chỉ là hiển thị: hỏi Core xem ô của ếch có đường tới cửa ra không.
         /// </summary>
         private void RefreshSleep(bool instant)
         {
             if (_session == null) return;
             foreach (var v in _factory.OnBoard)
             {
-                if (v.Busy) continue;
+                if (v.Busy || !v.gameObject.activeInHierarchy) continue; // đang chờ dưới thang máy thì chưa diễn gì
                 if (!_session.Board.TryGet(v.Id, out var o)) continue;
                 var free = !o.Hidden && _session.HasExitPath(o.Position);
                 if (v.Kind == ObjectKind.Food) { v.SetWobble(free); continue; } // khối chạm được thì nhún lắc nhẹ
-                v.SetAsleep(!free, instant, _birdStates.sleep, _birdStates.toSleep, _birdStates.wake, _birdStates.idle);
+                v.SetAsleep(!free, instant, _frogStates.sleep, _frogStates.toSleep, _frogStates.wake, _frogStates.idle);
             }
         }
 
         public void Play(IReadOnlyList<IGameEvent> events)
         {
-            // Mỗi lần chạm = 1 chuỗi; trong chuỗi, vật rời bàn trước rồi mới tới nồi / chim ăn.
+            // Mỗi lần chạm = 1 chuỗi; trong chuỗi, vật rời bàn trước rồi mới tới nồi / ếch ăn.
             Track(PlayBatch(events));
         }
 
         private void Track(IEnumerator routine) => StartCoroutine(Tracked(routine));
 
-        /// <summary>Một con chim ăn no, bắt đầu bay đi (vị trí thế giới lúc đó).</summary>
-        public event Action<Vector3> BirdFinished;
+        /// <summary>Một con ếch ăn no, bắt đầu nhảy đi (vị trí thế giới lúc đó).</summary>
+        public event Action<Vector3> FrogFinished;
 
         private void Sfx(SoundId id) { if (_sound != null) _sound.Play(id); }
+
+        /// <summary>Một con ếch có cảm xúc đáng khoe (con ếch, cảm xúc, quan trọng). Hiện hay không do UI quyết.</summary>
+        public event Action<BoardObjectView, FrogMood, bool> Mood;
+
+        private void Feel(BoardObjectView v, FrogMood mood, bool important = false)
+        {
+            if (v != null) Mood?.Invoke(v, mood, important);
+        }
+
+        private bool Dazed(BoardObjectView v) => _crowd != null && _crowd.IsDazed(v);
+
+        private readonly List<BoardObjectView> _standing = new List<BoardObjectView>();
+
+        // ---------- giành chỗ ăn: mỗi con "xí" cụm hạt của mình, con khác tìm cụm khác
+        private readonly Dictionary<int, Vector3> _claims = new Dictionary<int, Vector3>();
+        /// <summary>Con vừa bị hất: tránh chỗ con thắng tới thời điểm này.</summary>
+        private readonly Dictionary<int, (Vector3 point, float until)> _avoid = new Dictionary<int, (Vector3, float)>();
+
+        /// <summary>Chỗ các con KHÁC đang đứng trong nồi và cụm hạt chúng đang nhắm.</summary>
+        private List<Vector3> Occupied(int selfId)
+        {
+            var list = new List<Vector3>();
+            foreach (var id in _inPot)
+            {
+                if (id == selfId || !_onPot.TryGetValue(id, out var o) || o == null) continue;
+                list.Add(o.transform.position);
+                if (_claims.TryGetValue(id, out var c)) list.Add(c);
+            }
+            if (_avoid.TryGetValue(selfId, out var a) && Time.time < a.until) list.Add(a.point);
+            return list;
+        }
+
+        private bool Free(Vector3 point, List<Vector3> occupied)
+        {
+            if (_crowd == null) return true;
+            foreach (var o in occupied)
+                if (_crowd.FlatDistance(o, point) < _crowd.Spacing) return false;
+            return true;
+        }
+
+        /// <summary>Hai con cọ nhau: cả hai nhún một cái (kèm tia sao của PotCrowd) để thấy là đụng.</summary>
+        private void OnTouched(BoardObjectView a, BoardObjectView b)
+        {
+            if (!a.Busy) a.PlayAnim(_frogStates.land);
+            if (!b.Busy) b.PlayAnim(_frogStates.land);
+        }
+
+        private void LateUpdate()
+        {
+            if (_crowd == null) return;
+            _standing.Clear();
+            foreach (var id in _inPot)
+                if (_onPot.TryGetValue(id, out var v)) _standing.Add(v);
+            _crowd.Resolve(_standing);
+        }
+
+        /// <summary>Hai con hất nhau: khoe mặt một trong hai (con bị hất hốt hoảng, con thắng đắc ý / hầm hổ).</summary>
+        private void OnBumped(BoardObjectView winner, BoardObjectView loser)
+        {
+            Sfx(SoundId.Bump);
+            _avoid[loser.Id] = (winner.transform.position, Time.time + _bites.avoidTime); // choáng xong đi lối khác
+            _claims.Remove(loser.Id);
+            if (!winner.Busy) winner.PlayAnim(_frogStates.land);
+            if (UnityEngine.Random.value < 0.6f) Feel(loser, FrogMood.Shock);
+            else Feel(winner, UnityEngine.Random.value < 0.5f ? FrogMood.Smug : FrogMood.Angry);
+        }
+
+        private void Awake()
+        {
+            if (_crowd != null) { _crowd.Bumped += OnBumped; _crowd.Touched += OnTouched; }
+            _pot.SprayStarted += () => Sfx(SoundId.SeedSpray);
+            _pot.GrindTick += () => Sfx(SoundId.Grind);
+            _pot.SeedLanded += () => Sfx(SoundId.SeedLand);
+        }
 
         private IEnumerator Tracked(IEnumerator routine)
         {
@@ -194,7 +464,8 @@ namespace WTF.Presentation.Flow
                 {
                     case TapRejected r:
                         var rv = _factory.Get(r.ObjectId);
-                        if (rv != null && !rv.Busy) Track(Tween.Shake(rv.transform, _timings.rejectShake, 0.3f));
+                        if (rv != null && !rv.Busy) Shake(rv);
+                        if (r.Reason == RejectReason.SeatsFull) Feel(rv, FrogMood.Angry);
                         Sfx(SoundId.Rejected);
                         break;
 
@@ -202,18 +473,43 @@ namespace WTF.Presentation.Flow
                         var v = _factory.Get(x.ObjectId);
                         _factory.Forget(x.ObjectId);
                         if (v == null) break;
+                        v.gameObject.SetActive(true); // bị chạm đi trước khi thang máy kịp mở
+                        StopShake(v); // đang lắc mà rời bàn: cú lắc không được kéo nó về chỗ cũ
+                        v.transform.position = _layout.CellToWorld(x.Path[0]);
                         v.Busy = true;
-                        if (x.Kind == ObjectKind.Food) { food = v; foodTrip = FoodToGrinder(v, x.Path, UnitsOf(events)); Sfx(SoundId.FoodTap); }
-                        else { _onPot[x.ObjectId] = v; Track(BirdLeavesBoard(v, x.Path)); Sfx(SoundId.Chirp); }
+                        if (x.Kind == ObjectKind.Food) { food = v; foodTrip = FoodToGrinder(v, x.Path, UnitsOf(events)); Sfx(SoundId.FoodTap); _foodsWaiting++; }
+                        else
+                        {
+                            // giữ chỗ TRƯỚC khi cho ếch bay: ếch đứng sẵn ở hàng cửa ra nhảy ngay trong lệnh gọi dưới đây,
+                            // chưa có chỗ thì sẽ đáp nhầm vào chỗ chờ trong nồi dù cọc còn trống.
+                            // Chỗ = cọc trống thật trên màn hình (không phải cọc Core vừa nhả trong sổ), hết thì chờ trong nồi.
+                            TakeSeat(x.ObjectId);
+                            _onPot[x.ObjectId] = v; Track(FrogLeavesBoard(v, x.Path)); Sfx(SoundId.FrogTap);
+                        }
                         break;
 
-                    case BirdSeated b:
-                        _perchOf[b.ObjectId] = b.Perch;
-                        break;
-
-                    case BirdAte ate:
-                        // biết trước chim còn mẻ nào sắp ăn → ăn xong mẻ này thì ở lại trong nồi chứ không về cọc
+                    case FrogAte ate:
+                        // biết trước ếch còn mẻ nào sắp ăn → ăn xong mẻ này thì ở lại trong nồi chứ không về cọc
                         _pendingEats[ate.ObjectId] = PendingEats(ate.ObjectId) + 1;
+                        // thanh no báo trước ngay lúc chạm: phần sắp được ăn; đủ phần thì đổi màu "xong"
+                        if (_onPot.TryGetValue(ate.ObjectId, out var hv)) hv.SetHungerPreview(ate.Eaten / (float)ate.Appetite, ate.Eaten >= ate.Appetite);
+                        break;
+
+                    case FrogLeft done:
+                        Sfx(SoundId.FrogFull);
+                        _fullFrogs.Add(done.ObjectId);
+                        if (_inPot.Contains(done.ObjectId)) LeaveSeat(done.ObjectId); // đang ở trong nồi rồi: cọc trống luôn
+                        // đủ phần → chỗ của nó coi như trống (bộ đếm cộng lại); ếch nhún vui một cái nếu đang rảnh
+                        if (_onPot.TryGetValue(done.ObjectId, out var dv) && !dv.Busy) dv.PlayAnim(_frogStates.land);
+                        break;
+
+                    case GameLost _:
+                        // thua: một con trên nồi mếu máo
+                        if (_onPot.Count > 0)
+                        {
+                            var sad = new List<BoardObjectView>(_onPot.Values);
+                            Feel(sad[UnityEngine.Random.Range(0, sad.Count)], FrogMood.Cry, true);
+                        }
                         break;
 
                     case ObjectRevealed rev:
@@ -223,12 +519,17 @@ namespace WTF.Presentation.Flow
                     case ObjectSpawned sp:
                         Track(Spawn(sp));
                         break;
+
+                    case ElevatorRose lift:
+                        Track(ElevatorRise(lift));
+                        break;
                 }
                 Played?.Invoke(e);
             }
             RefreshSleep(false);
+            RefreshSeatCounter();
 
-            // 2) Phần nồi, theo đúng thứ tự Core: hạt đổ vào → chim ăn → chim no bay đi.
+            // 2) Phần nồi, theo đúng thứ tự Core: hạt đổ vào → ếch ăn → ếch no nhảy đi.
             if (foodTrip != null)
             {
                 yield return foodTrip;
@@ -238,14 +539,14 @@ namespace WTF.Presentation.Flow
                 switch (e)
                 {
                     case SeedsAdded s:
-                        // phun chạy song song: chim cùng màu bắt đầu chờ hạt ngay, mổ khi hạt đầu tiên chạm đáy (máy nghiền tự xếp hàng qua AcquireGrinder)
+                        // phun chạy song song: ếch cùng màu bắt đầu chờ hạt ngay, ngoạm khi hạt đầu tiên chạm đáy (máy nghiền tự xếp hàng qua AcquireGrinder)
                         Track(_pot.Spray(s.Color, _factory.Palette.Get(s.Color), s.Units, AimFor(s.Color), food != null ? food.transform : null));
                         break;
-                    case BirdAte a:
-                        Track(BirdEats(a));
+                    case FrogAte a:
+                        Track(FrogEats(a));
                         break;
-                    case BirdLeft l:
-                        Track(BirdFliesAway(l.ObjectId));
+                    case FrogLeft l:
+                        Track(FrogLeaves(l.ObjectId));
                         break;
                 }
             }
@@ -269,6 +570,7 @@ namespace WTF.Presentation.Flow
             foreach (var c in path) pts.Add(_layout.CellToWorld(c));
             pts.Add(_layout.ExitPoint(path[path.Count - 1]));
             yield return Tween.Path(t, pts, _timings.boardSpeed, false);
+            v.SetGroundShadow(false); // rời bàn: bóng tiếp đất không còn chỗ đổ
 
             // lên băng chuyền: xếp hàng như bản gốc — đi tới chỗ của mình trong hàng, máy rảnh thì cả hàng nhích lên
             _pot.JoinQueue(t);
@@ -291,47 +593,51 @@ namespace WTF.Presentation.Flow
 
             yield return _pot.AcquireGrinder(); // nhả ra ở PlayBatch sau khi phun xong
             _pot.LeaveQueue(t); // khối kế tiếp nhích lên chỗ đầu hàng
+            _foodsWaiting--;    // vào máy nghiền rồi → không còn tính là đang chờ
             _pot.CountIn(units); // bộ đếm tăng ngay khi khối vào máy (như bản gốc)
             yield return _pot.EnterGrinder(t); // khối nằm trong cửa kính, bị ép trong lúc phun (PlayBatch → Spray)
         }
 
-        // ---------- chim: chạy tới hàng trên cùng → cất cánh bay thẳng một cung lên cọc (không dừng ở mép bàn)
-        private IEnumerator BirdLeavesBoard(BoardObjectView v, IReadOnlyList<GridPos> path)
+        // ---------- ếch: chạy tới hàng trên cùng → bật nhảy một cung lên cọc (không dừng ở mép bàn)
+        private IEnumerator FrogLeavesBoard(BoardObjectView v, IReadOnlyList<GridPos> path)
         {
             v.CancelPendingAnim();
             if (path.Count > 1)
             {
                 var pts = new List<Vector3>();
                 foreach (var c in path) pts.Add(_layout.CellToWorld(c));
-                v.PlayAnim(_birdStates.run);
+                v.PlayAnim(_frogStates.run);
                 yield return Tween.Path(v.transform, pts, _timings.boardSpeed, true);
             }
 
-            var target = _pot.Perch(PerchOf(v.Id));
-            yield return FlyTo(v, target.position, IdleRotation);
-            v.PlayAnim(_birdStates.land);
+            // có cọc thì lên cọc; chưa có thì nhảy thẳng vào lòng nồi (đứng mép nồi trông như lỗi)
+            var toPot = !HasSeat(v.Id);
+            yield return LeapTo(v, SeatPosition(v.Id), IdleRotation);
+            if (toPot) _inPot.Add(v.Id);
+            Sfx(SoundId.FrogLand);
+            v.PlayAnim(_frogStates.land);
             v.SetHunger(0f, true);
             yield return new WaitForSeconds(0.15f);
-            v.PlayAnim(_birdStates.idle);
+            v.PlayAnim(_frogStates.idle);
             v.Busy = false;
+            if (toPot && PendingEats(v.Id) == 0) Feel(v, FrogMood.Cry); // hết cọc, chưa có hạt: đứng mếu chờ
         }
 
         /// <summary>
-        /// Bay một cung liền mạch tới <paramref name="to"/>: vừa bay vừa quay người theo hướng bay,
-        /// gần đáp thì xoay dần sang <paramref name="landRotation"/> — không dừng lại quay người trước khi cất cánh.
+        /// Nhảy một cung liền mạch tới <paramref name="to"/>: vừa nhảy vừa quay người theo hướng bay,
+        /// gần đáp thì xoay dần sang <paramref name="landRotation"/> — không dừng lại quay người trước khi bật nhảy.
         /// </summary>
-        private IEnumerator FlyTo(BoardObjectView v, Vector3 to, Quaternion landRotation)
+        private IEnumerator LeapTo(BoardObjectView v, Vector3 to, Quaternion landRotation)
         {
             var tr = v.transform;
             var from = tr.position;
             var startRot = tr.rotation;
             var travelRot = Look(to - from);
             var dist = Vector3.Distance(from, to);
-            var duration = Mathf.Max(_timings.birdJumpTime, dist / _timings.birdFlySpeed);
-            var height = _timings.birdJumpHeight + dist * 0.12f;
-            v.PlayAnim(_birdStates.jumpOff, 0.05f);
-            var flapping = false;
-            var flapSound = _sound != null ? _sound.PlayFlap() : null;
+            var duration = Mathf.Max(_timings.frogJumpTime, dist / _timings.frogLeapSpeed);
+            var height = _timings.frogJumpHeight + dist * 0.12f;
+            v.PlayAnim(_frogStates.jumpOff, 0.05f);
+            var rolling = false;
             yield return Tween.Run(duration, k =>
             {
                 if (!tr) return;
@@ -341,90 +647,135 @@ namespace WTF.Presentation.Flow
                 // 0→25%: quay theo hướng bay; 70→100%: quay sang hướng đứng trên cọc
                 var r = Quaternion.Slerp(startRot, travelRot, Mathf.Clamp01(k / 0.25f));
                 tr.rotation = Quaternion.Slerp(r, landRotation, Mathf.Clamp01((k - 0.7f) / 0.3f));
-                if (!flapping && k > 0.15f) { flapping = true; v.PlayAnim(_birdStates.fly, 0.1f); }
-            }, t => t); // giữ đà chạy → bay liền mạch, không tăng tốc lại từ 0
-            if (_sound != null) _sound.Stop(flapSound);
+                if (!rolling && k > 0.15f) { rolling = true; v.PlayAnim(_frogStates.leap, 0.1f); }
+            }, t => t); // giữ đà chạy → nhảy liền mạch, không tăng tốc lại từ 0
         }
 
-        /// <summary>Quay mặt theo hướng nhảy rồi nhảy parabol tới đích.</summary>
+        /// <summary>
+        /// Bật nhảy parabol tới đích NGAY, vừa nhảy vừa quay mặt theo hướng nhảy (không đứng quay người trước khi bật —
+        /// để ếch/ếch phản ứng tức thì khi hạt vừa chạm sàn).
+        /// </summary>
         private IEnumerator JumpTo(BoardObjectView v, Vector3 to, float height, float duration)
         {
-            v.PlayAnim(_birdStates.jumpOff);
-            yield return Turn(v.transform, Look(to - v.transform.position));
-            yield return Tween.Jump(v.transform, to, height, duration);
+            Sfx(SoundId.FrogJump);
+            v.PlayAnim(_frogStates.jumpOff);
+            var tr = v.transform;
+            var from = tr.position;
+            var r0 = tr.rotation;
+            var r1 = Look(to - from);
+            yield return Tween.Run(duration, k =>
+            {
+                if (!tr) return;
+                var p = Vector3.Lerp(from, to, k);
+                p.y += 4f * height * k * (1f - k);
+                tr.position = p;
+                tr.rotation = Quaternion.Slerp(r0, r1, Mathf.Clamp01(k * 3f));
+            }, t => t);
         }
 
-        private readonly Dictionary<int, int> _perchOf = new Dictionary<int, int>();
-        private int PerchOf(int birdId) => _perchOf.TryGetValue(birdId, out var p) ? p : 0;
+        private readonly Dictionary<int, int> _seatOf = new Dictionary<int, int>();
 
-        // ---------- chim ăn: nhảy vào nồi, hút hạt, thanh no tăng
-        private IEnumerator BirdEats(BirdAte a)
+        // ---------- ếch ăn: nhảy vào nồi, hút hạt, thanh no tăng
+        private IEnumerator FrogEats(FrogAte a)
         {
             BoardObjectView v;
             while (!_onPot.TryGetValue(a.ObjectId, out v)) yield return null;
-            while (v.Busy) yield return null;
+            while (v.Busy || Dazed(v)) yield return null;
             v.Busy = true;
 
-            // Hạt cùng màu đầu tiên chạm đáy → sau một nhịp ngắn chim nhảy xuống mổ (không đợi máy nghiền xong)
+            // Hạt cùng màu đầu tiên chạm đáy → sau một nhịp ngắn ếch nhảy xuống ngoạm (không đợi máy nghiền xong)
             if (!_pot.HasLandedSeeds(a.Color))
             {
                 while (!_pot.HasLandedSeeds(a.Color)) yield return null;
                 yield return new WaitForSeconds(_timings.eatReactDelay);
             }
 
-            // Nhảy xuống nồi, đáp cạnh hạt cùng màu gần nhất (chim đã ở trong nồi thì bỏ qua bước này).
-            if (!_inPot.Contains(a.ObjectId))
+            // Nhảy xuống nồi, đáp cạnh hạt cùng màu gần nhất (ếch đã ở trong nồi thì bỏ qua bước này).
+            // tính là "đã xuống nồi" ngay từ lúc bật nhảy: đủ phần giữa chừng thì FrogLeft vẫn nhả được cọc
+            var jumpIn = _inPot.Add(a.ObjectId);
+            if (_fullFrogs.Contains(a.ObjectId)) LeaveSeat(a.ObjectId); // đủ phần, không quay lại → nhường cọc ngay
+            if (jumpIn)
             {
-                int firstCount; var first = _pot.DensestLanded(a.Color, v.transform.position, _peck.peckRadius, _peck.distancePenalty, out firstCount);
+                var taken = Occupied(a.ObjectId);
+                var first = _pot.DensestLanded(a.Color, v.transform.position, _bites.biteRadius, _bites.distancePenalty, out _, p => Free(p, taken));
+                if (first == null) first = _pot.DensestLanded(a.Color, v.transform.position, _bites.biteRadius, _bites.distancePenalty, out _);
                 var fp = first != null ? first.transform.position : _pot.Center;
-                yield return JumpTo(v, StandNear(v.transform.position, fp), _timings.birdJumpHeight * 0.6f, _timings.hopIntoPotTime);
-                _inPot.Add(a.ObjectId);
+                _claims[a.ObjectId] = fp;
+                yield return JumpTo(v, StandNear(v, fp), _timings.frogJumpHeight * 0.6f, _timings.hopIntoPotTime);
+                Feel(v, FrogMood.Yummy);
             }
-            yield return PeckLoop(v, a);
+            yield return BiteLoop(v, a);
+            _claims.Remove(a.ObjectId);
             _pendingEats[a.ObjectId] = PendingEats(a.ObjectId) - 1;
             if (a.Eaten < a.Appetite)
             {
                 if (PendingEats(a.ObjectId) > 0)
                 {
                     // còn mẻ hạt cùng màu đang tới → đứng trong nồi ngó quanh chờ (không về cọc)
-                    v.PlayAnim(_birdStates.lookAround);
+                    v.PlayAnim(_frogStates.lookAround);
                 }
-                else
+                else if (HasSeat(a.ObjectId))
                 {
                     // hết hạt, chưa no → nhảy về cọc, quay mặt ra người chơi, chờ lượt sau
                     _inPot.Remove(a.ObjectId);
-                    var perch = _pot.Perch(PerchOf(a.ObjectId));
-                    yield return JumpTo(v, perch.position, _timings.birdJumpHeight * 0.6f, _timings.hopIntoPotTime);
-                    v.PlayAnim(_birdStates.land);
+                    yield return JumpTo(v, SeatPosition(a.ObjectId), _timings.frogJumpHeight * 0.6f, _timings.hopIntoPotTime);
+                    v.PlayAnim(_frogStates.land);
                     yield return Turn(v.transform, IdleRotation);
-                    v.PlayAnim(_birdStates.idle);
+                    v.PlayAnim(_frogStates.idle);
+                }
+                else
+                {
+                    // chưa có cọc trống: ở lại trong nồi, quay ra người chơi chờ (có cọc thì MoveToSeat đưa lên)
+                    yield return Turn(v.transform, IdleRotation);
+                    v.PlayAnim(_frogStates.idle);
                 }
             }
             v.Busy = false;
         }
 
         /// <summary>
-        /// Mổ như bản gốc: tìm hạt cùng màu gần nhất → (xa quá thì nhảy một bước nhỏ tới) → quay mặt về đúng hạt đó →
-        /// cúi mổ vài hạt quanh mỏ → thỉnh thoảng ngẩng lên ngó ra ngoài → lặp lại tới khi ăn đủ phần Core đã tính.
+        /// Ngoạm như bản gốc: tìm hạt cùng màu gần nhất → (xa quá thì nhảy một bước nhỏ tới) → quay mặt về đúng hạt đó →
+        /// cúi ngoạm vài hạt quanh miệng → thỉnh thoảng ngẩng lên ngó ra ngoài → lặp lại tới khi ăn đủ phần Core đã tính.
         /// </summary>
-        private IEnumerator PeckLoop(BoardObjectView v, BirdAte a)
+        private IEnumerator BiteLoop(BoardObjectView v, FrogAte a)
         {
             var tr = v.transform;
             var ppu = _pot.PiecesPerUnit;
             var total = a.Units * ppu;
             var eaten = 0;
             var unitsCounted = 0;
-            var pecks = 0;
+            var bites = 0;
             var waited = 0f;
             var thinWait = 0f;
+            var blocked = 0f;
             var startFill = (a.Eaten - a.Units) / (float)a.Appetite;
             v.SetHunger(startFill, true);
             while (eaten < total)
             {
+                if (Dazed(v)) { yield return null; continue; } // vừa bị hất: đứng choáng, chưa ăn được
                 int cluster;
-                var target = _pot.DensestLanded(a.Color, tr.position, _peck.peckRadius, _peck.distancePenalty, out cluster);
-                // dòng hạt còn đang rơi mà quanh đây mới lác đác vài hạt → đợi chút cho đủ một cụm rồi mới mổ
-                if (target != null && cluster < _peck.seedsPerPeckMin && thinWait < _peck.waitForCluster && eaten + cluster < total)
+                // ưu tiên cụm hạt chưa có ai đứng / nhắm
+                var taken = Occupied(a.ObjectId);
+                var target = _pot.DensestLanded(a.Color, tr.position, _bites.biteRadius, _bites.distancePenalty, out cluster, p => Free(p, taken));
+                var fromHere = false;
+                if (target == null)
+                {
+                    // chỉ còn cụm đã có con khác: gần thì đứng yên hút từ xa; xa thì đợi chút rồi mới nhảy qua
+                    var any = _pot.DensestLanded(a.Color, tr.position, _bites.biteRadius, _bites.distancePenalty * 10f, out cluster);
+                    if (any != null)
+                    {
+                        fromHere = _crowd != null && _crowd.FlatDistance(any.transform.position, tr.position) <= _bites.suckReach;
+                        if (!fromHere && blocked < _bites.blockedWait)
+                        {
+                            blocked += Time.deltaTime;
+                            yield return null;
+                            continue;
+                        }
+                        target = any;
+                    }
+                }
+                // dòng hạt còn đang rơi mà quanh đây mới lác đác vài hạt → đợi chút cho đủ một cụm rồi mới ngoạm
+                if (target != null && cluster < _bites.seedsPerBiteMin && thinWait < _bites.waitForCluster && eaten + cluster < total)
                 {
                     thinWait += Time.deltaTime;
                     yield return null;
@@ -435,75 +786,84 @@ namespace WTF.Presentation.Flow
                 {
                     // hạt chưa rơi tới / đã hết: đứng chờ, quá lâu thì thôi
                     waited += Time.deltaTime;
-                    if (waited > _peck.waitTimeout) break;
+                    if (waited > _bites.waitTimeout) break;
                     yield return null;
                     continue;
                 }
                 waited = 0f;
+                blocked = 0f;
                 var tp = target.transform.position;
+                if (!fromHere) _claims[a.ObjectId] = tp;
                 var flat = tp - tr.position;
                 flat -= _pot.Up * Vector3.Dot(flat, _pot.Up);
 
-                // hạt nằm ngoài tầm mỏ → nhảy một bước nhỏ tới gần
-                if (flat.magnitude > _peck.reach)
+                // hạt nằm ngoài tầm miệng → nhảy một bước nhỏ tới gần
+                if (!fromHere && flat.magnitude > _bites.reach)
                 {
-                    var dest = StandNear(tr.position, tp);
-                    v.PlayAnim(_birdStates.jumpOff, 0.05f);
-                    var hopTime = Mathf.Clamp(Vector3.Distance(tr.position, dest) / _peck.stepSpeed, 0.18f, 0.45f);
+                    var dest = StandNear(v, tp);
+                    v.PlayAnim(_frogStates.jumpOff, 0.05f);
+                    if (_bites.hopWindup > 0f) yield return new WaitForSeconds(_bites.hopWindup);
+                    var hopTime = Mathf.Clamp(Vector3.Distance(tr.position, dest) / _bites.stepSpeed, _bites.hopTimeMin, _bites.hopTimeMax);
                     var r0 = tr.rotation;
                     var rDir = Look(dest - tr.position);
                     var p0 = tr.position;
+                    // đường thẳng có con khác chắn → nhảy cao qua đầu nó, không húc vào
+                    var arc = _crowd != null && _crowd.PathBlocked(p0, dest, Occupied(a.ObjectId)) ? _bites.hopOverHeight : _bites.stepHeight;
                     yield return Tween.Run(hopTime, k =>
                     {
                         if (!tr) return;
                         var p = Vector3.Lerp(p0, dest, k);
-                        p += _pot.Up * (4f * _peck.stepHeight * k * (1f - k));
+                        p += _pot.Up * (4f * arc * k * (1f - k));
                         tr.position = p;
                         tr.rotation = Quaternion.Slerp(r0, rDir, Mathf.Clamp01(k * 3f));
                     }, t => t);
+                    v.PlayAnim(_frogStates.land, 0.05f);   // đáp xuống (ếch: nảy bẹp rồi bật lại)
                     if (!target || target.Taken) continue;
                     tp = target.transform.position;
                 }
 
-                // quay mặt về đúng hạt (lệch nhẹ ngẫu nhiên cho tự nhiên) rồi cúi mổ
-                var face = Look(tp - tr.position) * Quaternion.Euler(0f, UnityEngine.Random.Range(-_peck.faceJitter, _peck.faceJitter), 0f);
+                // quay mặt về đúng hạt (lệch nhẹ ngẫu nhiên cho tự nhiên) rồi cúi ngoạm
+                var face = Look(tp - tr.position) * Quaternion.Euler(0f, UnityEngine.Random.Range(-_bites.faceJitter, _bites.faceJitter), 0f);
                 yield return Turn(tr, face);
-                v.PlayAnim(_birdStates.eat, 0.05f);
-                yield return new WaitForSeconds(_peck.headDownTime);
-                // hút cả cụm quanh chỗ hạt dày đã nhắm (mỏ đang chúi vào đó)
-                var center = target ? target.transform.position : tr.position + tr.forward * _peck.beakOffset;
-                var want = UnityEngine.Random.Range(_peck.seedsPerPeckMin, _peck.seedsPerPeckMax + 1);
-                var got = _pot.Peck(a.Color, center, _peck.gatherRadius, want, tr, total - eaten);
+                v.PlayAnim(_frogStates.eat, 0.05f);
+                yield return new WaitForSeconds(_bites.headDownTime);
+                // hút cả cụm quanh chỗ hạt dày đã nhắm (miệng đang chúi vào đó)
+                var center = target ? target.transform.position : tr.position + tr.forward * _bites.mouthOffset;
+                var want = UnityEngine.Random.Range(_bites.seedsPerBiteMin, _bites.seedsPerBiteMax + 1);
+                var got = _pot.Bite(a.Color, center, _bites.gatherRadius, want, v.Mouth, total - eaten, v.HasMouthPoint);
                 eaten += got;
-                if (got > 0) Sfx(SoundId.Peck);
+                if (got > 0) Sfx(SoundId.Bite);
                 v.SetHunger(startFill + eaten / (float)(ppu * a.Appetite), true);
                 while (unitsCounted < a.Units && (unitsCounted + 1) * ppu <= eaten) { unitsCounted++; _pot.CountEaten(1); }
-                yield return new WaitForSeconds(_peck.peckTime - _peck.headDownTime);
-                pecks++;
+                yield return new WaitForSeconds(_bites.biteTime - _bites.headDownTime);
+                bites++;
 
-                // thỉnh thoảng ngẩng lên ngó ra ngoài (quay nửa mặt về người chơi) rồi mới mổ tiếp
-                if (eaten < total && pecks % _peck.lookUpEvery == 0)
+                // thỉnh thoảng ngẩng lên ngó ra ngoài (quay nửa mặt về người chơi) rồi mới ngoạm tiếp
+                if (eaten < total && bites % _bites.lookUpEvery == 0)
                 {
-                    var look = Quaternion.Slerp(tr.rotation, IdleRotation, 0.6f) * Quaternion.Euler(0f, UnityEngine.Random.Range(-_peck.lookYaw, _peck.lookYaw), 0f);
-                    v.PlayAnim(_birdStates.idle, 0.1f);
+                    var look = Quaternion.Slerp(tr.rotation, IdleRotation, 0.6f) * Quaternion.Euler(0f, UnityEngine.Random.Range(-_bites.lookYaw, _bites.lookYaw), 0f);
+                    v.PlayAnim(_frogStates.idle, 0.1f);
                     yield return Turn(tr, look);
-                    yield return new WaitForSeconds(_peck.lookTime);
+                    yield return new WaitForSeconds(_bites.lookTime);
                 }
             }
             for (; unitsCounted < a.Units; unitsCounted++) _pot.CountEaten(1); // khớp đúng số Core đã tính
             v.SetHunger(a.Eaten / (float)a.Appetite, true);
         }
 
-        /// <summary>Chỗ đứng cạnh hạt <paramref name="seed"/>, phía gần <paramref name="from"/>, cách một khoảng vừa tầm mỏ.</summary>
-        private Vector3 StandNear(Vector3 from, Vector3 seed)
+        /// <summary>Chỗ đứng cạnh hạt <paramref name="seed"/>, phía gần <paramref name="from"/>, cách một khoảng vừa tầm miệng.</summary>
+        private Vector3 StandNear(BoardObjectView v, Vector3 seed)
         {
+            var from = v.transform.position;
+            // né chỗ con khác đang đứng
+            if (_crowd != null) return _crowd.FreeStand(from, seed, _bites.standOff, _bites.standRadius, Occupied(v.Id));
             var away = from - seed;
             away -= _pot.Up * Vector3.Dot(away, _pot.Up);
             if (away.sqrMagnitude < 1e-4f) away = -_pot.Up;
-            return _pot.OnFloor(seed + away.normalized * _peck.standOff, 2.1f);
+            return _pot.OnFloor(seed + away.normalized * _bites.standOff, _bites.standRadius);
         }
 
-        /// <summary>Điểm nhắm của dòng hạt: con chim cùng màu (ưu tiên con đã ở trong nồi), không có thì gần tâm nồi.</summary>
+        /// <summary>Điểm nhắm của dòng hạt: con ếch cùng màu (ưu tiên con đã ở trong nồi), không có thì gần tâm nồi.</summary>
         private Vector3 AimFor(int color)
         {
             BoardObjectView best = null;
@@ -513,32 +873,34 @@ namespace WTF.Presentation.Flow
                 if (b == null || b.ColorId != color) continue;
                 if (best == null || (_inPot.Contains(kv.Key) && !_inPot.Contains(best.Id))) best = b;
             }
-            if (best == null) return _pot.FreeSpot(color); // chưa có chim cùng màu: đống riêng ở chỗ trống
-            // chim còn trên cọc: rơi vào phần nồi phía dưới cọc
-            // rơi CẠNH chim (lệch về phía lòng nồi), không rơi trùm lên người chim — như bản gốc
+            if (best == null) return _pot.FreeSpot(color); // chưa có ếch cùng màu: đống riêng ở chỗ trống
+            // ếch còn trên cọc: rơi vào phần nồi phía dưới cọc
+            // rơi CẠNH ếch (lệch về phía lòng nồi), không rơi trùm lên người ếch — như bản gốc
             var bp = _pot.OnFloor(best.transform.position, 1.6f);
             var toCenter = _pot.Center - bp;
-            return toCenter.sqrMagnitude < 1e-4f ? bp : bp + toCenter.normalized * Mathf.Min(_aimBesideBird, toCenter.magnitude);
+            return toCenter.sqrMagnitude < 1e-4f ? bp : bp + toCenter.normalized * Mathf.Min(_aimBesideFrog, toCenter.magnitude);
         }
 
-        // ---------- chim no: bay đi
-        private IEnumerator BirdFliesAway(int id)
+        // ---------- ếch no: nhảy đi
+        private IEnumerator FrogLeaves(int id)
         {
             BoardObjectView v;
             while (!_onPot.TryGetValue(id, out v)) yield return null;
-            // chỉ bay đi khi đã ăn xong mọi mẻ (phun hạt giờ chạy song song nên phải chờ rõ ràng)
-            while (v.Busy || PendingEats(id) > 0) yield return null;
+            // chỉ nhảy đi khi đã ăn xong mọi mẻ (phun hạt giờ chạy song song nên phải chờ rõ ràng)
+            while (v.Busy || Dazed(v) || PendingEats(id) > 0) yield return null;
             v.Busy = true;
             _onPot.Remove(id);
             _inPot.Remove(id);
+            LeaveSeat(id);   // phòng khi còn giữ chỗ (bình thường đã nhả lúc nhảy xuống nồi)
             v.SetHunger(1f, false);
-            BirdFinished?.Invoke(v.transform.position); // App đếm combo, hiện chữ khen + âm feedback
-            v.PlayAnim(_birdStates.fly);
-            // bay về phía người xem (điểm bay đi đặt sát camera) → mặt hướng theo đường bay
-            yield return Turn(v.transform, Look(_pot.FlyAwayPoint - v.transform.position));
-            var flap = _sound != null ? _sound.PlayFlap() : null;
-            yield return Tween.Jump(v.transform, _pot.FlyAwayPoint, 2f, _timings.flyAwayTime);
-            if (_sound != null) _sound.Stop(flap);
+            FrogFinished?.Invoke(v.transform.position); // App đếm combo, hiện chữ khen + âm feedback
+            Feel(v, FrogMood.Wink);
+            v.PlayAnim(_frogStates.leap);
+            // nhảy về phía người xem (điểm đến đặt sát camera) → mặt hướng theo đường nhảy
+            yield return Turn(v.transform, Look(_pot.LeavePoint - v.transform.position));
+            Sfx(SoundId.FrogJump);
+            yield return Tween.Jump(v.transform, _pot.LeavePoint, 2f, _timings.leaveTime);
+            LastDepartedFrogColorId = v.ColorId;
             Destroy(v.gameObject);
         }
 
@@ -550,22 +912,65 @@ namespace WTF.Presentation.Flow
             yield return Tween.Scale(v.transform, s * 1.15f, _timings.revealTime * 0.5f);
             Sfx(SoundId.Crack);
             v.SetHidden(false, null);
-            if (v.Kind == ObjectKind.Bird) v.PlayAnim(_birdStates.wake);
+            if (v.Kind == ObjectKind.Frog) v.PlayAnim(_frogStates.wake);
             yield return Tween.Scale(v.transform, s, _timings.revealTime * 0.5f, Tween.EaseOutBack);
-            if (v.Kind == ObjectKind.Bird) { yield return new WaitForSeconds(0.6f); v.PlayAnim(_birdStates.idle); }
+            if (v.Kind == ObjectKind.Frog) { yield return new WaitForSeconds(0.6f); v.PlayAnim(_frogStates.idle); }
+        }
+
+        // ---------- thang máy (theo video): vật cuối rời sàn → cửa mở thành hố → cả lượt mới trồi lên → cửa khép, thang biến mất
+        private IEnumerator ElevatorRise(ElevatorRose rose)
+        {
+            // dựng sẵn vật (đang giấu) để chạm / ngủ-thức tính được ngay, hiện khi cửa mở
+            var items = new List<(BoardObjectView view, ObjectSpawned data)>();
+            foreach (var o in rose.Objects)
+            {
+                var rot = o.Spec.Kind == ObjectKind.Frog ? _layout.Rotation * IdleRotation : _layout.Rotation;
+                var v = _factory.Create(o.ObjectId, o.Spec, _layout.CellToWorld(o.Cell), rot);
+                v.gameObject.SetActive(false);
+                items.Add((v, o));
+            }
+
+            var view = _board.GetElevator(rose.ElevatorId);
+            yield return new WaitForSeconds(_timings.elevatorDelay);
+            if (view != null) { Sfx(SoundId.Elevator); yield return view.Open(); }
+
+            Sfx(SoundId.Spawn);
+            var down = -(_layout.Rotation * Vector3.up) * _timings.elevatorDepth;
+            foreach (var (v, o) in items)
+            {
+                if (v == null) continue;
+                v.gameObject.SetActive(true);
+                if (v.Kind == ObjectKind.Frog) v.PlayAnim(o.Spec.Hidden ? _frogStates.sleep : _frogStates.idle, 0f);
+            }
+            yield return Tween.Run(_timings.elevatorRiseTime, k =>
+            {
+                foreach (var (v, o) in items)
+                {
+                    // đã bị chạm đi giữa chừng thì thôi kéo nó
+                    if (v == null || _factory.Get(o.ObjectId) != v) continue;
+                    v.transform.position = _layout.CellToWorld(o.Cell) + down * (1f - k);
+                }
+            }, Tween.EaseOutBack);
+            RefreshSleep(false);
+            if (view != null) yield return view.Close();
         }
 
         private IEnumerator Spawn(ObjectSpawned sp)
         {
+            Sfx(SoundId.Spawn);
             var well = _board.GetWell(sp.WellId);
+            var wellView = well != null ? well.GetComponent<WellView>() : null;
+            if (wellView != null) wellView.Spit();
             var from = well != null ? well.transform.position : _layout.CellToWorld(sp.Cell);
-            var rot = sp.Spec.Kind == ObjectKind.Bird ? _layout.Rotation * IdleRotation : _layout.Rotation;
+            var rot = sp.Spec.Kind == ObjectKind.Frog ? _layout.Rotation * IdleRotation : _layout.Rotation;
             var v = _factory.Create(sp.ObjectId, sp.Spec, from, rot);
-            if (v.Kind == ObjectKind.Bird) v.PlayAnim(sp.Spec.Hidden ? _birdStates.sleep : _birdStates.idle, 0f);
+            if (v.Kind == ObjectKind.Frog) v.PlayAnim(sp.Spec.Hidden ? _frogStates.sleep : _frogStates.idle, 0f);
             var s = v.transform.localScale;
             v.transform.localScale = s * 0.3f;
             Track(Tween.Scale(v.transform, s, _timings.spawnSlideTime, Tween.EaseOutBack));
-            yield return Tween.Move(v.transform, _layout.CellToWorld(sp.Cell), _timings.spawnSlideTime, Tween.EaseOutQuad);
+            var to = _layout.CellToWorld(sp.Cell);
+            if (well != null) yield return Tween.Jump(v.transform, to, 0.55f, _timings.spawnSlideTime); // khạc ra theo cung
+            else yield return Tween.Move(v.transform, to, _timings.spawnSlideTime, Tween.EaseOutQuad);
         }
     }
 }

@@ -30,49 +30,49 @@ namespace WTF.Core.Tests
         }
 
         [Test]
-        public void Tap_BirdThenFood_BirdEatsMatchingSeeds()
+        public void Tap_FrogThenFood_FrogEatsMatchingSeeds()
         {
             var s = Start("a00", "###");
             s.Tap(new GridPos(0, 1));
             var ev = s.Tap(new GridPos(1, 1));
-            var ate = ev.OfType<BirdAte>().Single();
+            var ate = ev.OfType<FrogAte>().Single();
             Assert.AreEqual(2, ate.Units);
             Assert.AreEqual(0, s.Pot.Total);
-            Assert.AreEqual(1, s.Perches.Occupied().Count);
+            Assert.AreEqual(1, s.Seats.Occupied().Count);
         }
 
         [Test]
-        public void BirdIgnoresOtherColors()
+        public void FrogIgnoresOtherColors()
         {
             var s = Start("a1b", "###");
             s.Tap(new GridPos(0, 1));
             var ev = s.Tap(new GridPos(1, 1));
-            Assert.IsEmpty(ev.OfType<BirdAte>());
+            Assert.IsEmpty(ev.OfType<FrogAte>());
             Assert.AreEqual(2, s.Pot.UnitsOf(1));
         }
 
         [Test]
-        public void FedBird_LeavesAndFreesPerch_LastBirdWins()
+        public void FedFrog_LeavesAndFreesSeat_LastFrogWins()
         {
             var s = Start("a00", "###");
             s.Tap(new GridPos(0, 1));
             s.Tap(new GridPos(1, 1));
             var ev = s.Tap(new GridPos(2, 1));
-            Assert.AreEqual(1, ev.OfType<BirdLeft>().Count());
+            Assert.AreEqual(1, ev.OfType<FrogLeft>().Count());
             Assert.IsInstanceOf<GameWon>(ev.Last());
             Assert.AreEqual(GameState.Won, s.State);
-            Assert.AreEqual(3, s.Perches.FreeCount);
+            Assert.AreEqual(3, s.Seats.FreeCount);
         }
 
         [Test]
-        public void SeedsWaitInPot_UntilMatchingBirdArrives()
+        public void SeedsWaitInPot_UntilMatchingFrogArrives()
         {
             var s = Start("00a", "###");
             s.Tap(new GridPos(0, 1));
             s.Tap(new GridPos(1, 1));
             Assert.AreEqual(4, s.Pot.Total);
             var ev = s.Tap(new GridPos(2, 1));
-            Assert.AreEqual(4, ev.OfType<BirdAte>().Single().Units);
+            Assert.AreEqual(4, ev.OfType<FrogAte>().Single().Units);
             Assert.AreEqual(GameState.Won, s.State);
         }
 
@@ -107,7 +107,7 @@ namespace WTF.Core.Tests
         }
 
         [Test]
-        public void PotFullAndNoBirdCanHelp_Loses()
+        public void PotFullAndNoFrogCanHelp_Loses()
         {
             var rules = new GameRules(potCapacity: 4, unitsPerFood: 2);
             var s = Start(rules,
@@ -123,13 +123,47 @@ namespace WTF.Core.Tests
         }
 
         [Test]
-        public void PerchesFull_BirdTapRejected()
+        public void SeatsFull_FrogTapRejected()
         {
-            var rules = new GameRules(perchCount: 1);
+            var rules = new GameRules(seatCount: 1);
             var s = Start(rules, "ab00", "####");
             s.Tap(new GridPos(0, 1));
             Assert.IsFalse(s.CanTap(new GridPos(1, 1), out var reason));
-            Assert.AreEqual(RejectReason.PerchesFull, reason);
+            Assert.AreEqual(RejectReason.SeatsFull, reason);
+        }
+
+        [Test]
+        public void SeatsFull_OnlyUselessFoodLeft_LosesAtOnce()
+        {
+            var s = Start(new GameRules(seatCount: 1), "a1b", "###");
+            var ev = s.Tap(new GridPos(0, 1)); // ếch màu 0 chiếm cọc duy nhất, chỉ còn khối màu 1
+            Assert.AreEqual(GameState.Lost, s.State);
+            Assert.AreEqual(LoseReason.SeatsFull, ev.OfType<GameLost>().Single().Reason);
+        }
+
+        [Test]
+        public void SeatsFull_MatchingFoodBehindOthers_KeepsPlaying()
+        {
+            var s = Start(new GameRules(seatCount: 1), "a1", "#0");
+            s.Tap(new GridPos(0, 1));
+            Assert.AreEqual(GameState.Playing, s.State, "bỏ khối màu 1 là lộ khối ếch đang cần");
+        }
+
+        [Test]
+        public void SeatsFull_PotTooSmallToDigToMatchingFood_Loses()
+        {
+            var s = Start(new GameRules(potCapacity: 2, seatCount: 1), "a1", "#0");
+            s.Tap(new GridPos(0, 1));
+            Assert.AreEqual(GameState.Lost, s.State, "đổ khối cản đường thì nồi đầy, không lấy được khối cần");
+        }
+
+        [Test]
+        public void FreeSeatButNoFrogReachable_OnlyUselessFoodLeft_LosesAtOnce()
+        {
+            var s = Start(new GameRules(seatCount: 2), "a1#", "##b");
+            var ev = s.Tap(new GridPos(0, 1)); // còn cọc trống nhưng ếch b bị kín, khối màu 1 không ai ăn
+            Assert.AreEqual(GameState.Lost, s.State);
+            Assert.AreEqual(LoseReason.NoMoves, ev.OfType<GameLost>().Single().Reason);
         }
 
         [Test]
@@ -166,28 +200,40 @@ namespace WTF.Core.Tests
         }
 
         [Test]
-        public void ElevatorColumn_RefillsSameCell()
+        public void Elevator_BringsWholeWaveUp_OnlyWhenAllItsCellsAreClear()
         {
-            var lift = new WellDefinition(new GridPos(1, 0), new GridPos(0, 0),
-                new[] { ObjectSpec.Food(0) }, blocksCell: false);
-            var s = new GameSession(AsciiLevel.Parse(new[] { lift }, "a.#", "#0#"));
+            // sàn 2×2 ở góc trái; hàng trên là cửa ra
+            var lift = new ElevatorDefinition(new GridPos(0, 0), 2, new[]
+            {
+                new ObjectPlacement(ObjectSpec.Frog(0), new GridPos(0, 1)),
+                new ObjectPlacement(ObjectSpec.Food(0), new GridPos(1, 0)),
+                new ObjectPlacement(ObjectSpec.Food(0), new GridPos(1, 1)),
+            });
+            var s = new GameSession(AsciiLevel.Parse(null, new[] { lift }, "12", "34"));
             s.Start();
-            s.Tap(new GridPos(0, 1));
-            var ev = s.Tap(new GridPos(1, 0));
-            Assert.AreEqual(1, ev.OfType<ObjectSpawned>().Count());
-            Assert.AreEqual(ObjectKind.Food, s.Board.GetAt(new GridPos(1, 0)).Kind);
-            s.Tap(new GridPos(1, 0));
-            Assert.AreEqual(GameState.Won, s.State);
+            Assert.AreEqual(1, s.FrogsTotal);
+            Assert.IsEmpty(s.Tap(new GridPos(0, 1)).OfType<ElevatorRose>(), "còn vật trên sàn");
+            Assert.IsEmpty(s.Tap(new GridPos(1, 1)).OfType<ElevatorRose>(), "còn một vật trên sàn");
+
+            Assert.IsEmpty(s.Tap(new GridPos(0, 0)).OfType<ElevatorRose>(), "còn một vật trên sàn");
+
+            var rose = s.Tap(new GridPos(1, 0)).OfType<ElevatorRose>().Single();
+            Assert.AreEqual(3, rose.Objects.Count);
+            Assert.AreEqual(ObjectKind.Frog, s.Board.GetAt(new GridPos(0, 1)).Kind);
+            Assert.IsNotNull(s.Board.GetAt(new GridPos(1, 0)));
+            Assert.IsNull(s.Board.GetAt(new GridPos(0, 0)), "ô không có vật chờ thì để trống");
+            Assert.IsTrue(s.Board.Elevators[0].Done);
+            Assert.AreEqual(GameState.Playing, s.State, "còn ếch vừa lên");
         }
 
         [Test]
-        public void HasExitPath_IgnoresPotAndPerchLimits_ButNotWalls()
+        public void HasExitPath_IgnoresPotAndSeatLimits_ButNotWalls()
         {
-            var s = Start(new GameRules(perchCount: 1),
+            var s = Start(new GameRules(seatCount: 1),
                 "ab#",
                 "c##");
             s.Tap(new GridPos(0, 1)); // hết cọc
-            Assert.IsTrue(s.HasExitPath(new GridPos(1, 1)), "chim ở hàng cửa vẫn có đường dù hết cọc");
+            Assert.IsTrue(s.HasExitPath(new GridPos(1, 1)), "ếch ở hàng cửa vẫn có đường dù hết cọc");
             Assert.IsTrue(s.HasExitPath(new GridPos(0, 0)), "ô trên đã trống");
             Assert.IsFalse(s.HasExitPath(new GridPos(2, 1)), "tường");
         }
@@ -199,8 +245,8 @@ namespace WTF.Core.Tests
             var c = s.Clone();
             c.Tap(new GridPos(0, 1));
             Assert.IsNotNull(s.Board.GetAt(new GridPos(0, 1)));
-            Assert.AreEqual(3, s.Perches.FreeCount);
-            Assert.AreEqual(2, c.Perches.FreeCount);
+            Assert.AreEqual(3, s.Seats.FreeCount);
+            Assert.AreEqual(2, c.Seats.FreeCount);
         }
 
         [Test]

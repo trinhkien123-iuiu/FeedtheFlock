@@ -41,15 +41,16 @@ namespace WTF.Core.Tests
         }
 
         [TestCaseSource(nameof(LevelFiles))]
-        public void Level_EachColorHasTwoFoodsPerBird(string file)
+        public void Level_EachColorHasTwoFoodsPerFrog(string file)
         {
             var model = LevelMapper.ToModel(Load(file));
-            var specs = model.Objects.Select(o => o.Spec).Concat(model.Wells.SelectMany(w => w.Queue)).ToList();
+            var specs = model.Objects.Select(o => o.Spec).Concat(model.Wells.SelectMany(w => w.Queue))
+                .Concat(model.Elevators.SelectMany(e => e.Wave).Select(o => o.Spec)).ToList();
             foreach (var color in specs.Select(s => s.Color).Distinct())
             {
-                var birds = specs.Count(s => s.Color == color && s.Kind == ObjectKind.Bird);
+                var frogs = specs.Count(s => s.Color == color && s.Kind == ObjectKind.Frog);
                 var foods = specs.Count(s => s.Color == color && s.Kind == ObjectKind.Food);
-                Assert.AreEqual(birds * 2, foods, $"màu {color}");
+                Assert.AreEqual(frogs * 2, foods, $"màu {color}");
             }
         }
 

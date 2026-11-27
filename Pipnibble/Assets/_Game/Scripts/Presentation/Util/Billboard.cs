@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace WTF.Presentation.Util
 {
-    /// <summary>Luôn quay mặt về camera (thanh no trên đầu chim không xoay theo thân chim).</summary>
+    /// <summary>Luôn quay mặt về camera (thanh no trên đầu ếch không xoay theo thân ếch).</summary>
     public sealed class Billboard : MonoBehaviour
     {
         [SerializeField] private Camera _camera;

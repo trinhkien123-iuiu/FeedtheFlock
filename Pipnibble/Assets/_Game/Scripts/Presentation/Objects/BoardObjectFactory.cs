@@ -8,7 +8,7 @@ namespace WTF.Presentation.Objects
     /// <summary>Tạo / tra / xoá view của vật trên bàn theo Id của Core.</summary>
     public sealed class BoardObjectFactory : MonoBehaviour
     {
-        [SerializeField] private BoardObjectView _birdPrefab;
+        [SerializeField] private BoardObjectView _frogPrefab;
         [SerializeField] private BoardObjectView _foodPrefab;
         [SerializeField] private GameObject _cratePrefab;
         [SerializeField] private ColorPalette _palette;
@@ -21,7 +21,7 @@ namespace WTF.Presentation.Objects
 
         public BoardObjectView Create(int id, ObjectSpec spec, Vector3 position, Quaternion rotation)
         {
-            var prefab = spec.Kind == ObjectKind.Bird ? _birdPrefab : _foodPrefab;
+            var prefab = spec.Kind == ObjectKind.Frog ? _frogPrefab : _foodPrefab;
             var view = Instantiate(prefab, position, rotation, _container);
             view.Init(id, spec.Kind, spec.Color, _palette.Get(spec.Color));
             view.SetHidden(spec.Hidden, _cratePrefab);

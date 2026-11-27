@@ -199,16 +199,26 @@ MonoBehaviour:
   _label: {fileID: 8313021883932527375}
   _words:
   - Nice!
+  - Good!
   - Great!
   - Awesome!
   - Amazing!
-  - Incredible!
+  - Excellent!
+  - Fantastic!
+  - Wonderful!
+  - Perfect!
+  - Legendary!
   _colors:
-  - {r: 1, g: 0.93, b: 0.35, a: 1}
-  - {r: 1, g: 0.72, b: 0.2, a: 1}
-  - {r: 1, g: 0.45, b: 0.55, a: 1}
-  - {r: 0.75, g: 0.5, b: 1, a: 1}
-  - {r: 0.35, g: 0.9, b: 1, a: 1}
+  - {r: 1, g: 0.6333333, b: 0.45, a: 1}
+  - {r: 0.9816667, g: 1, b: 0.45, a: 1}
+  - {r: 0.59666663, g: 1, b: 0.45, a: 1}
+  - {r: 0.45, g: 1, b: 0.68833333, a: 1}
+  - {r: 0.45, g: 0.92666674, b: 1, a: 1}
+  - {r: 0.45, g: 0.54166657, b: 1, a: 1}
+  - {r: 0.74333334, g: 0.45, b: 1, a: 1}
+  - {r: 1, g: 0.45, b: 0.87166655, a: 1}
+  - {r: 1, g: 0.45, b: 0.48666662, a: 1}
+  - {r: 1, g: 0.79833335, b: 0.45, a: 1}
   _showMultiplier: 1
   _offset: {x: 0, y: 120}
   _popTime: 0.22

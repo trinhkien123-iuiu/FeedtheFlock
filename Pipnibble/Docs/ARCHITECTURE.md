@@ -11,25 +11,25 @@
 | Thành phần | Mô tả |
 |---|---|
 | **Bàn chơi** | Lưới ô (thường 7×9 ô chơi được trong khung 15×13). Ô bị chặn = tường. Cửa ra nằm **giữa mép trên**, nối lên ống dẫn vào nồi. |
-| **Vật trên bàn** | `objectType 0` = **chim**, `objectType 1` = **khối thức ăn**. `colorId` 0–5 (dữ liệu có tới 8). |
+| **Vật trên bàn** | `objectType 0` = **ếch**, `objectType 1` = **khối thức ăn**. `colorId` 0–5 (dữ liệu có tới 8). |
 | **Chạm** | Chạm một vật → nếu có **đường đi thông** (BFS qua ô trống) tới cửa ra thì vật chạy theo đường đó ra khỏi bàn. Không có đường → lắc đầu, không có gì xảy ra. |
 | **Khối thức ăn** | Lên ống → đổ vào nồi thành **hạt** cùng màu (bộ đếm `n/12`). |
-| **Chim** | Lên ống → đậu trên mép nồi (tối đa 4 cọc đậu), nhảy xuống ăn hạt **cùng màu**, thanh no đầy thì bay đi. Chưa có hạt đúng màu thì đứng chờ trên cọc. |
-| **Nồi** | Sức chứa 12 đơn vị hạt. Đầy mà không chim nào ăn được → thua. |
-| **Thắng** | Mọi chim đã ăn no và bay đi → "Well Done" → Next. |
+| **Ếch** | Lên ống → ngồi trên mép nồi (tối đa 4 cọc ngồi), nhảy xuống ăn hạt **cùng màu**, thanh no đầy thì nhảy đi. Chưa có hạt đúng màu thì đứng chờ trên cọc. |
+| **Nồi** | Sức chứa 12 đơn vị hạt. Đầy mà không ếch nào ăn được → thua. |
+| **Thắng** | Mọi ếch đã ăn no và nhảy đi → "Well Done" → Next. |
 | **Hòm (Crate)** | `isHiddenInChest` — vật ẩn trong hòm, chỉ lộ màu khi ô kề bên được giải phóng (từ level 4). |
 | **Giếng (Well)** | Ô nhả vật từ hàng đợi `queuedObjects` theo `spawnDirection` khi ô trước giếng trống. |
 | **Thang máy (Elevator)** | Khối nhiều ô có hàng đợi; vật trên cùng rời đi thì vật kế tiếp được đẩy lên. |
 
-Tỉ lệ trong dữ liệu: **1 chim ≈ 2 khối thức ăn**. Các con số (đơn vị hạt/khối, sức ăn/chim, số cọc đậu) đặt trong `GameConfig`, chưa chốt cứng trong code. Luật nào còn **suy đoán** thì ghi ở `Docs/luat-choi.md` và đánh dấu ⚠.
+Tỉ lệ trong dữ liệu: **1 ếch ≈ 2 khối thức ăn**. Các con số (đơn vị hạt/khối, sức ăn/ếch, số cọc ngồi) đặt trong `GameConfig`, chưa chốt cứng trong code. Luật nào còn **suy đoán** thì ghi ở `Docs/luat-choi.md` và đánh dấu ⚠.
 
 ---
 
 ## 2. Nguyên tắc tổng
 
 1. **Logic thuần tách khỏi hiển thị.** Luật chơi nằm ở `Core` (C# thuần, không `UnityEngine`), nên test được trong vài mili-giây và đổi theme không đụng tới luật.
-2. **Hiển thị chỉ diễn lại sự kiện.** `Core` trả về danh sách sự kiện (`ObjectExited`, `SeedsAdded`, `BirdFed`…), còn tầng `Presentation` dựng tween/animation/âm thanh cho từng sự kiện.
-3. **Thứ hiện trên Scene phải chỉnh tay được.** Vị trí nồi, ống, cọc đậu, camera, HUD… đặt sẵn trong Scene/Prefab. Số liệu nằm ở Inspector hoặc ScriptableObject. Code **không** tự đặt vị trí cố định.
+2. **Hiển thị chỉ diễn lại sự kiện.** `Core` trả về danh sách sự kiện (`ObjectExited`, `SeedsAdded`, `FrogAte`…), còn tầng `Presentation` dựng tween/animation/âm thanh cho từng sự kiện.
+3. **Thứ hiện trên Scene phải chỉnh tay được.** Vị trí nồi, ống, cọc ngồi, camera, HUD… đặt sẵn trong Scene/Prefab. Số liệu nằm ở Inspector hoặc ScriptableObject. Code **không** tự đặt vị trí cố định.
 4. **UI = 1 prefab/panel + 1 script View.** `GameUI` chỉ điều phối, không chứa logic hiển thị của panel.
 5. **Asset gốc là bất khả xâm phạm** (mục 5).
 6. **Mỗi thay đổi đều được kiểm chứng**: test xanh + Play qua MCP + Console sạch.
@@ -61,14 +61,14 @@ Tests:  WTF.Core.Tests (EditMode) → Core, Data
 
 | Assembly | Chứa | Cấm |
 |---|---|---|
-| `WTF.Core` | `Grid`, `Cell`, `BoardObject`, `PathFinder` (BFS), `Pot`, `Perches`, `Bird`/`Food` rules, `Well`, `Elevator`, `Crate`, `LevelModel`, `GameSession` (máy trạng thái), `IGameEvent`s, `IRandom` | `UnityEngine`, `static` mutable, I/O, thời gian thực |
+| `WTF.Core` | `Grid`, `Cell`, `BoardObject`, `PathFinder` (BFS), `Pot`, `Seats`, `Frog`/`Food` rules, `Well`, `Elevator`, `Crate`, `LevelModel`, `GameSession` (máy trạng thái), `IGameEvent`s, `IRandom` | `UnityEngine`, `static` mutable, I/O, thời gian thực |
 | `WTF.Data` | `GameConfig`, `ThemeConfig`, `ColorPalette`, `LevelAsset`, `LevelJsonDto`, `LevelMapper` | logic luật chơi |
-| `WTF.Presentation` | `BoardView`, `CellView`, `BirdView`, `FoodView`, `PotView`, `PerchView`, `SeedPool`, `TapInput`, `EventPlayer` (hàng đợi diễn sự kiện), `AudioService`, `FxService` | quyết định thắng/thua, sửa state Core |
+| `WTF.Presentation` | `BoardView`, `CellView`, `FrogView`, `FoodView`, `PotView`, `SeatView`, `SeedPool`, `TapInput`, `EventPlayer` (hàng đợi diễn sự kiện), `AudioService`, `FxService` | quyết định thắng/thua, sửa state Core |
 | `WTF.UI` | `GameUI` (điều phối), `HudView`, `WinView`, `LoseView`, `SettingsView`, `LoadingView` | logic gameplay |
 | `WTF.App` | `GameBootstrap`, `LevelFlow` (load → play → win/lose → next), `ProgressStore` | logic hiển thị chi tiết |
 | `WTF.Editor` | `LevelImporter` (JSON → `LevelAsset`), `OriginalAssetRepair`, `LevelValidator`, menu `WTF/…` | chạy lúc runtime |
 
-Namespace = tên assembly (`WTF.Core.Board`, `WTF.Presentation.Birds`…).
+Namespace = tên assembly (`WTF.Core.Board`, `WTF.Presentation.Frogs`…).
 
 ---
 
@@ -76,9 +76,9 @@ Namespace = tên assembly (`WTF.Core.Board`, `WTF.Presentation.Birds`…).
 
 | Nguyên tắc | Áp vào dự án |
 |---|---|
-| **S** — Single Responsibility | `PathFinder` chỉ tìm đường; `Pot` chỉ giữ hạt và sức chứa; `Perches` chỉ quản lý chỗ đậu; `GameSession` chỉ điều phối luật. View chỉ hiển thị một thứ. |
+| **S** — Single Responsibility | `PathFinder` chỉ tìm đường; `Pot` chỉ giữ hạt và sức chứa; `Seats` chỉ quản lý chỗ ngồi; `GameSession` chỉ điều phối luật. View chỉ hiển thị một thứ. |
 | **O** — Open/Closed | Mechanic mới (giếng, thang máy, hòm, sau này băng/khóa) implement `IBoardFeature` (hook `OnObjectLeft`, `OnTurnResolved`) và được đăng ký vào session. **Không sửa** `GameSession` để thêm mechanic. |
-| **L** — Liskov | Mọi `BoardObject` (chim/thức ăn/vật trong hòm) đều đi qua `PathFinder` và `Exit` như nhau; khác biệt nằm ở `IExitBehaviour` khi tới nồi. |
+| **L** — Liskov | Mọi `BoardObject` (ếch/thức ăn/vật trong hòm) đều đi qua `PathFinder` và `Exit` như nhau; khác biệt nằm ở `IExitBehaviour` khi tới nồi. |
 | **I** — Interface Segregation | `ITapTarget`, `IEventPlayable`, `IThemeable` nhỏ, tách riêng; view chỉ implement cái nó cần. |
 | **D** — Dependency Inversion | `GameSession` nhận `IRandom`, `GameRules` (POCO từ `GameConfig`) qua constructor. Presentation nhận `IGameSessionReadOnly`. Chỉ `GameBootstrap` biết lớp cụ thể (composition root, **không** dùng Singleton/`FindObjectOfType`). |
 
@@ -88,8 +88,8 @@ Namespace = tên assembly (`WTF.Core.Board`, `WTF.Presentation.Birds`…).
 TapInput ──(cell)──► GameSession.Tap(cell)
                         ├─ PathFinder.Find(cell → exit)       (không có đường → TapRejected)
                         ├─ Board.Remove(obj) → các IBoardFeature phản ứng (hòm lộ, giếng nhả, thang đẩy)
-                        ├─ Pot.Add / Perches.Seat
-                        ├─ ResolveFeeding()  (chim ăn hạt cùng màu)
+                        ├─ Pot.Add / Seats.Seat
+                        ├─ ResolveFeeding()  (ếch ăn hạt cùng màu)
                         └─ CheckEnd()        (Win / Lose)
                      ◄── IReadOnlyList<IGameEvent>
 EventPlayer ── diễn tuần tự / song song từng event bằng View tương ứng ──► UI cập nhật
@@ -109,7 +109,7 @@ Assets/
     Audio/
     Data/       GameConfig.asset · Themes/ · Levels/Level_001..030.asset
     Prefabs/    Board · Objects · Pot · UI panels
-    Scenes/     Boot.unity · Game.unity
+    Scenes/     Loading.unity · Home.unity · Game.unity   (SceneFlow, xem Docs/ui.md)
     Scripts/    Core · Data · Presentation · UI · App · Editor   (mỗi thư mục = 1 asmdef)
     Tests/      EditMode · PlayMode
   Plugins/ ThirdParty/      📦 thư viện ngoài — không sửa, chỉ nâng phiên bản
@@ -134,6 +134,8 @@ Tools/                      🐍 script Python ngoài Unity (collect_rip_assets.
 | 3 | `python Tools/ShaderRipper/shader_ripper.py "<apk>/assets/bin/Data" -o D:/toolGame/shader_rip_wtf -f "Hybrid Shader 2"` rồi `python Tools/ShaderRipper/glsl_to_unity.py D:/toolGame/shader_rip_wtf -o Assets/_Original/WhatTheFlock/Shader --file-map Tools/ShaderRipper/wtf_filemap.json --urp` | Dịch máy shader **Toony Colors Pro 2 Hybrid** từ GLSL gốc sang HLSL, ghi đè đúng file dummy (giữ GUID). Pass ShadowCaster/DepthOnly chỉ có dạng Vulkan nên dùng pass chuẩn của URP. |
 | 4 | `python -I Tools/repair_original_scripts.py` | Trỏ component UI/TMP/URP (Image, Button, TextMeshProUGUI, Volume, dữ liệu URP của camera/đèn…) từ script "dummy" của AssetRipper sang script thật của package (tra theo tên lớp). Script game riêng vẫn Missing. |
 | 5 | Menu `WTF/Repair/Convert Built-in Particle Materials` | Material dùng `Particles/Standard Unlit` (bóng mờ, bụi, confetti) → URP Particles/Unlit. |
+| 6 | Menu `WTF/Repair/Fix Sprite Animation Bindings` | Clip đổi sprite theo khung (bàn tay hướng dẫn `HandClickAnimation 1`) bị rip nối vào thuộc tính MonoBehaviour mã hoá `script_0x…` → nối lại vào `Image.m_Sprite` (giữ khung, thời gian). |
+| — | UI FrogMatch (Home/Shop/Settings/Loading) | 5 bước dump → copy → sửa script → `WTF/Repair/Apply UI Dump (FrogMatch)` → `WTF/Build/FrogMatch UI`, xem `Docs/ui.md`. |
 | — | `python -I Tools/make_bg_layers.py` | Tách nền gốc `bg 1.png` thành `bg_sky.png` (trời + đồi, bỏ mây) và `bg_clouds.png` (mây trong suốt, lặp liền mép) trong `_Game/Art/Background` → lớp `BG_Clouds` trôi bằng `UvScroll` như bản gốc (mây ~13 px/s trên khung 480). |
 | — | `python -I Tools/dump_monobehaviour.py "<Data>" <TênScript>` | Đọc dữ liệu thô của script IL2CPP (theme, timing…) để tra thông số gốc. |
 
@@ -164,7 +166,7 @@ Theme gốc: 4 bộ material `X` (xanh, mặc định), `X_0` (xám), `X_1` (tí
 - Nguồn: `_Original/WhatTheFlock/Levels/Level_001…030.json` (30 level thật; `Level_01…09` là khung rỗng, không dùng).
 - `WTF/Levels/Import All` (Editor) đọc JSON → `LevelAsset` (ScriptableObject) trong `_Game/Data/Levels/`. Import lại được nhiều lần, giữ GUID asset cũ.
 - Schema JSON: `width, height, playableWidth, playableHeight, gridOffsetX/Y, blockedCells[], objects[{objectType, colorId, gridPosition, isHiddenInChest, isLocked}], wells[{gridPosition, spawnDirection, capacity, queuedObjects[]}], elevators[]`.
-- `LevelValidator`: kiểm tra mọi level **giải được** bằng solver (BFS/DFS trên `GameSession`) và đếm chim/thức ăn khớp màu. Chạy trong test EditMode.
+- `LevelValidator`: kiểm tra mọi level **giải được** bằng solver (BFS/DFS trên `GameSession`) và đếm ếch/thức ăn khớp màu. Chạy trong test EditMode.
 
 ---
 
@@ -172,7 +174,7 @@ Theme gốc: 4 bộ material `X` (xanh, mặc định), `X_0` (xám), `X_1` (tí
 
 | Loại | Ở đâu | Kiểm cái gì | Khi nào chạy |
 |---|---|---|---|
-| **Unit (EditMode)** | `Tests/EditMode` → `WTF.Core.Tests` | PathFinder, Pot sức chứa, Perches, chim ăn đúng màu, hòm lộ, giếng nhả, thang đẩy, thắng/thua | Sau mỗi lần sửa Core |
+| **Unit (EditMode)** | `Tests/EditMode` → `WTF.Core.Tests` | PathFinder, Pot sức chứa, Seats, ếch ăn đúng màu, hòm lộ, giếng nhả, thang đẩy, thắng/thua | Sau mỗi lần sửa Core |
 | **Data (EditMode)** | cùng assembly | 30 level import đủ, không vật nằm trên ô chặn, màu cân bằng, **solver giải được** | Sau khi import / sửa level |
 | **Smoke (PlayMode)** | `Tests/PlayMode` → `WTF.PlayTests` | Load `Game.unity`, chơi tự động level 1–3 bằng solver, thấy Win panel, không có lỗi Console | Trước mỗi mốc / build |
 | **Thủ công qua MCP** | Editor | Play, chụp màn hình so với video, đọc Console | Sau mỗi thay đổi nhìn thấy được |
@@ -182,7 +184,7 @@ Quy ước test: tên `Method_Condition_Expected` (vd. `Tap_FoodWithClearPath_Ad
 ```csharp
 var board = BoardBuilder.FromAscii(
     "#.#",
-    "#F#",   // F = food, B = bird, # = tường, . = trống, ^ = cửa ra
+    "#F#",   // F = food, B = frog, # = tường, . = trống, ^ = cửa ra
     "#B#");
 ```
 
@@ -204,7 +206,7 @@ var board = BoardBuilder.FromAscii(
 
 ## 9. Đổi theme sau này (mục tiêu sáng tạo)
 
-Theme = `ThemeConfig` (palette màu, bộ prefab skin cho chim/thức ăn/nồi/nền, âm thanh). Đổi theme chỉ cần thay asset trong `GameBootstrap`, **không đụng Core, không đụng level**. Đây là lý do tách Core ⟂ Presentation ngay từ đầu.
+Theme = `ThemeConfig` (palette màu, bộ prefab skin cho ếch/thức ăn/nồi/nền, âm thanh). Đổi theme chỉ cần thay asset trong `GameBootstrap`, **không đụng Core, không đụng level**. Đây là lý do tách Core ⟂ Presentation ngay từ đầu.
 
 ---
 

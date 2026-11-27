@@ -28,8 +28,91 @@ Bản rip chỉ giữ **khung** của UI gốc: cây đối tượng, kích thư
 
 Chữ: font asset TMP **tạo lại từ file TTF gốc** `BalooBhai-Regular.ttf` (`Assets/_Game/Art/Fonts/Baloo SDF.asset`, chế độ Dynamic), vì font asset TMP trong bản rip bị rỗng. Chữ trắng dùng material `Baloo SDF Outline` (viền tối mờ). Bộ đếm `n/12` trên bảng nồi là TMP 3D, tự co cỡ.
 
+## UI FrogMatch (Home / Shop / Settings / Loading / Settings trong game) — 27/11/2026
+
+Giao diện lấy từ bản rip **FrogMatch** (trừ logo tên game), theo video `D:/GitHub/asset/UICanvas.mp4`.
+
+| Prefab (`Assets/_Game/Prefabs/UI`) | View | Ghi chú |
+|---|---|---|
+| `FM_Home` | `HomeView` (+ `ShopView`, `ShopItemView`, `LobbySettingsView` trên từng trang) | 3 trang trượt ngang Shop / Home / Settings + thanh tab dưới dùng chung. Home: nền `ui/lobby/bg` (có sẵn biển gỗ), ếch Spine `mogu`, chữ Level trên biển, nút nhiệm vụ đếm giờ (`DayCountdown`, bấm → "Coming soon"), nút PLAY. Tim luôn "5 / Full", xu thật (`wtf.coins`). Nút "+" cạnh xu → tab Shop. Mép trên né tai thỏ bằng `SafeAreaTop` |
+| `FM_Loading` | `LoadingView` | nền `Loading_level_bg` + ếch Spine `frog2` đánh đàn + "Loading..." |
+| `FM_GameSettings` | `SettingsView` | popup trong game: X / Sound / Music / Haptic / Restart / Quit (về Home) |
+
+**3 scene** (`Assets/_Game/Scenes`, đã có trong Build Settings theo thứ tự này):
+
+| Scene | Chứa | Script |
+|---|---|---|
+| `Loading` | `FM_Loading` | `LoadingBootstrap` — nạp `SceneFlow.Target` ở nền (tối thiểu `_minTime`) |
+| `Home` | `FM_Home`, `FM_Toast`, `Audio`, EventSystem | `HomeBootstrap` |
+| `Game` | gameplay, `UI_Canvas`, `FM_GameSettings` | `GameBootstrap`, `GameUI` |
+
+Mỗi scene UI có `FM_Canvas` (Screen Space Camera, Scale With Screen Size 1080×1920, khớp chiều ngang — đúng thông số CanvasScaler gốc).
+Luồng: mở game → Loading → Home; PLAY / Next / Restart → Loading → Game; Quit → Loading → Home (`SceneFlow.Go`); Try Again nạp lại tại chỗ. Trạng thái chung (level, xu, cài đặt) lưu PlayerPrefs.
+Bấm Play trong Editor ở scene nào chạy từ scene đó (mở `Loading` để chạy cả luồng). Thắng +`_winCoins` xu; Shop bấm mua = cộng xu (cheat, chưa có thanh toán).
+Privacy / Language / Contact Us → "Coming soon!". Music chỉ lưu trạng thái (`wtf.music`, game chưa có nhạc nền).
+
+**Dựng lại từ bản rip** (theo thứ tự):
+1. `python -I Tools/dump_ui_graphics.py "<FrogMatch>/unpacked/assets/bin/Data" --json Tools/frogmatch_ui_dump.json UI_Panel_Lobby UI_Panel_Loading UI_Panel_Shop UI_ShopItemBundle UI_ShopItemBundleType UI_ShopItemCoin UI_ShopItemCoinType UI_Panel_LobbySetting UI_Panel_GameSetting UI_Item_coin UI_Item_tili`
+2. `python -I Tools/collect_rip_assets.py --src "<FrogMatch>/unity_export/ExportedProject/Assets" --dst Assets/_Original/FrogMatch @Tools/frogmatch_ui_seeds.txt` (+ copy `json/png/atlas→.atlas.txt` của Spine `loading/frog2`, `lobby/mogu` vào `_Original/FrogMatch/Spine`)
+2b. `python Tools/prepare_spine_textures.py` — đổi atlas Spine sang straight alpha (project Linear), rồi menu `WTF/Repair/Fix Spine Textures` (sRGB, NPOT = None, không nén, Straight Alpha trên material). **Không** để Unity co atlas về lũy thừa 2: lệch ô cắt, vỡ viền, màu bạc.
+3. `python -I Tools/repair_original_scripts.py --orig Assets/_Original/FrogMatch --export "<FrogMatch>/unity_export/ExportedProject/Assets/Scripts"`
+4. Menu `WTF/Repair/Apply UI Dump (FrogMatch)` — điền sprite/màu/chữ vào prefab gốc, gỡ script game thiếu. Sprite khớp theo **đường dẫn Resources** (`spritePath` trong dump) vì nhiều sprite trùng tên (vd. `bg` của lobby và gameover).
+5. Menu `WTF/Build/FrogMatch UI` — ghép thành `FM_Home`, `FM_Loading`, `FM_GameSettings`, rồi `FrogMatchSceneSetup` đặt vào 3 scene và nối script (scene có sẵn thì chỉ thay các object `FM_*`). **Dựng lại sẽ ghi đè chỉnh tay trong prefab `FM_*`.**
+
+Font: font TMP gốc của FrogMatch không gỡ được (chỉ còn atlas) → dùng `Baloo SDF` + material viền `Baloo SDF - FrogMatch Outline`.
+Spine: package `spine-unity` 4.1 (git, Esoteric) — dùng thương mại cần giấy phép Spine.
+
 ## Chưa làm
 
 - Panel Settings (Sound/Vibration: đã có sprite `Sound`, `SoundOff`, `vibration`, `vibrationOff`) và Feature (giới thiệu mechanic: `ChestIcon`, `WellIcon`, `ElevatorIcon`) — vẫn đang tắt.
 - Tutorial bàn tay (`handANim_*` + Animator `handANim_39AutoLoop` đã có sẵn).
 - Confetti trong `WinPanel/ConfetiGRP` dùng particle gốc, chưa soi kỹ khi chạy.
+
+## Bong bóng cảm xúc + ếch hất nhau (27/11)
+
+- Hình: 5 tấm `Assets/_Game/Art/IconMeme/emoji_*` (3 × 2 biểu cảm, không đuôi file nên Unity không nhập) được cắt ra `IconMeme/Sliced/` — 6 màu × 6 biểu cảm, khung bong bóng 3 lớp và sao. **Màu cam chưa có tấm riêng**, tạo bằng cách đổi sắc bộ xanh lá.
+- `Data/EmoteSet.asset`: tra hình theo id màu + biểu cảm (đắc ý, hốt hoảng, giận, khóc, nháy mắt, thèm ăn).
+- `Prefabs/UI/EmoteBubble.prefab` + object `EmoteLayer` trong `UI_Canvas` (nằm dưới panel kết quả). Số bong bóng tối đa, thời gian nghỉ, xác suất từng cảm xúc chỉnh trên `EmoteLayer`; nhịp và độ cao trên prefab.
+- Khi nào hiện: nhảy vào nồi ăn → thèm ăn; no nhảy đi → nháy mắt; vào nồi mà chưa có cọc, chưa có hạt → khóc; chạm ếch khi hết cọc → giận; bị hất → hốt hoảng (hoặc con thắng đắc ý / giận); thua → khóc.
+- Va chạm: `PotCrowd` trên object `EventPlayer` — tự đẩy tách ếch trong nồi, đôi khi random một con hất con kia (chùm sao `Prefabs/Objects/DizzyStars.prefab`, tạm ngừng ăn khoảng 1 giây). Chỉ là hiển thị, không đổi luật.
+- Dựng lại từ đầu: menu `WTF/Build/Frog Emotes`.
+
+## Theme "Ao sen" (27/11)
+
+- Menu `WTF/Build/Pond Theme` đặt material ở `Art/Theme/Pond` vào scene Game: tường cỏ xanh, đáy nước, cọc và nồi ngả xanh. Asset gốc trong `_Original` không đổi.
+- Lá sen / hoa sen: component `BoardDecorator` trên object có `BoardBuilder` (số lượng, khoảng cách, cỡ chỉnh trên Inspector; để trống danh sách = tắt). Cùng level luôn rải giống nhau.
+- Quay lại theme xanh dương: gán lại material gốc `Walls`, `Ground`, `Toy`, `BirdSlot` cho các renderer trong scene và `_wallMaterial` của `BoardBuilder`, xoá `BoardDecorator`.
+
+## Mặt nước và vệt rẽ nước (bản thử, 27/11)
+
+- Menu `WTF/Build/Water Theme (bật)` / `(tắt)`; asset ở `Art/Theme/Water` (ảnh nước và tia nước lấy từ ShipJam — game thương mại, chỉ dùng cho bản thử).
+- `WakeSource` gắn trên prefab `Food` và `Frog`: vòng bọt khi đứng trên nước, vệt rẽ nước khi di chuyển, tắt bụi `FoodDust` khi còn ở trên nước. Cỡ vệt, độ cao mặt nước, vùng nước chỉnh trên Inspector.
+- Vệt dựng theo thông số `Effect_ShipWaves`: prefab `WakeTrail` (3 hệ hạt, sinh theo quãng đường). `WaterDrift` làm đáy nước trôi nhẹ.
+
+## Option theme bàn tròn (chưa áp vào game)
+
+Ảnh `theme-ban-tron.png`: A Ngọc & kem, B Lá sen xanh, C Gỗ ấm, D Hồng sen. Mới dựng tạm trong Play để chụp, đang chờ chọn.
+
+## Option hoạ tiết bờ cỏ (chưa áp vào game)
+
+Ảnh `theme-bo-co.png`: A Cúc trắng & cỏ, B Bụi cây tròn (3D), C Cỏ ba lá, D Cỏ loang tối giản. Script vẽ sprite: `theme-bo-co-src/deco.py`. Đang chờ chọn để thay lá sen trong `BoardDecorator`.
+
+## Bãi cỏ kiểu Block Jam 3D (bản thử, 27/11)
+
+- Menu `WTF/Build/Grass Theme (bật)` / `(tắt)` (tắt = về lá sen). Asset ở `Art/Theme/Grass`.
+- Bờ bàn: shader `WTF/Grass Bank` (mặt cỏ loang bằng ảnh `grass_texture` gốc, mép sáng, thành đậm dần), màu cân theo ảnh mẫu.
+- Hoa trắng và nhúm cỏ: mesh gốc kèm vertex color trong `Tools/blockjam-grass` (trích bằng `extract_mesh.py` từ bundle scenes của APK). Nhúm cỏ dùng `WTF/Grass Tuft` (ngọn sáng, mờ dần xuống gốc).
+- Mật độ, cỡ chỉnh ở `BoardDecorator`; màu chỉnh ở `GrassBank.mat`, `GrassTuft.mat`.
+- Asset của game thương mại, chỉ dùng cho bản thử.
+
+## Bàn lá (theo bản dựng Photoshop, 27/11)
+
+- Menu `WTF/Build/Leaf Pot (bật)` / `(tắt)`. Chỉ thêm object con `LeafPot` / `LeafSeat` và tắt renderer gốc, tắt menu là về bàn cũ.
+- Hình dựng bằng mặt cắt trong `LeafPotBuilder` (toạ độ cục bộ của `Environment/Toy`, nên vật lý hạt và đường băng chuyền giữ nguyên). Mép bàn: bảng `RimAngle` / `RimValue`; mặt cắt: `BowlProfile`. Thân tự thụt vào chỗ nào che đường ray (chiếu theo góc camera 60°; đổi camera thì chạy lại menu và xem lại).
+- Chất liệu `WTF/Soft Toy`, màu chỉnh ở `Art/Pot/*.mat`. Ảnh gân lá: `Tools/leaf-pot/leaf_tex.py` (toạ độ gân trong `veins.json`, đo bằng tia từ camera qua điểm trên ảnh dựng).
+- Bảng đếm được dời ra trước bụng bàn; `ShadowNest` tắt (đáy bàn đã có ảnh loang).
+
+- Ba ghế được lùi ra sau thành bàn (`SeatBack`, `SeatDown` trong `LeafPotBuilder`); điểm ếch ngồi là con của ghế nên đi theo, tắt menu thì ghế về chỗ cũ.
+- Mép bàn (bản sau): mặt cắt dẹt có rãnh ngoài và thành trong đứng (`BowlProfile`); đường mép vẽ bằng điểm trên mặt bằng trong `Notch` (đo từ ảnh dựng, có mũi gấp cạnh máng). Bệ phẳng hai bậc: `Tier(...)`, ảnh `PotStep.png`.
+- Thân cạnh khúc gấp thụt theo bảng `BodyFold` (ăn suốt từ vành xuống đáy). Cả chậu, bệ, ghế, bảng đếm, tâm nồi, thành vật lý và chỗ đứng chờ được dời theo `PotShift` để không đè đường ray; ảnh trời lùi `SkyBack` theo hướng nhìn. Đổi các số này thì chạy menu (tắt) trước rồi mới sửa code và (bật) lại.
+- Lòng nồi theo hình bàn lá: menu (bật) thay 28 thành tròn bằng `LeafWalls` đi theo viền trong (kể cả mũi gấp), gắn `PotShape` (viền + gizmo) vào `PotView._shape`, tăng `_aimRadius` lên 1,8. Hạt, chỗ rơi và chỗ ếch đứng đều được kéo vào trong viền (`_shapeStandMargin`). Menu (tắt) trả thành tròn.

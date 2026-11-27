@@ -6,15 +6,16 @@ using UnityEngine;
 namespace WTF.UI
 {
     /// <summary>
-    /// Chữ khen bật lên khi chim ăn no bay đi ("Nice!", "Great!"… leo dần theo combo).
-    /// Bật nảy tại chỗ con chim → bay lên và mờ dần. Chữ, màu, nhịp đều chỉnh trên Inspector; không chặn chạm.
+    /// Chữ khen bật lên khi ếch ăn no nhảy đi ("Nice!", "Great!"… leo dần theo combo).
+    /// Bật nảy tại chỗ con ếch → bay lên và mờ dần. Chữ, màu, nhịp đều chỉnh trên Inspector; không chặn chạm.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class ComboView : MonoBehaviour
     {
         [SerializeField] private TMP_Text _label;
         [Tooltip("Chữ theo combo 1, 2, 3…; combo vượt quá thì dùng chữ cuối")]
-        [SerializeField] private string[] _words = { "Nice!", "Great!", "Awesome!", "Amazing!", "Incredible!" };
+        [SerializeField] private string[] _words =
+            { "Nice!", "Good!", "Great!", "Awesome!", "Amazing!", "Excellent!", "Fantastic!", "Wonderful!", "Perfect!", "Legendary!" };
         [Tooltip("Màu chữ theo combo (cùng thứ tự với _words)")]
         [SerializeField] private Color[] _colors =
         {
@@ -23,7 +24,7 @@ namespace WTF.UI
         };
         [Tooltip("Combo ≥ 2 thì thêm dòng 'xN' sau chữ")]
         [SerializeField] private bool _showMultiplier = true;
-        [Tooltip("Lệch so với vị trí con chim trên màn hình (px canvas)")]
+        [Tooltip("Lệch so với vị trí con ếch trên màn hình (px canvas)")]
         [SerializeField] private Vector2 _offset = new Vector2(0f, 120f);
         [SerializeField, Min(0.01f)] private float _popTime = 0.22f;
         [SerializeField, Min(0f)] private float _holdTime = 0.35f;
@@ -51,7 +52,7 @@ namespace WTF.UI
         /// <summary>Hiện chữ cho combo <paramref name="combo"/> tại điểm màn hình <paramref name="screenPoint"/>.</summary>
         public void Show(int combo, Vector2 screenPoint) => Show(combo, screenPoint, 0f);
 
-        /// <summary>Như trên, đẩy chữ lên thêm <paramref name=lift/> px (để không chồng chữ khác đang hiện).</summary>
+        /// <summary>Như trên, đẩy chữ xuống thêm <paramref name="lift"/> px (để không chồng chữ khác đang hiện).</summary>
         public void Show(int combo, Vector2 screenPoint, float lift)
         {
             if (_rect == null) Awake();
@@ -68,7 +69,7 @@ namespace WTF.UI
             var uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPoint, uiCam, out var local);
             var big = 1f + _scalePerCombo * (combo - 1);
-            var at = ClampInside(parent.rect, local + _offset + Vector2.up * lift, big);
+            var at = ClampInside(parent.rect, local + _offset - Vector2.up * lift, big);
             if (_play != null) StopCoroutine(_play);
             _play = StartCoroutine(Play(at, big));
         }
@@ -78,7 +79,7 @@ namespace WTF.UI
         {
             var size = _label != null ? _label.GetPreferredValues(_label.text) : _rect.rect.size;
             var half = size * (0.5f * big * 1.25f);
-            const float margin = 24f;
+            const float margin = 70f; // chừa thêm cho viền chữ + độ nảy
             at.x = Mathf.Clamp(at.x, area.xMin + half.x + margin, Mathf.Max(area.xMin + half.x + margin, area.xMax - half.x - margin));
             at.y = Mathf.Min(at.y, area.yMax - half.y - margin - _rise);
             return at;

@@ -13,12 +13,12 @@ namespace WTF.Data.Config
         [Tooltip("Một khối thức ăn đổ vào nồi được bao nhiêu đơn vị hạt")]
         [SerializeField, Min(1)] private int _unitsPerFood = 2;
 
-        [Header("Chim")]
-        [Tooltip("Số đơn vị hạt một chim ăn thì no và bay đi")]
-        [SerializeField, Min(1)] private int _birdAppetite = 4;
-        [Tooltip("Số cọc đậu trên mép nồi")]
-        [SerializeField, Min(1)] private int _perchCount = 3;
+        [Header("Ếch")]
+        [Tooltip("Số đơn vị hạt một ếch ăn thì no và nhảy đi")]
+        [SerializeField, Min(1)] private int _frogAppetite = 4;
+        [Tooltip("Số cọc ngồi trên mép nồi")]
+        [SerializeField, Min(1)] private int _seatCount = 3;
 
-        public GameRules ToRules() => new GameRules(_potCapacity, _unitsPerFood, _birdAppetite, _perchCount);
+        public GameRules ToRules() => new GameRules(_potCapacity, _unitsPerFood, _frogAppetite, _seatCount);
     }
 }

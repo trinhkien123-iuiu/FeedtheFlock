@@ -29,6 +29,7 @@ namespace WTF.Presentation.Util
             _offset += _speed * Time.deltaTime;
             _offset.x -= Mathf.Floor(_offset.x);
             _offset.y -= Mathf.Floor(_offset.y);
+            _mpb ??= new MaterialPropertyBlock();   // nạp lại script giữa lúc Play (Editor) làm mất field không serialize
             _renderer.GetPropertyBlock(_mpb);
             _mpb.SetVector(BaseMapSt, new Vector4(_st.x, _st.y, _st.z + _offset.x, _st.w + _offset.y));
             _renderer.SetPropertyBlock(_mpb);

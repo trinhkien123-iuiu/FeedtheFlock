@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using WTF.Data.Config;
+using WTF.Presentation.Flow;
 
 namespace WTF.UI
 {
@@ -16,12 +18,16 @@ namespace WTF.UI
         [SerializeField] private HudView _hud;
         [SerializeField] private ResultView _win;
         [SerializeField] private ResultView _lose;
-        [SerializeField] private LoadingView _loading;
         [SerializeField] private SettingsView _settings;
         [SerializeField] private FeatureView _feature;
         [SerializeField] private TutorialView _tutorial;
         [SerializeField] private ComboView _combo;
-        [Tooltip("Nhiều chữ combo hiện cùng lúc: mỗi chữ sau cao hơn ngần này (px canvas)")]
+        [Tooltip("Bong bóng cảm xúc trên đầu ếch (nằm dưới các panel kết quả)")]
+        [SerializeField] private EmoteLayer _emotes;
+        [SerializeField] private ColorPalette _resultPalette;
+        [Tooltip("Dòng nhắc ngắn (hết chỗ cho ếch…)")]
+        [SerializeField] private ToastView _toast;
+        [Tooltip("Nhiều chữ combo hiện cùng lúc: mỗi chữ sau thấp hơn ngần này (px canvas) — ếch ngồi sát mép trên nên xếp xuống")]
         [SerializeField] private float _comboStackLift = 130f;
 
         public event Action NextRequested;
@@ -32,13 +38,15 @@ namespace WTF.UI
         /// <summary>Có popup che bàn chơi mở/đóng (Settings, Feature) — App dừng / chạy lại game.</summary>
         public event Action<bool> ModalChanged;
         public event Action<UiSound> SoundRequested;
+        public event Action QuitRequested;
+        public event Action<bool> MusicChanged;
 
         /// <summary>Đang có popup che bàn chơi: không nhận chạm xuống bàn.</summary>
         public bool IsModalOpen => (_settings != null && _settings.IsShown) || (_feature != null && _feature.IsShown);
 
         private void Awake()
         {
-            foreach (var p in new PanelView[] { _hud, _win, _lose, _loading, _settings, _feature, _tutorial })
+            foreach (var p in new PanelView[] { _hud, _win, _lose, _settings, _feature, _tutorial })
             {
                 if (p == null) continue;
                 p.ButtonClicked += () => SoundRequested?.Invoke(UiSound.Click);
@@ -54,6 +62,8 @@ namespace WTF.UI
                 _settings.RestartRequested += () => RestartRequested?.Invoke();
                 _settings.SoundChanged += on => SoundChanged?.Invoke(on);
                 _settings.VibrationChanged += on => VibrationChanged?.Invoke(on);
+                _settings.MusicChanged += on => MusicChanged?.Invoke(on);
+                _settings.QuitRequested += () => QuitRequested?.Invoke();
             }
             if (_feature != null) _feature.Claimed += () => ModalChanged?.Invoke(false);
         }
@@ -62,27 +72,57 @@ namespace WTF.UI
         {
             if (_win != null) _win.Hide(true);
             if (_lose != null) _lose.Hide(true);
+            if (_emotes != null) _emotes.Clear();
             if (_hud == null) return;
             _hud.SetLevel(levelNumber);
             _hud.Show();
         }
 
-        public void ShowWin()
+        public void ShowWin(int frogColorId = -1, int coins = 0)
         {
             if (_tutorial != null) _tutorial.End();
-            if (_win != null) _win.Show();
+            if (_win == null) return;
+            SetResultFace(_win, frogColorId, FrogMood.Smug);
+            _win.SetCoinReward(coins);
+            _win.Show();
         }
 
-        public void ShowLose()
+        /// <summary>Panel thua kèm lý do (thứ tự LoseReason của Core; âm = không ghi lý do).</summary>
+        public void ShowLose(int reason = -1, int frogColorId = -1)
         {
             if (_tutorial != null) _tutorial.End();
-            if (_lose != null) _lose.Show();
+            if (_lose == null) return;
+            _lose.SetReason(reason);
+            SetResultFace(_lose, frogColorId, FrogMood.Cry);
+            _lose.Show();
+        }
+
+        private void SetResultFace(ResultView result, int colorId, FrogMood mood)
+        {
+            if (result.SetBannerFrogColor(_resultPalette, colorId)) return;
+            const int fallbackBlue = 1;
+            var face = _emotes?.GetFace(colorId, (int)mood) ?? _emotes?.GetFace(fallbackBlue, (int)mood);
+            result.SetFrogIcon(face);
+        }
+
+        /// <summary>Xin hiện bong bóng cảm xúc trên đầu một con ếch (lớp bong bóng tự hạn chế số lượng).</summary>
+        public void ShowEmote(Transform frog, int colorId, Color color, int mood, bool important)
+        {
+            if (_emotes != null) _emotes.Show(frog, colorId, color, mood, important);
+        }
+
+        /// <summary>Hết chỗ cho ếch mà vẫn chạm ếch.</summary>
+        public void ShowSeatsFull()
+        {
+            if (_toast != null) _toast.ShowSeatsFull();
         }
 
         /// <summary>Trạng thái hiện trên nút Settings (đọc từ lưu trữ).</summary>
-        public void SetSettingsState(bool soundOn, bool vibrationOn)
+        public void SetSettingsState(bool soundOn, bool vibrationOn) => SetSettingsState(soundOn, true, vibrationOn);
+
+        public void SetSettingsState(bool soundOn, bool musicOn, bool vibrationOn)
         {
-            if (_settings != null) _settings.SetState(soundOn, vibrationOn);
+            if (_settings != null) _settings.SetState(soundOn, musicOn, vibrationOn);
         }
 
         /// <summary>Mở panel giới thiệu tính năng nếu level này có; trả về true nếu đã mở.</summary>
@@ -99,7 +139,7 @@ namespace WTF.UI
         private readonly System.Collections.Generic.List<ComboView> _combos = new System.Collections.Generic.List<ComboView>();
 
         /// <summary>
-        /// Chữ khen combo tại điểm màn hình. Nhiều chim no cùng lúc thì mỗi con một chữ riêng:
+        /// Chữ khen combo tại điểm màn hình. Nhiều ếch no cùng lúc thì mỗi con một chữ riêng:
         /// popup đặt sẵn trong scene là mẫu, cần thêm thì nhân bản nó (cùng cha, cùng thứ tự vẽ).
         /// </summary>
         public void ShowCombo(int combo, Vector2 screenPoint)
@@ -115,18 +155,11 @@ namespace WTF.UI
                 free.transform.SetSiblingIndex(_combo.transform.GetSiblingIndex() + 1);
                 _combos.Add(free);
             }
-            free.Show(combo, screenPoint, busy * _comboStackLift); // chữ trước còn đang hiện → chữ mới lên cao hơn
+            free.Show(combo, screenPoint, busy * _comboStackLift); // chữ trước còn đang hiện → chữ mới xếp xuống dưới
         }
 
         public void BeginTutorial(int levelNumber) { if (_tutorial != null) _tutorial.Begin(levelNumber); }
         public void AdvanceTutorial() { if (_tutorial != null) _tutorial.Advance(); }
-
-        /// <summary>Chuyển cảnh qua màn loading; không có loading thì chạy ngay.</summary>
-        public void Transition(Action whileCovered)
-        {
-            if (_loading == null) { whileCovered?.Invoke(); return; }
-            StartCoroutine(_loading.Cover(whileCovered));
-        }
 
         private void OpenSettings()
         {

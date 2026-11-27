@@ -7,6 +7,13 @@ namespace WTF.App
     {
         private const string SoundKey = "wtf.sound";
         private const string VibrationKey = "wtf.vibration";
+        private const string MusicKey = "wtf.music";
+
+        public bool MusicOn
+        {
+            get => PlayerPrefs.GetInt(MusicKey, 1) == 1;
+            set { PlayerPrefs.SetInt(MusicKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
         private const string FeatureSeenKey = "wtf.featureSeen.";
 
         public bool SoundOn

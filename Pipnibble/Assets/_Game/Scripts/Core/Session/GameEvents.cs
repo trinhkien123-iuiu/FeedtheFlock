@@ -8,9 +8,9 @@ namespace WTF.Core.Session
 
     public enum GameState { Ready, Playing, Won, Lost }
 
-    public enum RejectReason { None, GameOver, EmptyCell, Hidden, NoPath, PotFull, PerchesFull }
+    public enum RejectReason { None, GameOver, EmptyCell, Hidden, NoPath, PotFull, SeatsFull }
 
-    public enum LoseReason { NoMoves, PotFull, PerchesFull }
+    public enum LoseReason { NoMoves, PotFull, SeatsFull }
 
     public sealed class TapRejected : IGameEvent
     {
@@ -47,6 +47,14 @@ namespace WTF.Core.Session
         { ObjectId = objectId; WellId = wellId; Cell = cell; Spec = spec; }
     }
 
+    /// <summary>Thang máy trống hết: mở cửa đưa cả lượt vật chờ lên.</summary>
+    public sealed class ElevatorRose : IGameEvent
+    {
+        public int ElevatorId { get; }
+        public IReadOnlyList<ObjectSpawned> Objects { get; }
+        public ElevatorRose(int elevatorId, IReadOnlyList<ObjectSpawned> objects) { ElevatorId = elevatorId; Objects = objects; }
+    }
+
     public sealed class SeedsAdded : IGameEvent
     {
         public int Color { get; }
@@ -55,15 +63,15 @@ namespace WTF.Core.Session
         public SeedsAdded(int color, int units, int potTotal) { Color = color; Units = units; PotTotal = potTotal; }
     }
 
-    public sealed class BirdSeated : IGameEvent
+    public sealed class FrogSeated : IGameEvent
     {
         public int ObjectId { get; }
         public int Color { get; }
-        public int Perch { get; }
-        public BirdSeated(int objectId, int color, int perch) { ObjectId = objectId; Color = color; Perch = perch; }
+        public int Seat { get; }
+        public FrogSeated(int objectId, int color, int seat) { ObjectId = objectId; Color = color; Seat = seat; }
     }
 
-    public sealed class BirdAte : IGameEvent
+    public sealed class FrogAte : IGameEvent
     {
         public int ObjectId { get; }
         public int Color { get; }
@@ -71,17 +79,17 @@ namespace WTF.Core.Session
         public int Eaten { get; }
         public int Appetite { get; }
         public int PotTotal { get; }
-        public BirdAte(int objectId, int color, int units, int eaten, int appetite, int potTotal)
+        public FrogAte(int objectId, int color, int units, int eaten, int appetite, int potTotal)
         { ObjectId = objectId; Color = color; Units = units; Eaten = eaten; Appetite = appetite; PotTotal = potTotal; }
     }
 
-    /// <summary>Chim ăn no, bay đi, nhả cọc đậu.</summary>
-    public sealed class BirdLeft : IGameEvent
+    /// <summary>Ếch ăn no, nhảy đi, nhả cọc ngồi.</summary>
+    public sealed class FrogLeft : IGameEvent
     {
         public int ObjectId { get; }
-        public int Perch { get; }
-        public int BirdsRemaining { get; }
-        public BirdLeft(int objectId, int perch, int birdsRemaining) { ObjectId = objectId; Perch = perch; BirdsRemaining = birdsRemaining; }
+        public int Seat { get; }
+        public int FrogsRemaining { get; }
+        public FrogLeft(int objectId, int seat, int frogsRemaining) { ObjectId = objectId; Seat = seat; FrogsRemaining = frogsRemaining; }
     }
 
     public sealed class GameWon : IGameEvent { }

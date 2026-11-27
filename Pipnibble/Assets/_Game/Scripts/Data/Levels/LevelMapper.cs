@@ -18,23 +18,19 @@ namespace WTF.Data.Levels
                 wells.Add(new WellDefinition(ToPos(w.gridPosition), ToPos(w.spawnDirection),
                     w.queuedObjects.Select(ToSpec).ToList()));
 
-            // ⚠ Thang máy: mỗi cột là một hàng đợi nhả ngay tại ô của nó khi vật đang đứng trên đó rời đi.
-            // Vật đứng sẵn trên thang nằm trong "objects"; queuedObjects là phần chờ phía dưới (y = thứ tự).
+            // Thang máy: sàn size × size, vật đứng sẵn nằm trong "objects"; "queuedObjects" là MỘT lượt chờ bên dưới,
+            // gridPosition = ô trong sàn (x cột, y hàng) — đối chiếu video level 14.
+            var elevators = new List<ElevatorDefinition>();
             foreach (var e in json.elevators)
             {
-                for (var col = 0; col < e.size; col++)
-                {
-                    var queue = e.queuedObjects
-                        .Where(q => q.gridPosition.x == col)
-                        .OrderBy(q => q.gridPosition.y)
-                        .Select(ToSpec)
-                        .ToList();
-                    var cell = new GridPos(e.gridPosition.x + col, e.gridPosition.y);
-                    wells.Add(new WellDefinition(cell, new GridPos(0, 0), queue, blocksCell: false));
-                }
+                var origin = ToPos(e.gridPosition);
+                var wave = e.queuedObjects
+                    .Select(q => new ObjectPlacement(ToSpec(q), origin + ToPos(q.gridPosition)))
+                    .ToList();
+                elevators.Add(new ElevatorDefinition(origin, e.size, wave));
             }
 
-            return new LevelModel(json.levelName, json.width, json.height, blocked, objects, wells);
+            return new LevelModel(json.levelName, json.width, json.height, blocked, objects, wells, elevators);
         }
 
         public static GridPos ToPos(CellData c) => new GridPos(c.x, c.y);

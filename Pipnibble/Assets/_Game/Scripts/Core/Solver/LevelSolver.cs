@@ -23,7 +23,7 @@ namespace WTF.Core.Solver
 
     /// <summary>
     /// Bộ giải DFS có nhớ trạng thái. Dùng cho: kiểm tra level giải được (test), bot chơi tự động (PlayMode), gợi ý.
-    /// Ưu tiên nước đi cho chim ăn ngay để tìm ra lời giải nhanh.
+    /// Ưu tiên nước đi cho ếch ăn ngay để tìm ra lời giải nhanh.
     /// </summary>
     public sealed class LevelSolver
     {
@@ -80,9 +80,9 @@ namespace WTF.Core.Solver
         private static int Score(GameSession s, GridPos cell)
         {
             var o = s.Board.GetAt(cell);
-            if (o.Kind == ObjectKind.Bird)
+            if (o.Kind == ObjectKind.Frog)
                 return s.Pot.UnitsOf(o.Color) > 0 ? 3 : 0;
-            foreach (var b in s.Perches.Occupied())
+            foreach (var b in s.Seats.Occupied())
                 if (b.Color == o.Color && b.Hunger > s.Pot.UnitsOf(o.Color)) return 2;
             return 1;
         }

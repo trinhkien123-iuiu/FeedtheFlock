@@ -1,13 +1,13 @@
-# Kế hoạch port Pipnibble (bản chim) từ HTML sang Unity
+# Kế hoạch port Pipnibble (bản ếch) từ HTML sang Unity
 
 > Project: `D:\GitHub\FeedtheFlock\Pipnibble` · Unity 2022.3.62f3 · URP · Unity MCP (cổng 8090).
-> Nguồn chuẩn để port: `prototype/sorty-bird.html` + `sorty-bird-theme.js` + `mechanics.js` + `sfx.js` + `levels.json` (41 level) + tài liệu `docs/Feed-The-Flock-Prototype.md`.
+> Nguồn chuẩn để port: `prototype/sorty-frog.html` + `sorty-frog-theme.js` + `mechanics.js` + `sfx.js` + `levels.json` (41 level) + tài liệu `docs/Feed-The-Flock-Prototype.md`.
 
 ## 1. Hướng dựng
 
 - **Sprite 2D trên URP**, camera orthographic dọc (khung logic 480×1072 như bản HTML, quy đổi 100 px = 1 unit).
 - **Vật lý bằng Physics2D**: quả/trứng = `CircleCollider2D` + `Rigidbody2D`; thành phễu = `EdgeCollider2D`; vật cản = chuỗi collider tròn lấy từ `obstacles.json` (giống bản HTML).
-- Toàn bộ art dùng lại bản đang test: nền `peach2`, quả treo dây, trứng sọc sóng + trứng cầu vồng, chim Spine đã nướng thành sprite sheet, nhà chim, icon mechanic, âm thanh + giọng khen.
+- Toàn bộ art dùng lại bản đang test: nền `peach2`, quả treo dây, trứng sọc sóng + trứng cầu vồng, ếch Spine đã nướng thành sprite sheet, nhà ếch, icon mechanic, âm thanh + giọng khen.
 
 ## 2. Nguyên tắc làm (theo quy ước của bạn)
 
@@ -20,12 +20,12 @@
 
 ```
 Assets/_Game/
-  Art/       Background · Fruits · Eggs · Birds (sprite sheet + clip) · Nests · Obstacles · UI · FX
+  Art/       Background · Fruits · Eggs · Frogs (sprite sheet + clip) · Nests · Obstacles · UI · FX
   Audio/     SFX · Praise
   Data/      GameConfig.asset · Levels/Level_01..41.asset · Palettes
-  Prefabs/   Items (Fruit, Egg, Group, Pipe) · Bird · Nest · Seed · Funnel · Bowl · UI panels
+  Prefabs/   Items (Fruit, Egg, Group, Pipe) · Frog · Nest · Seed · Funnel · Bowl · UI panels
   Scenes/    Game.unity
-  Scripts/   Core · Level · Gameplay · Mechanics · Birds · UI · Audio · FX · Editor
+  Scripts/   Core · Level · Gameplay · Mechanics · Frogs · UI · Audio · FX · Editor
 Docs/        tài liệu .md (kế hoạch, kiến trúc, cách chỉnh level)
 ```
 
@@ -34,13 +34,13 @@ Docs/        tài liệu .md (kế hoạch, kiến trúc, cách chỉnh level)
 | Hệ thống | Việc | Tương ứng bản HTML |
 |---|---|---|
 | `GameManager` | trạng thái chơi / thắng / thua, phát hiện bế tắc | `checkEnd` |
-| `LevelLoader` | dựng level từ `LevelData` (palette theo `ct`, màu quả ẩn theo `seed`, sức ăn từng chim, trứng→màu) | `buildLevel` + `mechanics.js` |
+| `LevelLoader` | dựng level từ `LevelData` (palette theo `ct`, màu quả ẩn theo `seed`, sức ăn từng ếch, trứng→màu) | `buildLevel` + `mechanics.js` |
 | `BoardScroller` | kéo bảng xuống khi hàng dưới đã thả | `updateBoard` |
 | `Item` / `FruitItem` / `EggItem` | treo ghim, thả, lăn, trứng kẹt nảy, quả kẹt đứng yên | `release`, `physics` |
 | `Grinder` | quả qua khe → hạt; trứng tới khe → nở | `grind`, hatch |
 | `SeedPool` + `Bowl` | hạt bay vào tô, tính ô sức chứa | `updateSeeds`, `bowlUnits` |
-| `Bird` + `NestSlots` | nở, nhảy vào tô, tìm hạt cùng màu, ăn, no thì bay đi, đói thì về tổ | `updateBirds` |
-| Mechanics | Băng, Khóa/Chìa, Chùm quả, Ống cấp, Vật cản xoay, Chim cầu vồng | `mechanics.js` |
+| `Frog` + `NestSlots` | nở, nhảy vào tô, tìm hạt cùng màu, ăn, no thì nhảy đi, đói thì về tổ | `updateBirds` |
+| Mechanics | Băng, Khóa/Chìa, Chùm quả, Ống cấp, Vật cản xoay, Ếch cầu vồng | `mechanics.js` |
 | `InputController` | chạm thả vật (sau này thêm vuốt cắt) | pointerdown |
 | `HintController` | ngón tay gợi ý | `drawHint` |
 | `AudioManager` | SFX + giọng khen theo bậc combo | `sfx.js` |
@@ -51,7 +51,7 @@ Docs/        tài liệu .md (kế hoạch, kiến trúc, cách chỉnh level)
 ## 5. Các mốc (mỗi mốc chạy được, kiểm tra xong mới sang mốc sau)
 
 1. **Nền móng**: thư mục, cài đặt URP cho 2D, camera dọc, nhập art + âm thanh, công cụ Editor chuyển `levels.json` → 41 `LevelData`.
-2. **Vòng chơi lõi**: phễu + vật lý, chạm thả quả, máy → hạt → tô, chim nở/ăn/về tổ/bay đi, sức chứa, thắng/thua. Chơi được level 1–3.
+2. **Vòng chơi lõi**: phễu + vật lý, chạm thả quả, máy → hạt → tô, ếch nở/ăn/về tổ/nhảy đi, sức chứa, thắng/thua. Chơi được level 1–3.
 3. **Đủ luật gốc**: trứng kẹt nảy, quả kẹt đứng yên, quả ẩn "?", vật cản, bảng trượt xuống, level 4 thử thách.
 4. **6 mechanic** + kiểm tra bằng bot như bản HTML.
 5. **UI**: HUD, Settings, Level Map (badge + chú giải), Win/Fail, lưu tiến trình.

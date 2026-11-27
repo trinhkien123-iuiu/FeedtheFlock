@@ -17,20 +17,34 @@ namespace WTF.Core.Level
         }
     }
 
-    /// <summary>Mô tả giếng (hoặc một cột thang máy, <see cref="BlocksCell"/> = false) trong dữ liệu level.</summary>
+    /// <summary>Mô tả giếng trong dữ liệu level.</summary>
     public sealed class WellDefinition
     {
         public GridPos Position { get; }
         public GridPos SpawnDirection { get; }
         public IReadOnlyList<ObjectSpec> Queue { get; }
-        public bool BlocksCell { get; }
 
-        public WellDefinition(GridPos position, GridPos spawnDirection, IReadOnlyList<ObjectSpec> queue, bool blocksCell = true)
+        public WellDefinition(GridPos position, GridPos spawnDirection, IReadOnlyList<ObjectSpec> queue)
         {
-            BlocksCell = blocksCell;
             Position = position;
             SpawnDirection = spawnDirection;
             Queue = queue ?? Array.Empty<ObjectSpec>();
+        }
+    }
+
+    /// <summary>Mô tả thang máy trong dữ liệu level: sàn vuông và lượt vật chờ bên dưới (vị trí = ô trên bàn).</summary>
+    public sealed class ElevatorDefinition
+    {
+        public GridPos Origin { get; }
+        public int Size { get; }
+        public IReadOnlyList<ObjectPlacement> Wave { get; }
+
+        public ElevatorDefinition(GridPos origin, int size, IReadOnlyList<ObjectPlacement> wave)
+        {
+            if (size <= 0) throw new ArgumentOutOfRangeException(nameof(size));
+            Origin = origin;
+            Size = size;
+            Wave = wave ?? Array.Empty<ObjectPlacement>();
         }
     }
 
@@ -47,11 +61,15 @@ namespace WTF.Core.Level
         public IReadOnlyList<ObjectPlacement> Objects { get; }
         public IReadOnlyList<WellDefinition> Wells { get; }
 
+        public IReadOnlyList<ElevatorDefinition> Elevators { get; }
+
         public LevelModel(string name, int width, int height,
             IReadOnlyList<GridPos> blocked,
             IReadOnlyList<ObjectPlacement> objects,
-            IReadOnlyList<WellDefinition> wells = null)
+            IReadOnlyList<WellDefinition> wells = null,
+            IReadOnlyList<ElevatorDefinition> elevators = null)
         {
+            Elevators = elevators ?? Array.Empty<ElevatorDefinition>();
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
             if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
             Name = name ?? string.Empty;
@@ -62,13 +80,15 @@ namespace WTF.Core.Level
             Wells = wells ?? Array.Empty<WellDefinition>();
         }
 
-        /// <summary>Tổng số chim của level (trên bàn + trong hàng đợi giếng).</summary>
-        public int CountBirds()
+        /// <summary>Tổng số ếch của level (trên bàn + chờ trong giếng, thang máy).</summary>
+        public int CountFrogs()
         {
             var n = 0;
-            foreach (var o in Objects) if (o.Spec.Kind == ObjectKind.Bird) n++;
+            foreach (var o in Objects) if (o.Spec.Kind == ObjectKind.Frog) n++;
             foreach (var w in Wells)
-                foreach (var s in w.Queue) if (s.Kind == ObjectKind.Bird) n++;
+                foreach (var s in w.Queue) if (s.Kind == ObjectKind.Frog) n++;
+            foreach (var e in Elevators)
+                foreach (var o in e.Wave) if (o.Spec.Kind == ObjectKind.Frog) n++;
             return n;
         }
     }

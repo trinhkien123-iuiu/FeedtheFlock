@@ -7,17 +7,19 @@ using WTF.Presentation.Util;
 namespace WTF.Presentation.Pot
 {
     /// <summary>
-    /// Nồi + cọc đậu + ống dẫn + máy nghiền. Mọi mốc vị trí và collider là đối tượng đặt sẵn trong Scene, số liệu trong Inspector.
+    /// Nồi + cọc ngồi + ống dẫn + máy nghiền. Mọi mốc vị trí và collider là đối tượng đặt sẵn trong Scene, số liệu trong Inspector.
     /// Diễn theo video gốc: khối chui vào máy (bộ đếm tăng) → máy nhún → hạt phun thành dòng từ vòi, bay vòng qua miệng nồi
-    /// về phía con chim cùng màu → hạt là vật thể vật lý: rơi, nảy, lăn, lan thành lớp, bị đống khác và thân chim đẩy dạt.
+    /// về phía con ếch cùng màu → hạt là vật thể vật lý: rơi, nảy, lăn, lan thành lớp, bị đống khác và thân ếch đẩy dạt.
     /// </summary>
     public sealed class PotView : MonoBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [Header("Mốc trong Scene")]
-        [Tooltip("Chỗ chim đứng trên từng cọc (BirdSlotA/B/C → Transform)")]
-        [SerializeField] private Transform[] _perches;
+        [Tooltip("Chỗ ếch đứng trên từng cọc (SeatA/B/C → Transform)")]
+        [SerializeField] private Transform[] _seatPoints;
+        [Tooltip("Chỗ ếch đứng CHỜ trong nồi khi chưa có cọc trống thật (mốc được chiếu xuống đáy nồi)")]
+        [SerializeField] private Transform[] _waitSpots = new Transform[0];
         [Tooltip("Ống dẫn từ cửa bàn tới máy (Path A → F)")]
         [SerializeField] private Transform[] _chute;
         [Tooltip("Cửa kính của máy nghiền — khối chui vào đây")]
@@ -30,36 +32,42 @@ namespace WTF.Presentation.Pot
         [SerializeField] private Transform _potCenter;
         [Tooltip("Gốc collider đáy + thành nồi; trục up = trục của nồi (nồi gốc nghiêng 30°)")]
         [SerializeField] private Transform _physicsRoot;
-        [SerializeField] private Transform _flyAwayTarget;
-        [Header("Hạt dính & hút vào mỏ")]
+        [SerializeField] private Transform _leaveTarget;
+        [Header("Hạt dính & hút vào miệng")]
         [Tooltip("Lực kéo hạt về cụm hạt cùng màu ở gần (0 = tắt)")]
         [SerializeField, Min(0f)] private float _cohesion = 14f;
         [SerializeField, Min(0.1f)] private float _cohesionRadius = 0.42f;
         [Tooltip("Hãm vận tốc lệch so với hàng xóm (cụm trôi cùng nhau)")]
         [SerializeField, Min(0f)] private float _cohesionDamping = 4f;
-        [Tooltip("Miệng chim: lệch theo hướng mặt / theo trục nồi so với gốc chim")]
+        [Tooltip("Miệng ếch: lệch theo hướng mặt / theo trục nồi so với gốc ếch")]
         [SerializeField] private float _mouthForward = 0.32f;
         [SerializeField] private float _mouthHeight = 0.32f;
-        [Tooltip("Thời gian một hạt bị hút vào mỏ")]
+        [Tooltip("Thời gian một hạt bị hút vào miệng")]
         [SerializeField] private Vector2 _suckTime = new Vector2(0.16f, 0.28f);
-        [Tooltip("Hạt xa mỏ hơn 1 đơn vị thì vào miệng trễ ngần này giây (hàng hạt nối đuôi)")]
+        [Tooltip("Hạt xa miệng hơn 1 đơn vị thì vào miệng trễ ngần này giây (hàng hạt nối đuôi)")]
         [SerializeField, Min(0f)] private float _suckDelayPerUnit = 0.35f;
         [Tooltip("Lệch ngẫu nhiên thêm cho mỗi hạt")]
         [SerializeField, Min(0f)] private float _suckStagger = 0.09f;
-        [Tooltip("Mỗi nhát mổ kéo nhẹ các hạt cùng màu quanh mỏ về phía mỏ (bán kính, lực)")]
-        [SerializeField, Min(0f)] private float _peckPullRadius = 0.7f;
-        [SerializeField, Min(0f)] private float _peckPullImpulse = 0.9f;
+        [Tooltip("Mỗi nhát ngoạm kéo nhẹ các hạt cùng màu quanh miệng về phía miệng (bán kính, lực)")]
+        [SerializeField, Min(0f)] private float _bitePullRadius = 0.7f;
+        [SerializeField, Min(0f)] private float _bitePullImpulse = 0.9f;
 
-        [Header("Hạt bị chim đẩy")]
-        [Tooltip("Tốc độ lăn tối đa của hạt trên đáy (chim lấn vào thì hạt chỉ dạt ra vừa phải)")]
+        [Header("Hạt bị ếch đẩy")]
+        [Tooltip("Tốc độ lăn tối đa của hạt trên đáy (ếch lấn vào thì hạt chỉ dạt ra vừa phải)")]
         [SerializeField, Min(0.1f)] private float _maxRollSpeed = 1.2f;
         [Tooltip("Tốc độ bật lên tối đa theo trục nồi")]
         [SerializeField, Min(0f)] private float _maxPopSpeed = 0.5f;
 
         [Tooltip("Bán kính trong của nồi: hạt vượt quá (hoặc lọt dưới đáy) thì được đặt lại vào trong")]
         [SerializeField, Min(0.5f)] private float _containRadius = 2.45f;
+        [Tooltip("Viền trong của nồi không tròn (để trống = nồi tròn theo bán kính trên)")]
+        [SerializeField] private PotShape _shape;
+        [Tooltip("Có viền: chỗ hạt rơi và chỗ ếch đứng cách viền ít nhất ngần này")]
+        [SerializeField, Min(0f)] private float _shapeStandMargin = 0.4f;
         [Tooltip("Khoảng cách giữa các khối xếp hàng chờ trên băng chuyền")]
         [SerializeField, Min(0.1f)] private float _queueSpacing = 0.95f;
+        [Tooltip("Kiểu khối bị nghiền: cắn dần từ đầu tới đuôi, đàn hồi theo răng cưa con lăn")]
+        [SerializeField] private GrindDeformer.Style _grind = new GrindDeformer.Style();
         [Tooltip("Độ dày khối khi nằm trên băng chuyền (nhân với chiều cao gốc). Điểm _chute là tâm khối ở độ dày này.")]
         [SerializeField, Range(0.4f, 1f)] private float _chuteThickness = 0.8f;
         [Tooltip("Khối đầu hàng đứng lùi khỏi cuối băng chuyền ngần này (không ép vào khối đang nằm trong máy nghiền)")]
@@ -72,6 +80,18 @@ namespace WTF.Presentation.Pot
         [SerializeField, Range(0.1f, 1f)] private float _blockScaleInWindow = 0.7f;
         [Tooltip("Tốc độ quay con lăn (độ/giây)")]
         [SerializeField] private float _rollerSpeed = 720f;
+        [Tooltip("Dịch thêm khối khi vào cửa máy, theo trục của khối: x = ngang, y = lên, z = vào trong (đơn vị thế giới). 0 = đúng tâm khe 2 con lăn")]
+        [SerializeField] private Vector3 _grindOffset;
+        [Tooltip("Xoay thêm khối khi vào cửa máy (độ, theo trục của khối: x = chúi/ngửa, y = quay quanh trục đứng, z = nghiêng). 0 = giữ tư thế trên băng chuyền")]
+        [SerializeField] private Vector3 _grindRotation;
+        [Tooltip("Trong lúc nghiền khối còn tiến thẳng vào trong máy thêm ngần này (đơn vị thế giới)")]
+        [SerializeField] private float _grindPull = 0.2f;
+        [Tooltip("Nhịp tiến vào: 1 = đều từ đầu tới hết hạt, lớn hơn = chậm lúc đầu, nhanh dần về cuối, nhỏ hơn 1 = nhanh lúc đầu")]
+        [SerializeField, Range(0.3f, 4f)] private float _grindPullEase = 1.4f;
+        [Tooltip("Khối bắt đầu bị ép ngay khi trượt vào cửa: tiến độ nghiền đạt ngần này lúc tới cửa (tránh góc khối đâm xuyên vỏ máy)")]
+        [SerializeField, Range(0f, 0.5f)] private float _enterProgress = 0.22f;
+        [Tooltip("Khối rung nhẹ giữa 2 con lăn khi bị nghiền")]
+        [SerializeField, Min(0f)] private float _grindShake = 0.008f;
         [Tooltip("Trục quay con lăn trong toạ độ của con lăn (trục dài của mesh)")]
         [SerializeField] private Vector3 _rollerAxis = Vector3.forward;
 
@@ -83,7 +103,7 @@ namespace WTF.Presentation.Pot
         [SerializeField, Min(0f)] private float _streamInterval = 0.02f;
         [Tooltip("Độ cao miệng nồi so với tâm đáy (dọc trục nồi) — quỹ đạo hạt luôn vượt qua mức này")]
         [SerializeField, Min(0f)] private float _rimHeight = 0.4f;
-        [Tooltip("Đỉnh cung bay cao hơn max(vòi, miệng nồi) bao nhiêu")]
+        [Tooltip("Đỉnh cung hạt bay cao hơn max(vòi, miệng nồi) bao nhiêu")]
         [SerializeField, Min(0.1f)] private float _arcHeight = 1.1f;
         [Tooltip("Dao động ngẫu nhiên độ cao đỉnh cung (dòng phun toả ra)")]
         [SerializeField, Range(0f, 1f)] private float _arcJitter = 0.2f;
@@ -102,17 +122,36 @@ namespace WTF.Presentation.Pot
         [Header("Bộ đếm n/12")]
         [SerializeField] private TMP_Text _counter;
 
+        [Header("Bộ đếm chỗ ếch (đang dùng / tổng)")]
+        [Tooltip("Chữ trên biển chỗ ếch. Ếch đã đủ phần không tính → cộng lại chỗ ngay lúc chạm")]
+        [SerializeField] private TMP_Text _seatCounter;
+        [SerializeField] private string _seatFormat = "{0}/{1}";
+        [Tooltip("Màu nháy khi hết chỗ mà vẫn chạm ếch")]
+        [SerializeField] private Color _seatFullColor = new Color(1f, 0.3f, 0.3f);
+        [SerializeField, Min(0.05f)] private float _seatFlashTime = 0.6f;
+        [Tooltip("Phần nảy khi nháy (biển hoặc chữ)")]
+        [SerializeField] private Transform _seatPopTarget;
+
+        private Color _seatBaseColor;
+        private bool _seatColorSaved;
+        private Vector3 _seatPopBase;
+        private Coroutine _seatFlash;
+
         private readonly List<SeedBody> _seeds = new List<SeedBody>();
         private MaterialPropertyBlock _mpb;
         private int _capacity = 12;
         private int _shownUnits;
 
-        public int PerchCount => _perches.Length;
-        public Transform Perch(int i) => _perches[Mathf.Clamp(i, 0, _perches.Length - 1)];
+        public int SeatCount => _seatPoints.Length;
+        public int WaitSpotCount => _waitSpots.Length;
+        /// <summary>Chỗ chờ thứ i trên mép nồi (thiếu thì dùng chỗ cuối, không có thì dùng cọc giữa).</summary>
+        public Transform WaitSpot(int i) =>
+            _waitSpots.Length > 0 ? _waitSpots[Mathf.Clamp(i, 0, _waitSpots.Length - 1)] : SeatPoint(_seatPoints.Length / 2);
+        public Transform SeatPoint(int i) => _seatPoints[Mathf.Clamp(i, 0, _seatPoints.Length - 1)];
         public IReadOnlyList<Transform> Chute => _chute;
         public Vector3 Center => _potCenter.position;
         public Vector3 Up => _physicsRoot != null ? _physicsRoot.up : Vector3.up;
-        public Vector3 FlyAwayPoint => _flyAwayTarget.position;
+        public Vector3 LeavePoint => _leaveTarget.position;
         public Vector3 GrinderWindow => (_grinderWindow != null ? _grinderWindow : _chute[_chute.Length - 1]).position;
         private Vector3 SpoutPoint => (_spout != null ? _spout : _chute[_chute.Length - 1]).position;
         private Transform SeedParent => _seedContainer != null ? _seedContainer : transform;
@@ -129,6 +168,12 @@ namespace WTF.Presentation.Pot
             _capacity = capacity;
             _shownUnits = 0;
             RefreshCounter();
+            if (_seatColorSaved)
+            {
+                _seatCounter.color = _seatBaseColor;
+                if (_seatPopTarget != null) _seatPopTarget.localScale = _seatPopBase;
+            }
+            _seatFlash = null;
         }
 
         /// <summary>Khối đã vào máy: bộ đếm tăng ngay (như bản gốc), hạt phun ra sau.</summary>
@@ -145,9 +190,44 @@ namespace WTF.Presentation.Pot
             if (_counter != null) _counter.text = $"{_shownUnits}/{_capacity}";
         }
 
+        // ---------------------------------------------------------------- bộ đếm chỗ ếch
+        public void SetSeats(int used, int total)
+        {
+            if (_seatCounter != null) _seatCounter.text = string.Format(_seatFormat, used, total);
+        }
+
+        /// <summary>Hết chỗ mà vẫn chạm ếch: chữ nháy đỏ + biển nảy.</summary>
+        public void FlashSeatsFull()
+        {
+            if (_seatCounter == null) return;
+            if (!_seatColorSaved)
+            {
+                _seatBaseColor = _seatCounter.color;
+                _seatPopBase = _seatPopTarget != null ? _seatPopTarget.localScale : Vector3.one;
+                _seatColorSaved = true;
+            }
+            if (_seatFlash != null) StopCoroutine(_seatFlash);
+            _seatFlash = StartCoroutine(SeatFlash());
+        }
+
+        private System.Collections.IEnumerator SeatFlash()
+        {
+            for (var t = 0f; t < _seatFlashTime; t += Time.deltaTime)
+            {
+                var k = t / _seatFlashTime;
+                var blink = Mathf.Abs(Mathf.Sin(k * Mathf.PI * 3f));
+                _seatCounter.color = Color.Lerp(_seatBaseColor, _seatFullColor, blink);
+                if (_seatPopTarget != null) _seatPopTarget.localScale = _seatPopBase * (1f + 0.15f * Mathf.Sin(k * Mathf.PI) * (1f - k));
+                yield return null;
+            }
+            _seatCounter.color = _seatBaseColor;
+            if (_seatPopTarget != null) _seatPopTarget.localScale = _seatPopBase;
+            _seatFlash = null;
+        }
+
         // ---------------------------------------------------------------- giữ hạt trong nồi
         /// <summary>
-        /// Chốt an toàn: hạt đã rơi xuống nồi mà lọt xuyên đáy / ra ngoài thành (chim đè mạnh lên đống) thì đặt lại lên mặt đáy.
+        /// Chốt an toàn: hạt đã rơi xuống nồi mà lọt xuyên đáy / ra ngoài thành (ếch đè mạnh lên đống) thì đặt lại lên mặt đáy.
         /// </summary>
         private void FixedUpdate()
         {
@@ -162,8 +242,16 @@ namespace WTF.Presentation.Pot
                 var h = Vector3.Dot(d, up);
                 var flat = d - up * h;
                 var r = flat.magnitude;
-                if (h > -0.35f && r < _containRadius) continue;
-                if (r > _containRadius - 0.2f) flat = flat.normalized * (_containRadius - 0.3f);
+                if (Shaped)
+                {
+                    if (h > -0.35f && InShape(Center + flat, 0f)) continue;
+                    flat = IntoShape(Center + flat, 0.2f) - Center;
+                }
+                else
+                {
+                    if (h > -0.35f && r < _containRadius) continue;
+                    if (r > _containRadius - 0.2f) flat = flat.normalized * (_containRadius - 0.3f);
+                }
                 s.transform.position = Center + flat + up * 0.1f;
                 s.Body.velocity = Vector3.zero;
                 s.Body.angularVelocity = Vector3.zero;
@@ -171,7 +259,7 @@ namespace WTF.Presentation.Pot
         }
 
         /// <summary>
-        /// Chim nhảy / xoay người lấn vào đống hạt thì physics đẩy hạt ra — chỉ cho hạt dạt ra vừa phải:
+        /// Ếch nhảy / xoay người lấn vào đống hạt thì physics đẩy hạt ra — chỉ cho hạt dạt ra vừa phải:
         /// giới hạn tốc độ lăn trên đáy và tốc độ bật lên theo trục nồi.
         /// </summary>
         private void LimitScatter(SeedBody s, Vector3 up)
@@ -222,6 +310,24 @@ namespace WTF.Presentation.Pot
         }
 
         // ---------------------------------------------------------------- hình học nồi
+        private bool Shaped => _shape != null && _shape.IsValid;
+
+        private Vector2 ShapePoint(Vector3 world)
+        {
+            var local = _shape.transform.InverseTransformPoint(world);
+            return new Vector2(local.x, local.z);
+        }
+
+        private bool InShape(Vector3 world, float margin) => _shape.Contains(ShapePoint(world), margin);
+
+        /// <summary>Kéo một điểm trên mặt đáy vào trong viền nồi (giữ nguyên độ cao dọc trục).</summary>
+        private Vector3 IntoShape(Vector3 world, float margin)
+        {
+            var local = _shape.transform.InverseTransformPoint(world);
+            var p = _shape.Clamp(new Vector2(local.x, local.z), margin);
+            return _shape.transform.TransformPoint(new Vector3(p.x, local.y, p.y));
+        }
+
         /// <summary>Chiếu một điểm xuống mặt phẳng đáy nồi và giới hạn trong bán kính <paramref name="maxRadius"/>.</summary>
         public Vector3 OnFloor(Vector3 p, float maxRadius)
         {
@@ -229,7 +335,7 @@ namespace WTF.Presentation.Pot
             var flat = p - Center;
             flat -= up * Vector3.Dot(flat, up);
             if (flat.magnitude > maxRadius) flat = flat.normalized * maxRadius;
-            return Center + flat;
+            return Shaped ? IntoShape(Center + flat, _shapeStandMargin) : Center + flat;
         }
 
         private Vector3 RandomOnFloor(float radius)
@@ -352,39 +458,201 @@ namespace WTF.Presentation.Pot
             }, t => t);
         }
 
+        private GrindDeformer _grinding;
+
+        /// <summary>Tâm khe giữa 2 con lăn (điểm giữa cửa máy); chưa gán con lăn thì dùng cửa kính.</summary>
+        private Vector3 GrinderGap
+        {
+            get
+            {
+                var sum = Vector3.zero;
+                var n = 0;
+                if (_grinderParts != null)
+                    foreach (var part in _grinderParts) if (part != null) { sum += part.position; n++; }
+                return n > 0 ? sum / n : GrinderWindow;
+            }
+        }
+
+        /// <summary>
+        /// Khối từ đầu hàng trượt vào cửa máy nghiền, GIỮ NGUYÊN tư thế như các khối trên băng chuyền (đáy song song
+        /// mặt đường, mặt vuông phía trước đi vào trước) rồi bị con lăn cắn dần từ mặt trước tới đuôi (GrindDeformer).
+        /// </summary>
         public IEnumerator EnterGrinder(Transform block)
         {
             var from = block.position;
+            _grinding = null;
             var fromRot = block.rotation;
             var s = block.localScale;
-            var toRot = _grinderWindow != null ? _grinderWindow.rotation : fromRot;
+            // mặc định KHÔNG xoay khối khi vào máy (đoạn cuối băng chuyền đã song song 2 con lăn); _grindRotation để chỉnh tay
+            var rot = fromRot * Quaternion.Euler(_grindRotation);
+            var mf = DrawnMesh(block);
+            var target = GrindPosition(block, mf, rot, block.lossyScale * _blockScaleInWindow);
+            var deformer = AttachDeformer(mf, rot);
             yield return Tween.Run(_enterTime, k =>
             {
                 if (!block) return;
-                block.position = Vector3.Lerp(from, GrinderWindow, k);
-                block.rotation = Quaternion.Slerp(fromRot, toRot, k);
+                block.position = Vector3.Lerp(from, target, k);
+                block.rotation = Quaternion.Slerp(fromRot, rot, k);
                 block.localScale = s * Mathf.Lerp(1f, _blockScaleInWindow, k);
-                SpinRollers(Time.deltaTime);
+                if (deformer != null) deformer.Progress = _enterProgress * k * k;
             }, Tween.EaseOutQuad);
+            if (!block) yield break;
+            _grinding = deformer;
         }
 
-        /// <summary>Hai con lăn quay ngược chiều nhau quanh trục dài của chúng (như video gốc).</summary>
+        /// <summary>
+        /// Quãng khối đã bị kéo vào trong ở tiến độ <paramref name="p"/> (0..1 của đoạn nghiền = thời gian phun hết hạt):
+        /// đi thẳng vào mặt cửa máy (vuông góc với trục con lăn), khuất hẳn đúng lúc hạt cuối rời máy.
+        /// </summary>
+        private Vector3 GrindPull(float p)
+        {
+            var k = Mathf.Pow(Mathf.Clamp01(p), _grindPullEase);
+            return GrinderInward * (_grindPull * k);
+        }
+
+        /// <summary>Hướng từ ngoài vào trong máy, nằm ngang so với cửa (tính từ trục con lăn; chưa gán thì theo cửa kính).</summary>
+        private Vector3 GrinderInward
+        {
+            get
+            {
+                var forward = _grinderWindow != null ? _grinderWindow.forward : Vector3.forward;
+                if (_grinderParts == null || _grinderParts.Length == 0 || _grinderParts[0] == null) return forward;
+                var up = _grinderWindow != null ? _grinderWindow.up : Up;
+                var inward = Vector3.Cross(_grinderParts[0].TransformDirection(_rollerAxis), up).normalized;
+                return Vector3.Dot(inward, forward) >= 0f ? inward : -inward;
+            }
+        }
+
+        /// <summary>Mesh đang được VẼ của khối (gốc prefab có MeshFilter không renderer).</summary>
+        private static MeshFilter DrawnMesh(Transform block)
+        {
+            foreach (var f in block.GetComponentsInChildren<MeshFilter>())
+            {
+                var r = f.GetComponent<MeshRenderer>();
+                if (r != null && r.enabled && f.sharedMesh != null) return f;
+            }
+            return null;
+        }
+
+        /// <summary>Vị trí gốc khối để TÂM hình nằm giữa khe 2 con lăn (cộng _grindOffset).</summary>
+        private Vector3 GrindPosition(Transform block, MeshFilter mf, Quaternion rot, Vector3 worldScale)
+        {
+            var center = mf != null
+                ? block.InverseTransformPoint(mf.transform.TransformPoint(mf.sharedMesh.bounds.center))
+                : Vector3.zero;
+            return GrinderGap - rot * Vector3.Scale(center, worldScale) + rot * _grindOffset;
+        }
+
+        private GrindDeformer AttachDeformer(MeshFilter mf, Quaternion rot)
+        {
+            if (mf == null) return null;
+            // trục ngang của CHÍNH khối sau khi xoay, đầu nhọn của lát về phía phải cửa (vào trong máy, như video gốc)
+            var across = rot * Vector3.right;
+            if (_grinderWindow != null && Vector3.Dot(across, _grinderWindow.right) < 0f) across = -across;
+            return GrindDeformer.Attach(mf, across, rot * Vector3.up, _grind);
+        }
+
+        // ---------------------------------------------------------------- xem trước để chỉnh tay (cửa sổ WTF/Grinder Tuner)
+        /// <summary>Đặt một khối thử đứng trong cửa máy theo số hiện tại; <paramref name="baseScale"/> = cỡ khối trên bàn.</summary>
+        public GrindDeformer PreviewInGrinder(Transform block, Vector3 baseScale)
+        {
+            var chuteScale = new Vector3(baseScale.x, baseScale.y * _chuteThickness, baseScale.z);
+            block.localScale = chuteScale;
+            block.rotation = PreviewRotation();
+            var deformer = AttachDeformer(DrawnMesh(block), block.rotation);
+            PreviewPlace(block, chuteScale);
+            return deformer;
+        }
+
+        /// <summary>Cập nhật vị trí / cỡ khối thử theo số đang chỉnh (đổi góc xoay thì tạo lại khối).</summary>
+        public void PreviewPlace(Transform block, Vector3 chuteScale, float progress = 0f)
+        {
+            var rot = PreviewRotation();
+            var scale = chuteScale * _blockScaleInWindow;
+            block.localScale = scale;
+            block.rotation = rot;
+            block.position = GrindPosition(block, DrawnMesh(block), rot, block.lossyScale)
+                             + GrindPull(Mathf.InverseLerp(_enterProgress, 1f, progress));
+        }
+
+        private Quaternion PreviewRotation()
+        {
+            ChutePose(SlotDistance(0), out _, out var chute);
+            return chute * Quaternion.Euler(_grindRotation);
+        }
+
+        /// <summary>Điểm khối đầu hàng đứng chờ trước cửa máy (để thử cả đoạn trượt vào).</summary>
+        public void PreviewChuteHead(out Vector3 position, out Quaternion rotation) => ChutePose(SlotDistance(0), out position, out rotation);
+
+        /// <summary>Cỡ khối khi nằm trên băng chuyền.</summary>
+        public Vector3 ChuteScale(Vector3 baseScale) => new Vector3(baseScale.x, baseScale.y * _chuteThickness, baseScale.z);
+
+        /// <summary>
+        /// Tiến độ nghiền chạy theo thời gian (mượt từng khung hình), không theo từng hạt phun.
+        /// Khối KHÔNG đứng yên: bị con lăn kéo dần vào trong máy theo chiều sâu (qua khe, khuất sau con lăn)
+        /// trong lúc bị ép bẹp — nhìn từ ngoài là khối bị nuốt dần, không phải bị thu nhỏ.
+        /// </summary>
+        private IEnumerator RunGrind(GrindDeformer d, Transform block, float duration)
+        {
+            var start = block != null ? block.position : Vector3.zero;
+            var nextTick = 0f;
+            var from = d != null ? d.Progress : 0f; // đã ép một phần lúc trượt vào cửa
+            for (var t = 0f; t < duration && d != null; t += Time.deltaTime)
+            {
+                var p = t / duration;
+                d.Progress = Mathf.Lerp(from, 1f, p);
+                if (t >= nextTick) { nextTick = t + _grindTickInterval; GrindTick?.Invoke(); }
+                if (block != null) block.position = start + GrindPull(p) + Random.insideUnitSphere * _grindShake * Mathf.Sin(p * Mathf.PI);
+                yield return null;
+            }
+            if (d != null) d.Progress = 1f;
+        }
+
+        /// <summary>Con lăn quay LIÊN TỤC như bản gốc (cả lúc máy rảnh).</summary>
+        private void Update() => SpinRollers(Time.deltaTime);
+
+        private float[] _rollerDir;
+
+        /// <summary>
+        /// Hai con lăn quay ngược chiều nhau quanh trục dài, chiều quay chọn sao cho mặt con lăn ở khe giữa
+        /// cùng kéo vào trong máy (như đang nuốt khối).
+        /// </summary>
         private void SpinRollers(float dt)
         {
-            if (_grinderParts == null) return;
+            if (_grinderParts == null || _grinderParts.Length == 0) return;
+            if (_rollerDir == null || _rollerDir.Length != _grinderParts.Length) _rollerDir = RollerDirections();
             for (var i = 0; i < _grinderParts.Length; i++)
             {
                 var r = _grinderParts[i];
                 if (r == null) continue;
-                var dir = i % 2 == 0 ? 1f : -1f;
-                r.Rotate(_rollerAxis, dir * _rollerSpeed * dt, Space.Self);
+                r.Rotate(_rollerAxis, _rollerDir[i] * _rollerSpeed * dt, Space.Self);
             }
+        }
+
+        private float[] RollerDirections()
+        {
+            var dirs = new float[_grinderParts.Length];
+            var gap = Vector3.zero;
+            var n = 0;
+            foreach (var r in _grinderParts) if (r != null) { gap += r.position; n++; }
+            if (n > 0) gap /= n;
+            var inward = _grinderWindow != null ? _grinderWindow.forward : Vector3.forward; // vào trong máy, xa camera
+            for (var i = 0; i < _grinderParts.Length; i++)
+            {
+                var r = _grinderParts[i];
+                if (r == null) { dirs[i] = 1f; continue; }
+                var axis = r.TransformDirection(_rollerAxis);
+                var toGap = gap - r.position;
+                // xoay dương quanh trục: điểm ở khe dịch theo cross(axis, toGap)
+                dirs[i] = Vector3.Dot(Vector3.Cross(axis, toGap), inward) >= 0f ? 1f : -1f;
+            }
+            return dirs;
         }
 
         // ---------------------------------------------------------------- phun hạt (vật lý)
         /// <summary>
         /// Khối nằm trong cửa kính bị ép dẹt dần trong lúc hạt phun ra từ lỗ vòi trên nóc máy thành một dòng,
-        /// bay gần như thẳng lên rồi uốn về phía <paramref name="aim"/> (chỗ con chim cùng màu).
+        /// bay gần như thẳng lên rồi uốn về phía <paramref name="aim"/> (chỗ con ếch cùng màu).
         /// Mỗi hạt bay theo quỹ đạo tính sẵn, chạm đáy thì giao cho vật lý (nảy/lăn/lan).
         /// </summary>
         public IEnumerator Spray(int colorId, Color tint, int units, Vector3 aim, Transform block = null)
@@ -394,18 +662,28 @@ namespace WTF.Presentation.Pot
             var g = -up * _gravity;
             var center = OnFloor(aim, _aimRadius);
             var count = units * _piecesPerUnit;
+            SprayStarted?.Invoke();
             var blockScale = block != null ? block.localScale : Vector3.one;
             var blockPos = block != null ? block.position : Vector3.zero;
+            var grinding = block != null && _grinding != null && _grinding.transform.IsChildOf(block) ? _grinding : null;
+            // khối đi vào máy tới hết đúng bằng thời gian phun hết hạt ra khỏi lỗ vòi
+            if (grinding != null) StartCoroutine(RunGrind(grinding, block, Mathf.Max(0.1f, count * _streamInterval)));
+            // hạt ra theo ĐỒNG HỒ (khung hình chậm thì nhả bù nhiều hạt một khung) → phun xong đúng count × _streamInterval,
+            // khớp thời gian nghiền: khối khuất hẳn cùng lúc hạt cuối rời máy
+            var elapsed = 0f;
             for (var i = 0; i < count; i++)
             {
-                // khối bị ép dẹt dần theo tiến độ phun, rung nhẹ giữa 2 con lăn
+                while (_streamInterval > 0f && elapsed < i * _streamInterval) { yield return null; elapsed += Time.deltaTime; }
+                // khối bị con lăn cắn dần từ đầu tới đuôi theo tiến độ phun (GrindDeformer), rung nhẹ giữa 2 hàng con lăn
                 var k = (i + 1f) / count;
                 if (block != null)
                 {
-                    block.localScale = new Vector3(blockScale.x * (1f + 0.3f * k), blockScale.y * Mathf.Lerp(1f, 0.12f, k), blockScale.z * (1f + 0.15f * k));
-                    block.position = blockPos + Random.insideUnitSphere * 0.015f;
+                    if (grinding == null)
+                    {
+                        block.localScale = new Vector3(blockScale.x * (1f + 0.3f * k), blockScale.y * Mathf.Lerp(1f, 0.12f, k), blockScale.z * (1f + 0.15f * k));
+                        block.position = blockPos + Random.insideUnitSphere * 0.01f;
+                    }
                 }
-                SpinRollers(_streamInterval);
 
                 var start = SpoutPoint + Random.insideUnitSphere * _spoutSpread;
                 var target = OnFloor(center + RandomOnFloor(_aimSpread), _aimRadius + _aimSpread) + up * 0.15f;
@@ -421,6 +699,7 @@ namespace WTF.Presentation.Pot
 
                 var seed = Instantiate(_seedPrefab, start, Random.rotation, SeedParent);
                 seed.ColorId = colorId;
+                seed.OnLanded = RaiseSeedLanded;
                 seed.Gravity = g;
                 foreach (var r in seed.GetComponentsInChildren<Renderer>())
                 {
@@ -430,11 +709,24 @@ namespace WTF.Presentation.Pot
                 }
                 StartCoroutine(seed.Fly(start, v0, t, _landingKeep));
                 _seeds.Add(seed);
-                if (_streamInterval > 0f) yield return new WaitForSeconds(_streamInterval);
             }
+            while (elapsed < count * _streamInterval) { yield return null; elapsed += Time.deltaTime; }
             if (block != null) Destroy(block.gameObject);
             _grinderBusy = false; // dòng phun xong → khối kế tiếp được vào máy
         }
+
+        // ---------------------------------------------------------------- sự kiện âm thanh (EventPlayer phát)
+        /// <summary>Bắt đầu phun một mẻ hạt.</summary>
+        public event System.Action SprayStarted;
+        /// <summary>Máy đang nghiền: nhịp đều mỗi <c>_grindTickInterval</c> giây.</summary>
+        public event System.Action GrindTick;
+        /// <summary>Một hạt vừa chạm đáy.</summary>
+        public event System.Action SeedLanded;
+
+        [Tooltip("Khoảng cách giữa 2 tiếng răng nghiền (giây)")]
+        [SerializeField, Min(0.03f)] private float _grindTickInterval = 0.09f;
+
+        private void RaiseSeedLanded() => SeedLanded?.Invoke();
 
         /// <summary>Đã có hạt màu này nằm trên đáy nồi (chưa bị ăn) chưa.</summary>
         public bool HasLandedSeeds(int colorId)
@@ -466,7 +758,7 @@ namespace WTF.Presentation.Pot
             var best = Center; var bestScore = float.MinValue;
             for (var i = 0; i < 24; i++)
             {
-                var p = Center + RandomOnFloor(_aimRadius);
+                var p = OnFloor(Center + RandomOnFloor(_aimRadius), _aimRadius);
                 var near = float.MaxValue;
                 foreach (var s in _seeds)
                     if (s.ColorId != colorId && s.Landed && !s.Taken) near = Mathf.Min(near, (s.transform.position - p).sqrMagnitude);
@@ -492,10 +784,12 @@ namespace WTF.Presentation.Pot
 
         /// <summary>
         /// Chỗ hạt màu này DÀY nhất gần <paramref name="from"/>: hạt có nhiều hàng xóm cùng màu nhất trong bán kính
-        /// <paramref name="radius"/>, trừ điểm theo khoảng cách. Chim mổ vào đây để mỗi nhát hút được cả cụm,
+        /// <paramref name="radius"/>, trừ điểm theo khoảng cách. Ếch ngoạm vào đây để mỗi nhát hút được cả cụm,
         /// không đi nhặt từng hạt lẻ rơi vãi. <paramref name="count"/> = số hạt trong cụm đó.
+        /// <paramref name="allowed"/>: bỏ qua cụm ở chỗ không cho phép (vd. con khác đang đứng đó).
         /// </summary>
-        public SeedBody DensestLanded(int colorId, Vector3 from, float radius, float distancePenalty, out int count)
+        public SeedBody DensestLanded(int colorId, Vector3 from, float radius, float distancePenalty, out int count,
+            System.Predicate<Vector3> allowed = null)
         {
             var list = Available(colorId);
             count = 0;
@@ -507,6 +801,7 @@ namespace WTF.Presentation.Pot
             foreach (var a in list)
             {
                 var pa = a.transform.position;
+                if (allowed != null && !allowed(pa)) continue;
                 var n = 0;
                 foreach (var b in list)
                 {
@@ -522,58 +817,58 @@ namespace WTF.Presentation.Pot
             return best;
         }
 
-        // ---------------------------------------------------------------- chim ăn
+        // ---------------------------------------------------------------- ếch ăn
         /// <summary>
-        /// Một nhát mổ: hút tối đa <paramref name="max"/> hạt màu này nằm trong bán kính <paramref name="radius"/> quanh mỏ
+        /// Một nhát ngoạm: hút tối đa <paramref name="max"/> hạt màu này nằm trong bán kính <paramref name="radius"/> quanh miệng
         /// (gần nhất trước, không vượt <paramref name="limit"/>). Trả về số hạt đã lấy.
         /// </summary>
-        public int Peck(int colorId, Vector3 beak, float radius, int max, Transform mouth, int limit)
+        public int Bite(int colorId, Vector3 mouthPos, float radius, int max, Transform mouth, int limit, bool exactMouth = false)
         {
             var list = Available(colorId);
-            list.Sort((x, y) => (x.transform.position - beak).sqrMagnitude.CompareTo((y.transform.position - beak).sqrMagnitude));
+            list.Sort((x, y) => (x.transform.position - mouthPos).sqrMagnitude.CompareTo((y.transform.position - mouthPos).sqrMagnitude));
             var got = 0;
             var r2 = radius * radius;
             foreach (var s in list)
             {
                 if (got >= max || got >= limit) break;
-                var d = s.transform.position - beak;
+                var d = s.transform.position - mouthPos;
                 d -= Up * Vector3.Dot(d, Up);
                 if (got > 0 && d.sqrMagnitude > r2) break; // hạt đầu tiên luôn lấy (mục tiêu đã nhắm)
                 s.Take();
-                // hút nối đuôi như qua ống hút: hạt gần mỏ vào trước, hạt xa trễ theo khoảng cách (như bản gốc)
-                StartCoroutine(Swallow(s.transform, mouth, Mathf.Sqrt(d.sqrMagnitude) * _suckDelayPerUnit + Random.Range(0f, _suckStagger)));
+                // hút nối đuôi như qua ống hút: hạt gần miệng vào trước, hạt xa trễ theo khoảng cách (như bản gốc)
+                StartCoroutine(Swallow(s.transform, mouth, Mathf.Sqrt(d.sqrMagnitude) * _suckDelayPerUnit + Random.Range(0f, _suckStagger), exactMouth));
                 got++;
             }
-            PullTowards(colorId, beak);
+            PullTowards(colorId, mouthPos);
             return got;
         }
 
-        /// <summary>Nhát mổ làm các hạt cùng màu quanh mỏ bị kéo nhích về phía mỏ (cảm giác hút).</summary>
-        private void PullTowards(int colorId, Vector3 beak)
+        /// <summary>Nhát ngoạm làm các hạt cùng màu quanh miệng bị kéo nhích về phía miệng (cảm giác hút).</summary>
+        private void PullTowards(int colorId, Vector3 mouthPos)
         {
-            if (_peckPullImpulse <= 0f) return;
-            var r2 = _peckPullRadius * _peckPullRadius;
+            if (_bitePullImpulse <= 0f) return;
+            var r2 = _bitePullRadius * _bitePullRadius;
             foreach (var s in _seeds)
             {
                 if (s == null || s.ColorId != colorId || !s.Landed || s.Taken) continue;
-                var d = beak - s.transform.position;
+                var d = mouthPos - s.transform.position;
                 d -= Up * Vector3.Dot(d, Up);
                 var m2 = d.sqrMagnitude;
                 if (m2 > r2 || m2 < 1e-4f) continue;
-                var k = 1f - Mathf.Sqrt(m2) / _peckPullRadius;
+                var k = 1f - Mathf.Sqrt(m2) / _bitePullRadius;
                 s.Body.WakeUp();
-                s.Body.AddForce(d.normalized * (_peckPullImpulse * k) + Up * (0.1f * k), ForceMode.VelocityChange);
+                s.Body.AddForce(d.normalized * (_bitePullImpulse * k) + Up * (0.1f * k), ForceMode.VelocityChange);
             }
         }
 
-        /// <summary>Bộ đếm n/12 giảm khi chim ăn hết 1 đơn vị hạt.</summary>
+        /// <summary>Bộ đếm n/12 giảm khi ếch ăn hết 1 đơn vị hạt.</summary>
         public void CountEaten(int units) => ChangeShown(-units);
 
         /// <summary>
-        /// Hạt bị hút vào mỏ: nhích nhẹ lên, rồi lao nhanh dần về mỏ (tăng tốc), giữ nguyên cỡ phần lớn quãng đường,
-        /// tới gần mỏ thì bị kéo dài theo hướng hút và teo nhanh mất hút — như bị "húp" vào thật.
+        /// Hạt bị hút vào miệng: nhích nhẹ lên, rồi lao nhanh dần về miệng (tăng tốc), giữ nguyên cỡ phần lớn quãng đường,
+        /// tới gần miệng thì bị kéo dài theo hướng hút và teo nhanh mất hút — như bị "húp" vào thật.
         /// </summary>
-        private IEnumerator Swallow(Transform piece, Transform mouth, float delay)
+        private IEnumerator Swallow(Transform piece, Transform mouth, float delay, bool exactMouth = false)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
             if (!piece) yield break;
@@ -584,8 +879,8 @@ namespace WTF.Presentation.Pot
             yield return Tween.Run(dur, k =>
             {
                 if (!piece || !mouth) return;
-                var target = mouth.position + mouth.forward * _mouthForward + Up * _mouthHeight;
-                var e = k * k;                                       // tăng tốc dần về mỏ
+                var target = exactMouth ? mouth.position : mouth.position + mouth.forward * _mouthForward + Up * _mouthHeight;
+                var e = k * k;                                       // tăng tốc dần về miệng
                 var p = Vector3.Lerp(from, target, e) + lift * Mathf.Sin(k * Mathf.PI);
                 piece.position = p;
                 var shrink = k < 0.55f ? 1f : Mathf.Lerp(1f, 0.05f, (k - 0.55f) / 0.45f); // giữ cỡ, tới miệng mới teo nhanh

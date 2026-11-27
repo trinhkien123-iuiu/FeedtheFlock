@@ -7,18 +7,30 @@ namespace WTF.Presentation.Audio
     /// </summary>
     public enum SoundId
     {
-        Chirp = 0,          // chirpping — chim rời bàn / bay đi
-        Click = 1,          // SFX_UI_Button_Click_Generic_2 — bấm nút
-        Rejected = 2,       // SFX_UI_Button_Click_Generic_Negative_3 — chạm vật bị chặn
-        Peck = 3,           // eat-small-pop-2 — mỗi nhát mổ
+        FrogTap = 0,          // chạm ếch: ếch rời bàn
+        Click = 1,          // bấm nút
+        Rejected = 2,       // chạm vật bị chặn
+        Bite = 3,           // mỗi nhát ngoạm
         Crack = 4,          // crack2 — thùng mở
-        Flap1 = 5,          // bird_flapping (loop) — 3 kênh cho nhiều chim bay cùng lúc
-        Flap2 = 6,
-        Flap3 = 7,
-        Pop = 8,            // SFX_Player_Collect_Pop_1 — feedback khi chim ăn no bay đi (cao độ tăng theo combo)
-        FoodTap = 9,        // SFX_Match_Boxy_3 — chạm khối thức ăn
-        Finish = 10,        // finish — panel Win
+        Reserved5 = 5,          // ô trống: bản gốc để tiếng loop cho nhân vật cũ, mình không dùng (giữ để không lệch số thứ tự)
+        Reserved6 = 6,
+        Reserved7 = 7,
+        Pop = 8,            // SFX_Player_Collect_Pop_1 — feedback khi ếch ăn no nhảy đi (cao độ tăng theo combo)
+        FoodTap = 9,        // chạm khối thức ăn
+        Finish = 10,        // panel Win
         PanelAppear = 11,   // SFX_UI_Appear_2 — panel hiện
         Firework = 12,      // Firework — thắng màn
+        FrogLand = 13,      // ếch đáp xuống cọc
+        FrogJump = 14,      // ếch bật nhảy (vào nồi, đổi chỗ, nhảy đi)
+        FrogFull = 15,      // ếch đủ phần
+        Grind = 16,         // nhịp răng nghiền
+        SeedSpray = 17,     // bắt đầu phun mẻ hạt
+        SeedLand = 18,      // hạt chạm đáy
+        Spawn = 19,         // giếng / thang máy nhả vật
+        Lose = 20,          // panel Thua
+        ShopBuy = 21,       // mua trong Shop
+        Confetti = 22,      // pháo giấy bung trên panel Win
+        Bump = 23,          // ếch hất nhau trong nồi
+        Elevator = 24,      // cửa thang máy mở
     }
 }

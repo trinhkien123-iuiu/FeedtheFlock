@@ -1,7 +1,7 @@
 namespace WTF.App
 {
     /// <summary>
-    /// Đếm combo "chim ăn no bay đi liên tiếp": con sau bay đi trong vòng <see cref="Window"/> giây kể từ con trước
+    /// Đếm combo "ếch ăn no nhảy đi liên tiếp": con sau nhảy đi trong vòng <see cref="Window"/> giây kể từ con trước
     /// thì combo tăng, quá lâu thì về 1. Thời gian truyền vào từ ngoài (không phụ thuộc Unity, dễ kiểm tra).
     /// </summary>
     public sealed class ComboCounter
@@ -13,7 +13,7 @@ namespace WTF.App
 
         public ComboCounter(float window) => Window = window;
 
-        /// <summary>Ghi nhận một con chim bay đi lúc <paramref name="time"/>; trả về combo hiện tại (≥ 1).</summary>
+        /// <summary>Ghi nhận một con ếch nhảy đi lúc <paramref name="time"/>; trả về combo hiện tại (≥ 1).</summary>
         public int Register(float time)
         {
             Combo = time - _last <= Window ? Combo + 1 : 1;

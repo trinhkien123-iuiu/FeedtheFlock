@@ -31,15 +31,30 @@ namespace WTF.App
         [SerializeField] private TapInput _input;
         [SerializeField] private GameUI _ui;
         [SerializeField] private SoundPlayer _sound;
-        [Tooltip("Camera đổi vị trí chim → điểm màn hình cho chữ combo")]
+        [Tooltip("Nhạc nền màn chơi")]
+        [SerializeField] private MusicPlayer _music;
+        [Tooltip("Camera đổi vị trí ếch → điểm màn hình cho chữ combo")]
         [SerializeField] private Camera _camera;
 
-        [Header("Combo chim ăn no liên tiếp")]
-        [Tooltip("Con sau bay đi trong vòng ngần này giây thì combo tăng")]
+        [Header("Combo ếch ăn no liên tiếp")]
+        [Tooltip("Con sau nhảy đi trong vòng ngần này giây thì combo tăng")]
         [SerializeField, Min(0.1f)] private float _comboWindow = 2.5f;
         [Tooltip("Mỗi bậc combo âm feedback cao thêm (tỉ lệ), tối đa _comboPitchMax")]
         [SerializeField] private float _comboPitchStep = 0.08f;
         [SerializeField] private float _comboPitchMax = 1.5f;
+
+        [Header("Âm pháo trên panel Win (giây tính từ lúc panel hiện, khớp anim WellDoneScale)")]
+        [Tooltip("Pháo giấy bung (anim bật ở 0,5 s)")]
+        [SerializeField, Min(0f)] private float _confettiTime = 0.5f;
+        [Tooltip("Từng tiếng pháo hoa (chùm pháo bật ở ~1,97 s)")]
+        [SerializeField] private float[] _fireworkTimes = { 1.97f, 2.35f, 2.8f };
+
+        [Header("Xu")]
+        [Tooltip("Xu thưởng mỗi lần thắng level")]
+        [SerializeField, Min(0)] private int _winCoins = 20;
+
+        [Tooltip("Băng chuyền chỉ chứa ngần này khối chờ (không tính khối đang nghiền); đầy thì không chạm được khối thức ăn")]
+        [SerializeField, Min(1)] private int _maxWaitingFood = 3;
 
         [Header("Rung khi chạm (ms, cường độ 1..255)")]
         [SerializeField] private int _tapPulseMs = 15;
@@ -57,43 +72,60 @@ namespace WTF.App
 
         public GameSession Session => _session;
         public int LevelIndex => _levelIndex;
+        public int LevelCount => _levels != null ? _levels.Count : 0;
 
         private void Awake()
         {
             _input.Tapped += Tap;
-            _ui.NextRequested += () => _ui.Transition(() => LoadLevel(_levelIndex + 1));
+            // đổi / chơi lại level: đi qua scene Loading rồi vào lại scene Game (level lưu trong ProgressStore)
+            _ui.NextRequested += () => ReloadThroughLoading(_levelIndex + 1);
             _ui.RetryRequested += () => LoadLevel(_levelIndex);
             _combo = new ComboCounter(_comboWindow);
-            _player.BirdFinished += OnBirdFinished;
-            _ui.RestartRequested += () => _ui.Transition(() => LoadLevel(_levelIndex));
+            _player.FrogFinished += OnFrogFinished;
+            _player.Mood += (frog, mood, important) => _ui.ShowEmote(frog.transform, frog.ColorId, frog.Tint, (int)mood, important);
+            _ui.RestartRequested += () => ReloadThroughLoading(_levelIndex);
             _ui.ModalChanged += open => Time.timeScale = open ? 0f : 1f; // popup mở: dừng game
             _ui.SoundRequested += s => PlaySound(s == UiSound.Click ? SoundId.Click : SoundId.PanelAppear);
             _ui.SoundChanged += on => { _settings.SoundOn = on; ApplySettings(); };
             _ui.VibrationChanged += on => { _settings.VibrationOn = on; ApplySettings(); };
+            _ui.MusicChanged += on => { _settings.MusicOn = on; ApplySettings(); };
+            _ui.QuitRequested += () => SceneFlow.Go(SceneFlow.Home); // Quit trong Settings → Loading → Home
             ApplySettings();
         }
 
         private void ApplySettings()
         {
             if (_sound != null) _sound.Muted = !_settings.SoundOn;
+            if (_music != null) _music.Muted = !_settings.MusicOn;
             _haptics.Enabled = _settings.VibrationOn;
-            _ui.SetSettingsState(_settings.SoundOn, _settings.VibrationOn);
+            _ui.SetSettingsState(_settings.SoundOn, _settings.MusicOn, _settings.VibrationOn);
         }
 
         private void PlaySound(SoundId id) { if (_sound != null) _sound.Play(id); }
 
-        /// <summary>Chim ăn no bay đi: đếm combo → chữ khen tại chỗ con chim + âm feedback cao dần theo combo.</summary>
-        private void OnBirdFinished(Vector3 worldPos)
+        /// <summary>Ếch ăn no nhảy đi: đếm combo → chữ khen tại chỗ con ếch + âm feedback cao dần theo combo.</summary>
+        private void OnFrogFinished(Vector3 worldPos)
         {
             _combo.Window = _comboWindow;
             var combo = _combo.Register(Time.time);
             var cam = _camera != null ? _camera : Camera.main;
             if (cam != null) _ui.ShowCombo(combo, cam.WorldToScreenPoint(worldPos));
-            if (_sound != null) _sound.Play(SoundId.Pop, Mathf.Min(_comboPitchMax, 1f + _comboPitchStep * (combo - 1)));
+            if (_sound == null) return;
+            _sound.Play(SoundId.Pop, Mathf.Min(_comboPitchMax, 1f + _comboPitchStep * (combo - 1)));
+            _sound.PlayPraise(combo - 1); // giọng đọc khớp chữ: Nice, Good, Great…
         }
 
-        private void Start() =>
-            _ui.Transition(() => LoadLevel(_forceLevelIndex >= 0 ? _forceLevelIndex : _progress.CurrentLevelIndex));
+        private int CurrentLevel() => _forceLevelIndex >= 0 ? _forceLevelIndex : _progress.CurrentLevelIndex;
+
+        /// <summary>Vào scene (sau scene Loading): nạp level đang tới.</summary>
+        private void Start() => LoadLevel(CurrentLevel());
+
+        private void ReloadThroughLoading(int index)
+        {
+            if (_forceLevelIndex >= 0) { LoadLevel(index); return; } // đang ép level để test: nạp thẳng
+            _progress.CurrentLevelIndex = index;
+            SceneFlow.Go(SceneFlow.Game);
+        }
 
         public void LoadLevel(int index)
         {
@@ -105,8 +137,13 @@ namespace WTF.App
             _board.Build(_session.Board);
             _player.ResetLevel(_session);
             _resultShown = false;
+            _loseReason = -1;
+            // nạp ván khác khi ván cũ còn đang chờ hiện bảng kết quả: huỷ, kẻo bảng thua đè lên ván mới
+            if (_result != null) { StopCoroutine(_result); _result = null; }
             Time.timeScale = 1f;
             _combo.Reset();
+            if (_fireworks != null) { StopCoroutine(_fireworks); _fireworks = null; } // bấm Next sớm: thôi bắn pháo
+            if (_music != null) _music.Hold(false);
             _ui.ShowPlaying(_levelIndex + 1);
             _ui.BeginTutorial(_levelIndex + 1);
             var number = _levelIndex + 1;
@@ -118,14 +155,52 @@ namespace WTF.App
         public void Tap(GridPos cell)
         {
             if (_session == null || _session.State != GameState.Playing || _ui.IsModalOpen) return;
-            if (_session.Board.GetAt(cell) == null) return; // chạm ô trống: bỏ qua, không rung
+            var target = _session.Board.GetAt(cell);
+            if (target == null) return; // chạm ô trống: bỏ qua, không rung
+            if (target.Kind == ObjectKind.Food && !target.Hidden && _player.FoodsWaiting >= _maxWaitingFood)
+            {
+                // băng chuyền đã đủ khối chờ: đợi bớt một khối vào máy nghiền mới cho chạm tiếp
+                _player.RejectTap(target.Id);
+                _haptics.Pulse(_rejectPulseMs, _rejectPulseAmp);
+                return;
+            }
             var events = _session.Tap(cell);
             var rejected = false;
-            foreach (var e in events) if (e is TapRejected) { rejected = true; break; }
+            foreach (var e in events)
+            {
+                if (!(e is TapRejected r)) continue;
+                rejected = true;
+                if (r.Reason == RejectReason.SeatsFull)
+                {
+                    // hết chỗ cho ếch: bộ đếm chỗ nháy đỏ + dòng nhắc "cho ếch ăn no trước"
+                    _player.FlashSeatsFull();
+                    _ui.ShowSeatsFull();
+                }
+                break;
+            }
             if (rejected) _haptics.Pulse(_rejectPulseMs, _rejectPulseAmp);
             else { _haptics.Pulse(_tapPulseMs, _tapPulseAmp); _ui.AdvanceTutorial(); }
+            foreach (var e in events) if (e is GameLost lost) _loseReason = (int)lost.Reason;
             _player.Play(events);
-            if (_session.State != GameState.Playing && !_resultShown) StartCoroutine(ShowResultWhenIdle());
+            if (_session.State != GameState.Playing && !_resultShown) _result = StartCoroutine(ShowResultWhenIdle());
+        }
+
+        private int _loseReason = -1;
+        private Coroutine _fireworks;
+        private Coroutine _result;
+
+        /// <summary>Tiếng pháo khớp từng lúc hiệu ứng trên panel Win bật lên.</summary>
+        private IEnumerator WinFireworks()
+        {
+            yield return new WaitForSeconds(_confettiTime);
+            PlaySound(SoundId.Confetti);
+            var at = _confettiTime;
+            foreach (var time in _fireworkTimes)
+            {
+                yield return new WaitForSeconds(Mathf.Max(0f, time - at));
+                at = Mathf.Max(at, time);
+                PlaySound(SoundId.Firework);
+            }
         }
 
         private IEnumerator ShowResultWhenIdle()
@@ -134,8 +209,9 @@ namespace WTF.App
             yield return null;
             while (!_player.IsIdle) yield return null;
             yield return new WaitForSeconds(0.3f);
-            if (_session.State == GameState.Won) { _ui.ShowWin(); PlaySound(SoundId.Finish); PlaySound(SoundId.Firework); }
-            else _ui.ShowLose();
+            if (_music != null) _music.Hold(true); // nhường chỗ cho nhạc thắng / thua
+            if (_session.State == GameState.Won) { _progress.AddCoins(_winCoins); _progress.CurrentLevelIndex = _levelIndex + 1; _ui.ShowWin(_player.LastDepartedFrogColorId, _winCoins); PlaySound(SoundId.Finish); _fireworks = StartCoroutine(WinFireworks()); }
+            else { _ui.ShowLose(_loseReason, _player.LastDepartedFrogColorId); PlaySound(SoundId.Lose); }
         }
     }
 }

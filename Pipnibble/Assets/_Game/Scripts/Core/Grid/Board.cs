@@ -17,6 +17,8 @@ namespace WTF.Core.Grid
         /// <summary>Hàng cửa ra: vật tới được hàng này là đi lên ống vào nồi.</summary>
         public int ExitRow => Height - 1;
         public IReadOnlyList<Well> Wells => _wells;
+        public IReadOnlyList<Elevator> Elevators => _elevators;
+        private readonly List<Elevator> _elevators = new List<Elevator>();
         /// <summary>Duyệt theo Id tăng dần để kết quả luôn tất định.</summary>
         public IEnumerable<BoardObject> Objects => _objects.Values;
         public int ObjectCount => _objects.Count;
@@ -43,6 +45,7 @@ namespace WTF.Core.Grid
             _wells = new List<Well>(src._wells.Count);
             _objects = new SortedDictionary<int, BoardObject>();
             foreach (var w in src._wells) AddWell(w.Clone());
+            foreach (var e in src._elevators) _elevators.Add(e.Clone());
             foreach (var o in src._objects.Values) Place(o.Clone());
         }
 
@@ -70,7 +73,14 @@ namespace WTF.Core.Grid
         {
             if (!IsInside(well.Position)) throw new ArgumentOutOfRangeException(nameof(well), well.Position.ToString());
             _wells.Add(well);
-            if (well.BlocksCell) _wellAt[Index(well.Position)] = well;
+            _wellAt[Index(well.Position)] = well;
+        }
+
+        public void AddElevator(Elevator lift)
+        {
+            foreach (var cell in lift.Cells)
+                if (!IsInside(cell)) throw new ArgumentOutOfRangeException(nameof(lift), cell.ToString());
+            _elevators.Add(lift);
         }
 
         public void Place(BoardObject obj)

@@ -1,0 +1,22 @@
+{
+    "liveServer.settings.port": 8766,
+    "liveServer.settings.mount": [
+        ["/fruit-slice-clone.html", "./index.html"]
+    ],
+    "liveServer.settings.ignoreFiles": [
+        ".vscode/**",
+        "**/*.scss",
+        "**/*.sass",
+        "**/*.ts",
+        "**/node_modules/**",
+        "**/venv/**",
+        "**/.venv/**",
+        "export",
+        "export_primary",
+        "Pipnibble",
+        "**/primary_export",
+        "**/unity_export",
+        "**/unpacked",
+        "**/assets/*/source"
+    ]
+}

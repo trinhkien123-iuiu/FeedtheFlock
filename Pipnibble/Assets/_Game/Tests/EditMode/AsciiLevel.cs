@@ -8,7 +8,7 @@ namespace WTF.Core.Tests
     /// Dựng level bằng chữ cho test dễ đọc. Dòng đầu = hàng trên cùng (hàng cửa ra).
     /// <list type="bullet">
     /// <item><c>#</c> tường · <c>.</c> trống</item>
-    /// <item><c>0-9</c> khối thức ăn màu tương ứng · <c>a-j</c> chim màu 0-9</item>
+    /// <item><c>0-9</c> khối thức ăn màu tương ứng · <c>a-j</c> ếch màu 0-9</item>
     /// <item><c>?</c> đứng NGAY TRƯỚC ký tự vật để cho vật nằm trong hòm (vd. <c>?a</c>), tính chung một ô</item>
     /// </list>
     /// </summary>
@@ -16,7 +16,9 @@ namespace WTF.Core.Tests
     {
         public static LevelModel Parse(params string[] rows) => Parse(null, rows);
 
-        public static LevelModel Parse(IReadOnlyList<WellDefinition> wells, params string[] rows)
+        public static LevelModel Parse(IReadOnlyList<WellDefinition> wells, params string[] rows) => Parse(wells, null, rows);
+
+        public static LevelModel Parse(IReadOnlyList<WellDefinition> wells, IReadOnlyList<ElevatorDefinition> elevators, params string[] rows)
         {
             var height = rows.Length;
             var cells = new List<List<string>>();
@@ -36,10 +38,10 @@ namespace WTF.Core.Tests
                     var c = t[t.Length - 1];
                     if (c == '#') blocked.Add(pos);
                     else if (c >= '0' && c <= '9') objects.Add(new ObjectPlacement(ObjectSpec.Food(c - '0', hidden), pos));
-                    else if (c >= 'a' && c <= 'j') objects.Add(new ObjectPlacement(ObjectSpec.Bird(c - 'a', hidden), pos));
+                    else if (c >= 'a' && c <= 'j') objects.Add(new ObjectPlacement(ObjectSpec.Frog(c - 'a', hidden), pos));
                 }
             }
-            return new LevelModel("ascii", width, height, blocked, objects, wells);
+            return new LevelModel("ascii", width, height, blocked, objects, wells, elevators);
         }
 
         private static List<string> Tokenize(string row)

@@ -1,24 +1,21 @@
-using System;
-using System.Collections;
+using TMPro;
 using UnityEngine;
 
 namespace WTF.UI
 {
-    /// <summary>Màn LOADING (logo + nền trời) che lúc chuyển level, giống game gốc.</summary>
+    /// <summary>Màn LOADING (FrogMatch: nền nốt nhạc + ếch đánh đàn + "Loading...") ở scene Loading.</summary>
     public sealed class LoadingView : PanelView
     {
-        [Tooltip("Thời gian giữ màn loading sau khi đã che kín")]
-        [SerializeField, Min(0f)] private float _hold = 0.45f;
-        [SerializeField, Min(0f)] private float _fadeWait = 0.2f;
+        [Tooltip("Chữ 'Loading' có dấu chấm chạy (để trống = không có)")]
+        [SerializeField] private TMP_Text _label;
+        [SerializeField] private string _text = "Loading";
+        [SerializeField, Min(0.05f)] private float _dotTime = 0.35f;
 
-        /// <summary>Che màn → gọi <paramref name="whileCovered"/> (nạp level) → mở màn.</summary>
-        public IEnumerator Cover(Action whileCovered)
+        private void Update()
         {
-            Show();
-            yield return new WaitForSecondsRealtime(_fadeWait);
-            whileCovered?.Invoke();
-            yield return new WaitForSecondsRealtime(_hold);
-            Hide();
+            if (_label == null) return;
+            var dots = 1 + (int)(Time.unscaledTime / _dotTime) % 3;
+            _label.text = _text + new string('.', dots);
         }
     }
 }

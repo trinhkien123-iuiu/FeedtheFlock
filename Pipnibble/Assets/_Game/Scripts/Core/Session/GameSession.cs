@@ -14,12 +14,12 @@ namespace WTF.Core.Session
         GameState State { get; }
         Board Board { get; }
         SeedPot Pot { get; }
-        Perches Perches { get; }
+        Seats Seats { get; }
         GameRules Rules { get; }
-        int BirdsRemaining { get; }
-        int BirdsTotal { get; }
+        int FrogsRemaining { get; }
+        int FrogsTotal { get; }
         bool CanTap(GridPos cell, out RejectReason reason);
-        /// <summary>Ô có vật và vật đó đi được tới hàng cửa ra (bỏ qua sức chứa nồi/cọc). Dùng cho hiển thị: chim không có đường ra thì ngủ.</summary>
+        /// <summary>Ô có vật và vật đó đi được tới hàng cửa ra (bỏ qua sức chứa nồi/cọc). Dùng cho hiển thị: ếch không có đường ra thì ngủ.</summary>
         bool HasExitPath(GridPos cell);
     }
 
@@ -30,7 +30,7 @@ namespace WTF.Core.Session
     public sealed class GameSession : IGameSessionReadOnly
     {
         private static readonly IReadOnlyList<IBoardFeature> DefaultFeatures =
-            new IBoardFeature[] { new WellSpawnFeature(), new CrateRevealFeature() };
+            new IBoardFeature[] { new WellSpawnFeature(), new ElevatorFeature(), new CrateRevealFeature() };
 
         private readonly IReadOnlyList<IBoardFeature> _features;
         private readonly IPathFinder _pathFinder;
@@ -40,10 +40,10 @@ namespace WTF.Core.Session
         public GameState State { get; private set; }
         public Board Board { get; }
         public SeedPot Pot { get; }
-        public Perches Perches { get; }
+        public Seats Seats { get; }
         public GameRules Rules { get; }
-        public int BirdsRemaining { get; private set; }
-        public int BirdsTotal { get; }
+        public int FrogsRemaining { get; private set; }
+        public int FrogsTotal { get; }
         public int TapCount { get; private set; }
 
         public GameSession(LevelModel level, GameRules rules = null,
@@ -57,12 +57,19 @@ namespace WTF.Core.Session
             Board = new Board(level.Width, level.Height);
             foreach (var p in level.Blocked) Board.SetBlocked(p);
             var wellId = 0;
-            foreach (var w in level.Wells) Board.AddWell(new Well(wellId++, w.Position, w.SpawnDirection, w.Queue, w.BlocksCell));
+            foreach (var w in level.Wells) Board.AddWell(new Well(wellId++, w.Position, w.SpawnDirection, w.Queue));
+            var liftId = 0;
+            foreach (var e in level.Elevators)
+            {
+                var wave = new List<(ObjectSpec, GridPos)>();
+                foreach (var o in e.Wave) wave.Add((o.Spec, o.Position));
+                Board.AddElevator(new Elevator(liftId++, e.Origin, e.Size, wave));
+            }
             foreach (var o in level.Objects) Board.Place(new BoardObject(_nextId++, o.Spec, o.Position));
 
             Pot = new SeedPot(Rules.PotCapacity);
-            Perches = new Perches(Rules.PerchCount);
-            BirdsTotal = BirdsRemaining = level.CountBirds();
+            Seats = new Seats(Rules.SeatCount);
+            FrogsTotal = FrogsRemaining = level.CountFrogs();
             State = GameState.Ready;
         }
 
@@ -74,10 +81,10 @@ namespace WTF.Core.Session
             State = src.State;
             Board = src.Board.Clone();
             Pot = src.Pot.Clone();
-            Perches = src.Perches.Clone();
+            Seats = src.Seats.Clone();
             Rules = src.Rules;
-            BirdsRemaining = src.BirdsRemaining;
-            BirdsTotal = src.BirdsTotal;
+            FrogsRemaining = src.FrogsRemaining;
+            FrogsTotal = src.FrogsTotal;
             TapCount = src.TapCount;
         }
 
@@ -126,8 +133,8 @@ namespace WTF.Core.Session
             }
             else
             {
-                Perches.TrySeat(obj.Id, obj.Color, Rules.BirdAppetite, out var seated);
-                events.Add(new BirdSeated(obj.Id, obj.Color, seated.Perch));
+                Seats.TrySeat(obj.Id, obj.Color, Rules.FrogAppetite, out var seated);
+                events.Add(new FrogSeated(obj.Id, obj.Color, seated.Seat));
             }
 
             ResolveFeeding(events);
@@ -155,25 +162,25 @@ namespace WTF.Core.Session
             if (obj.Hidden) return RejectReason.Hidden;
             if (!_pathFinder.TryFindExitPath(Board, cell, pathOut ?? _pathBuffer)) return RejectReason.NoPath;
             if (obj.Kind == ObjectKind.Food && !Pot.CanAccept(Rules.UnitsPerFood)) return RejectReason.PotFull;
-            if (obj.Kind == ObjectKind.Bird && Perches.FreeCount == 0) return RejectReason.PerchesFull;
+            if (obj.Kind == ObjectKind.Frog && Seats.FreeCount == 0) return RejectReason.SeatsFull;
             return RejectReason.None;
         }
 
-        /// <summary>Chim lên nồi trước được ăn trước; no thì bay đi và nhả cọc.</summary>
+        /// <summary>Ếch lên nồi trước được ăn trước; no thì nhảy đi và nhả cọc.</summary>
         private void ResolveFeeding(List<IGameEvent> events)
         {
-            foreach (var bird in Perches.Occupied())
+            foreach (var frog in Seats.Occupied())
             {
-                var took = Pot.Take(bird.Color, bird.Hunger);
+                var took = Pot.Take(frog.Color, frog.Hunger);
                 if (took > 0)
                 {
-                    bird.Eaten += took;
-                    events.Add(new BirdAte(bird.ObjectId, bird.Color, took, bird.Eaten, bird.Appetite, Pot.Total));
+                    frog.Eaten += took;
+                    events.Add(new FrogAte(frog.ObjectId, frog.Color, took, frog.Eaten, frog.Appetite, Pot.Total));
                 }
-                if (!bird.IsFull) continue;
-                Perches.Release(bird.Perch);
-                BirdsRemaining--;
-                events.Add(new BirdLeft(bird.ObjectId, bird.Perch, BirdsRemaining));
+                if (!frog.IsFull) continue;
+                Seats.Release(frog.Seat);
+                FrogsRemaining--;
+                events.Add(new FrogLeft(frog.ObjectId, frog.Seat, FrogsRemaining));
             }
         }
 
@@ -192,22 +199,67 @@ namespace WTF.Core.Session
 
         private void CheckEnd(List<IGameEvent> events)
         {
-            if (BirdsRemaining <= 0)
+            if (FrogsRemaining <= 0)
             {
                 State = GameState.Won;
                 events.Add(new GameWon());
                 return;
             }
-            if (LegalTaps(_tapBuffer).Count > 0) return;
+            var canMove = LegalTaps(_tapBuffer).Count > 0;
+            if (canMove && CanStillProgress()) return;
 
             State = GameState.Lost;
             var reason = Pot.Free < Rules.UnitsPerFood ? LoseReason.PotFull
-                : Perches.FreeCount == 0 ? LoseReason.PerchesFull
+                : Seats.FreeCount == 0 ? LoseReason.SeatsFull
                 : LoseReason.NoMoves;
             events.Add(new GameLost(reason));
         }
 
         private readonly List<GridPos> _tapBuffer = new List<GridPos>();
+
+        /// <summary>Số thế tối đa thử khi dò <see cref="CanStillProgress"/>; vượt thì coi như còn hy vọng.</summary>
+        private const int DeadCheckLimit = 2000;
+
+        /// <summary>
+        /// Ván còn tiến được không: có chuỗi chạm khối (nồi còn chứa được; giếng / hòm diễn như thật) dẫn tới
+        /// một con ếch lên được cọc, hoặc đưa được hạt cho con đang ngồi. Không có → chắc chắn thua,
+        /// dù vẫn còn khối "chạm được" — không xử thua ngay thì người chơi thấy game bị tắc.
+        /// </summary>
+        private bool CanStillProgress()
+        {
+            var wanted = new HashSet<int>();
+            foreach (var frog in Seats.Occupied()) wanted.Add(frog.Color);
+
+            var visited = new HashSet<string>();
+            var open = new Queue<GameSession>();
+            open.Enqueue(this);
+            var taps = new List<GridPos>();
+            var ignored = new List<IGameEvent>();
+            while (open.Count > 0)
+            {
+                var state = open.Dequeue();
+                state.LegalTaps(taps); // ếch chỉ có trong danh sách khi còn cọc trống
+                foreach (var cell in taps)
+                {
+                    var target = state.Board.GetAt(cell);
+                    if (target.Kind == ObjectKind.Frog || wanted.Contains(target.Color)) return true;
+                }
+                foreach (var cell in taps)
+                {
+                    // khối không ai ăn: bỏ vào nồi cho thoáng đường rồi xét tiếp
+                    var next = state.Clone();
+                    var food = next.Board.GetAt(cell);
+                    next.Board.Remove(food);
+                    next.Pot.Add(food.Color, Rules.UnitsPerFood);
+                    ignored.Clear();
+                    next.ResolveFeatures(ignored);
+                    if (!visited.Add(next.StateKey())) continue;
+                    if (visited.Count > DeadCheckLimit) return true;
+                    open.Enqueue(next);
+                }
+            }
+            return false;
+        }
 
         /// <summary>Khoá trạng thái (bộ giải dùng để nhớ trạng thái đã thử).</summary>
         public string StateKey()
@@ -217,9 +269,11 @@ namespace WTF.Core.Session
             sb.Append('|');
             foreach (var kv in Pot.Contents) sb.Append(kv.Key).Append('x').Append(kv.Value).Append(';');
             sb.Append('|');
-            foreach (var b in Perches.Occupied()) sb.Append(b.Color).Append('e').Append(b.Eaten).Append(';');
+            foreach (var b in Seats.Occupied()) sb.Append(b.Color).Append('e').Append(b.Eaten).Append(';');
             sb.Append('|');
             foreach (var w in Board.Wells) sb.Append(w.Remaining).Append(';');
+            sb.Append('|');
+            foreach (var e in Board.Elevators) sb.Append(e.Done ? '1' : '0');
             return sb.ToString();
         }
     }

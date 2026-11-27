@@ -19,7 +19,7 @@ namespace WTF.Data.Levels
     [Serializable]
     public class ObjectData
     {
-        /// <summary>0 = chim, 1 = khối thức ăn.</summary>
+        /// <summary>0 = ếch, 1 = khối thức ăn.</summary>
         public int objectType;
         public int colorId;
         public CellData gridPosition;

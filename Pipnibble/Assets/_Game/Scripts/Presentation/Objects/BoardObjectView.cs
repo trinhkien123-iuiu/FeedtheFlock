@@ -5,23 +5,50 @@ using WTF.Core.Grid;
 namespace WTF.Presentation.Objects
 {
     /// <summary>
-    /// Hiển thị một vật trên bàn (chim hoặc khối thức ăn). Gắn trên prefab variant của CubicBird / FoodPrefab gốc;
+    /// Hiển thị một vật trên bàn (ếch hoặc khối thức ăn). Gắn trên prefab Frog / Food;
     /// renderer cần nhuộm màu, animator, thanh no… kéo trong Inspector.
     /// </summary>
     public sealed class BoardObjectView : MonoBehaviour
     {
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
-        [Tooltip("Renderer nhuộm theo màu level (thân chim / khối bánh)")]
+        [Tooltip("Renderer nhuộm theo màu level (thân ếch / khối bánh)")]
         [SerializeField] private Renderer[] _tintRenderers;
         [SerializeField] private Animator _animator;
+        [Tooltip("Ẩn cả object này khi vật nằm trong hòm (để trống = chỉ tắt các renderer tô màu)")]
+        [SerializeField] private GameObject _hideWhenHidden;
 
-        [Header("Thanh no (chỉ chim)")]
+        [Tooltip("Điểm miệng thật (vd. ếch). Để trống = tính miệng theo gốc + độ lệch cấu hình trên PotView (như ếch)")]
+        [SerializeField] private Transform _mouth;
+
+        private ICreatureMotion _motion;
+
+        /// <summary>Hạt bay vào đây khi ăn.</summary>
+        public Transform Mouth => _mouth != null ? _mouth : transform;
+        /// <summary>True nếu <see cref="Mouth"/> là điểm miệng thật (không cộng thêm độ lệch của PotView).</summary>
+        public bool HasMouthPoint => _mouth != null;
+
+        [Header("Thanh no (chỉ ếch)")]
         [SerializeField] private GameObject _hungerBar;
         [SerializeField] private Image _hungerFill;
+        [Tooltip("Vạch BÁO TRƯỚC phần sắp được ăn (nằm dưới fill): hiện ngay lúc chạm khối, không đợi hạt rơi")]
+        [SerializeField] private Image _hungerPreview;
+        [SerializeField] private Color _previewColor = new Color(1f, 1f, 1f, 0.55f);
+        [Tooltip("Màu vạch khi ếch đã được đưa ĐỦ phần (chỗ của nó coi như trống) — nhấp nháy")]
+        [SerializeField] private Color _doneColor = new Color(1f, 0.82f, 0.15f, 1f);
+        [SerializeField, Min(0.1f)] private float _donePulseHz = 2.5f;
+
+        private float _previewFullWidth = -1f;
+        private bool _hungerDone;
 
         [Header("Hòm (vật ẩn)")]
         [SerializeField] private Transform _crateAnchor;
+        [Tooltip("Hòm vỡ: mảnh gỗ + bụi hiện ra lúc mở (để trống = hòm biến mất không hiệu ứng)")]
+        [SerializeField] private GameObject _crateBreak;
+
+        [Header("Bóng tiếp đất")]
+        [Tooltip("Bóng tiếp đất (tấm phẳng ngang giữa thân): chỉ dùng khi nằm trên bàn, rời bàn thì tắt")]
+        [SerializeField] private GameObject _groundShadow;
 
         [Header("Nhún lắc khi chạm được (khối có đường ra)")]
         [Tooltip("Phần hình để nhún lắc (không phải gốc — gốc còn dùng cho di chuyển)")]
@@ -38,6 +65,12 @@ namespace WTF.Presentation.Objects
         private bool _wobbleBaseSaved;
 
         /// <summary>Bật/tắt nhún lắc nhẹ (khối đang chạm được).</summary>
+        /// <summary>Bật/tắt bóng tiếp đất (rời bàn lên băng chuyền thì tắt, kẻo lộ thành đường kẻ ngang thân khối).</summary>
+        public void SetGroundShadow(bool on)
+        {
+            if (_groundShadow != null) _groundShadow.SetActive(on);
+        }
+
         public void SetWobble(bool on)
         {
             if (_wobbleTarget == null) return;
@@ -53,6 +86,12 @@ namespace WTF.Presentation.Objects
 
         private void Update()
         {
+            if (_hungerDone && _hungerPreview != null)
+            {
+                var c = _doneColor;
+                c.a *= 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * _donePulseHz * Mathf.PI));
+                _hungerPreview.color = c;
+            }
             if (_wobbleTarget == null || !_wobbleBaseSaved) return;
             var on = _wobble && !Busy;
             _wobbleWeight = Mathf.MoveTowards(_wobbleWeight, on ? 1f : 0f, Time.deltaTime * 4f);
@@ -86,12 +125,21 @@ namespace WTF.Presentation.Objects
             foreach (var r in _tintRenderers)
             {
                 if (r == null) continue;
+                // renderer nhiều material (vd. thân ếch: thân + bụng): chỉ tô material đầu tiên, bụng giữ màu
+                if (r.sharedMaterials.Length > 1)
+                {
+                    r.GetPropertyBlock(_mpb, 0);
+                    _mpb.SetColor(BaseColorId, tint);
+                    r.SetPropertyBlock(_mpb, 0);
+                    continue;
+                }
                 r.GetPropertyBlock(_mpb);
                 _mpb.SetColor(BaseColorId, tint);
                 r.SetPropertyBlock(_mpb);
             }
             if (_hungerFill != null) _hungerFill.color = tint;
             SetHunger(0f, false);
+            SetHungerPreview(0f, false);
         }
 
         public void SetHidden(bool hidden, GameObject cratePrefab)
@@ -103,11 +151,13 @@ namespace WTF.Presentation.Objects
             }
             if (!hidden && _crate != null)
             {
+                if (_crateBreak != null) Instantiate(_crateBreak, _crate.transform.position, _crate.transform.rotation, transform.parent);
                 Destroy(_crate);
                 _crate = null;
             }
             foreach (var r in _tintRenderers)
                 if (r != null) r.enabled = !hidden;
+            if (_hideWhenHidden != null) _hideWhenHidden.SetActive(!hidden);
         }
 
         public void SetHunger(float fill01, bool visible)
@@ -124,13 +174,32 @@ namespace WTF.Presentation.Objects
             rt.sizeDelta = new Vector2(_fillFullWidth * Mathf.Clamp01(fill01), rt.sizeDelta.y);
         }
 
-        /// <summary>Chim đang ngủ (chưa có đường ra).</summary>
+        /// <summary>
+        /// Vạch báo trước trên thanh no: tới đâu sau khi ăn hết phần Core đã chia (hiện ngay lúc chạm).
+        /// <paramref name="done"/>: đã đủ phần → đổi màu "xong" và nhấp nháy.
+        /// </summary>
+        public void SetHungerPreview(float fill01, bool done)
+        {
+            _hungerDone = done;
+            if (_hungerPreview == null) return;
+            _hungerPreview.color = done ? _doneColor : _previewColor;
+            if (_hungerPreview.type == Image.Type.Filled)
+            {
+                _hungerPreview.fillAmount = Mathf.Clamp01(fill01);
+                return;
+            }
+            var rt = _hungerPreview.rectTransform;
+            if (_previewFullWidth < 0f) _previewFullWidth = rt.sizeDelta.x;
+            rt.sizeDelta = new Vector2(_previewFullWidth * Mathf.Clamp01(fill01), rt.sizeDelta.y);
+        }
+
+        /// <summary>Ếch đang ngủ (chưa có đường ra).</summary>
         public bool Asleep { get; private set; }
 
         /// <summary>Đổi trạng thái ngủ/thức. <paramref name="instant"/>: nhảy thẳng tới trạng thái (lúc dựng level).</summary>
         public void SetAsleep(bool asleep, bool instant, string sleepIdle, string toSleep, string wake, string idle)
         {
-            if (Kind != ObjectKind.Bird || asleep == Asleep) return;
+            if (Kind != ObjectKind.Frog || asleep == Asleep) return;
             Asleep = asleep;
             if (instant) { PlayAnim(asleep ? sleepIdle : idle, 0f); return; }
             PlayAnim(asleep ? toSleep : wake);
@@ -147,7 +216,7 @@ namespace WTF.Presentation.Objects
             _wakeRoutine = null;
         }
 
-        /// <summary>Dừng chuyển trạng thái ngủ/thức đang chờ (khi chim bắt đầu chạy đi).</summary>
+        /// <summary>Dừng chuyển trạng thái ngủ/thức đang chờ (khi ếch bắt đầu chạy đi).</summary>
         public void CancelPendingAnim()
         {
             if (_wakeRoutine != null) StopCoroutine(_wakeRoutine);
@@ -157,7 +226,11 @@ namespace WTF.Presentation.Objects
 
         public void PlayAnim(string state, float fade = 0.1f)
         {
-            if (_animator != null && !string.IsNullOrEmpty(state)) _animator.CrossFadeInFixedTime(state, fade);
+            if (string.IsNullOrEmpty(state)) return;
+            if (_animator != null) { _animator.CrossFadeInFixedTime(state, fade); return; }
+            // không có Animator (vd. ếch): diễn bằng code
+            _motion ??= GetComponent<ICreatureMotion>();
+            _motion?.Play(state, fade);
         }
     }
 }

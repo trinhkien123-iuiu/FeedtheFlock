@@ -5,7 +5,7 @@ namespace WTF.Presentation.Pot
 {
     /// <summary>
     /// Một hạt trong nồi. Lúc bay: đi đúng quỹ đạo ném xiên tính sẵn (không va chạm → dòng phun gọn như bản gốc).
-    /// Chạm đáy: bật vật lý thật — nảy nhẹ, lăn, lan thành lớp, bị đống khác/thân chim đẩy dạt.
+    /// Chạm đáy: bật vật lý thật — nảy nhẹ, lăn, lan thành lớp, bị đống khác/thân ếch đẩy dạt.
     /// Trọng lực riêng theo trục của nồi (nồi gốc nghiêng 30°), nên tắt trọng lực mặc định.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
@@ -19,8 +19,11 @@ namespace WTF.Presentation.Pot
         public int ColorId { get; set; }
         /// <summary>Đã chạm đáy nồi.</summary>
         public bool Landed { get; private set; }
-        /// <summary>Đã bị chim chọn để ăn.</summary>
+        /// <summary>Đã bị ếch chọn để ăn.</summary>
         public bool Taken { get; private set; }
+
+        /// <summary>Gọi một lần khi hạt chạm đáy (tiếng hạt rơi).</summary>
+        public System.Action OnLanded { get; set; }
 
         private void Awake()
         {
@@ -53,9 +56,10 @@ namespace WTF.Presentation.Pot
             // giữ một phần vận tốc lúc chạm để hạt lăn/lan ra theo hướng bay
             Body.velocity = (v0 + Gravity * duration) * landingKeep;
             Landed = true;
+            OnLanded?.Invoke();
         }
 
-        /// <summary>Thôi mô phỏng vật lý (để hút vào mỏ chim).</summary>
+        /// <summary>Thôi mô phỏng vật lý (để hút vào miệng ếch).</summary>
         public void Take()
         {
             Taken = true;

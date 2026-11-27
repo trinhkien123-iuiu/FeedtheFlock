@@ -23,18 +23,41 @@ namespace WTF.Presentation.Boards
         [SerializeField] private GameObject _floorTile;
         [SerializeField] private GameObject _well;
 
+        [Header("Thang máy (sàn 2×2 / 3×3)")]
+        [SerializeField] private ElevatorView _elevatorSmall;
+        [SerializeField] private ElevatorView _elevatorLarge;
+
         [Header("Vật liệu theme (để trống = giữ vật liệu của prefab)")]
         [SerializeField] private Material _wallMaterial;
         [SerializeField] private Material _floorMaterial;
+
+        [Tooltip("Hoạ tiết rải trên mặt tường theo theme (để trống = không trang trí)")]
+        [SerializeField] private BoardDecorator _decorator;
 
         private readonly Dictionary<int, GameObject> _wells = new Dictionary<int, GameObject>();
 
         public GameObject GetWell(int wellId) => _wells.TryGetValue(wellId, out var go) ? go : null;
 
+        private readonly Dictionary<int, ElevatorView> _lifts = new Dictionary<int, ElevatorView>();
+
+        public ElevatorView GetElevator(int id) => _lifts.TryGetValue(id, out var v) ? v : null;
+
         public void Build(Core.Grid.Board board)
         {
             Clear();
             var quarter = _layout.CellSize * 0.25f;
+            var onLift = new Dictionary<GridPos, ElevatorView>(); // ô nền dưới sàn thang: giấu tới khi thang biến mất
+            foreach (var lift in board.Elevators)
+            {
+                var prefab = lift.Size >= 3 ? _elevatorLarge : _elevatorSmall;
+                if (lift.Done || prefab == null) continue;
+                var corner = _layout.CellToWorld(lift.Origin) - _layout.Rotation * new Vector3(0.5f, 0f, 0.5f) * _layout.CellSize;
+                var view = Instantiate(prefab, corner, _layout.Rotation, _container);
+                view.transform.localScale *= _layout.CellSize;
+                view.name = $"Elevator_{lift.Id}";
+                _lifts[lift.Id] = view;
+                foreach (var cell in lift.Cells) onLift[cell] = view;
+            }
             for (var y = 0; y < board.Height; y++)
             for (var x = 0; x < board.Width; x++)
             {
@@ -42,7 +65,8 @@ namespace WTF.Presentation.Boards
                 var center = _layout.CellToWorld(cell);
                 if (!board.IsBlocked(cell))
                 {
-                    Spawn(_floorTile, center, Quaternion.identity, _floorMaterial, $"Tile_{x}_{y}");
+                    var tile = Spawn(_floorTile, center, Quaternion.identity, _floorMaterial, $"Tile_{x}_{y}");
+                    if (tile != null && onLift.TryGetValue(cell, out var cover)) { tile.SetActive(false); cover.CoveredTiles.Add(tile); }
                     continue;
                 }
                 for (var qy = 0; qy < 2; qy++)
@@ -56,16 +80,20 @@ namespace WTF.Presentation.Boards
 
             foreach (var w in board.Wells)
             {
-                if (!w.BlocksCell || _well == null) continue; // cột thang máy: vật đứng trực tiếp trên ô
+                if (_well == null) continue;
                 var dir = new Vector3(w.SpawnDirection.X, 0f, w.SpawnDirection.Y);
                 var rot = Quaternion.LookRotation(dir, Vector3.up);
-                _wells[w.Id] = Spawn(_well, _layout.CellToWorld(w.Position), rot, null, $"Well_{w.Id}");
+                var go = _wells[w.Id] = Spawn(_well, _layout.CellToWorld(w.Position), rot, null, $"Well_{w.Id}");
+                if (go != null && go.TryGetComponent<WellView>(out var view)) view.SetRemaining(w.Remaining);
             }
+
+            if (_decorator != null) _decorator.Decorate(board, _container);
         }
 
         public void Clear()
         {
             _wells.Clear();
+            _lifts.Clear();
             for (var i = _container.childCount - 1; i >= 0; i--)
             {
                 var c = _container.GetChild(i).gameObject;

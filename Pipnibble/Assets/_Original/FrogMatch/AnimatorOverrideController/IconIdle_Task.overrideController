@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: IconIdle_Task
+  m_Controller: {fileID: 9100000, guid: ba06d08d4fe138f48b4c07c38473516d, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 46b399a48e20f9c498b41517e5f390d6, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 981ee94173d11d94b8563cc47a867e7f, type: 2}

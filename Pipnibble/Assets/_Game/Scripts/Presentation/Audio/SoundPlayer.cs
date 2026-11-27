@@ -18,16 +18,22 @@ namespace WTF.Presentation.Audio
             [Range(0f, 1f)] public float volume = 1f;
             [Tooltip("Cao độ ngẫu nhiên trong khoảng (min, max)")] public Vector2 pitch = Vector2.one;
             public bool loop;
+            [Tooltip("Không phát lại sớm hơn ngần này giây (vd. nhiều hạt rơi cùng lúc)")]
+            [Min(0f)] public float minInterval;
+            [NonSerialized] public float lastPlay = -100f;
         }
 
         [SerializeField] private Entry[] _sounds = Array.Empty<Entry>();
+        [Header("Giọng đọc khen combo (Nice, Good, Great… theo bậc combo)")]
+        [SerializeField] private AudioClip[] _praise = Array.Empty<AudioClip>();
+        [SerializeField, Range(0f, 1f)] private float _praiseVolume = 1f;
+
         [Tooltip("Số âm phát cùng lúc tối đa")]
         [SerializeField, Min(1)] private int _voices = 16;
 
         private readonly Dictionary<SoundId, Entry> _map = new Dictionary<SoundId, Entry>();
         private readonly List<AudioSource> _pool = new List<AudioSource>();
         private bool _muted;
-        private int _nextFlap;
 
         /// <summary>Tắt tiếng (Settings). Tắt thì dừng luôn các âm đang lặp.</summary>
         public bool Muted
@@ -63,7 +69,7 @@ namespace WTF.Presentation.Audio
             src.Play();
         }
 
-        /// <summary>Phát lặp (vd. tiếng vỗ cánh khi bay); trả về kênh để <see cref="Stop"/>. Null nếu tắt tiếng.</summary>
+        /// <summary>Phát lặp trả về kênh để <see cref="Stop"/>. Null nếu tắt tiếng.</summary>
         public AudioSource PlayLoop(SoundId id)
         {
             var src = Prepare(id, true);
@@ -71,12 +77,22 @@ namespace WTF.Presentation.Audio
             return src;
         }
 
-        /// <summary>Tiếng vỗ cánh: xoay vòng 3 kênh Flap1..3 như bản gốc.</summary>
-        public AudioSource PlayFlap()
+        /// <summary>Giọng đọc khen cho bậc combo <paramref name="tier"/> (0 = Nice); vượt quá thì dùng giọng cuối.</summary>
+        public void PlayPraise(int tier)
         {
-            var id = (SoundId)((int)SoundId.Flap1 + _nextFlap);
-            _nextFlap = (_nextFlap + 1) % 3;
-            return PlayLoop(id);
+            if (_muted || _praise.Length == 0) return;
+            var clip = _praise[Mathf.Clamp(tier, 0, _praise.Length - 1)];
+            if (clip == null) return;
+            foreach (var s in _pool)
+            {
+                if (s.isPlaying) continue;
+                s.clip = clip;
+                s.volume = _praiseVolume;
+                s.pitch = 1f;
+                s.loop = false;
+                s.Play();
+                return;
+            }
         }
 
         public void Stop(AudioSource src)
@@ -87,6 +103,8 @@ namespace WTF.Presentation.Audio
         private AudioSource Prepare(SoundId id, bool loop)
         {
             if (_muted || !_map.TryGetValue(id, out var e)) return null;
+            if (Time.unscaledTime - e.lastPlay < e.minInterval) return null;
+            e.lastPlay = Time.unscaledTime;
             AudioSource free = null;
             foreach (var s in _pool) if (!s.isPlaying) { free = s; break; }
             if (free == null) return null;

@@ -1,0 +1,5319 @@
+{
+ "UI_Panel_Loading": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIGameLobby",
+    "enabled": true
+   },
+   {
+    "cls": "GraphicRaycaster",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Loading/Bg1#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Loading_bg",
+    "spriteSize": [
+     878,
+     2048
+    ],
+    "spritePath": "stdio",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Loading/ipadBg#1": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     0.0,
+     0.0,
+     0.0,
+     0.9803921580314636
+    ]
+   }
+  ]
+ },
+ "UI_Panel_Loading/Panel#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Loading/Panel#2/MiddleArea#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Loading/Panel#2/MiddleArea#0/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Loading_logo",
+    "spriteSize": [
+     1015,
+     900
+    ],
+    "spritePath": "ui/loading_logo",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Loading/Panel#2/TopArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/ProgressBar#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/ProgressBar#0/Slider#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Slider",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/ProgressBar#0/barBg#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Loading_pr_bg",
+    "spriteSize": [
+     154,
+     98
+    ],
+    "spritePath": "ui/loading_pr_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/ProgressBar#0/FillArea#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/ProgressBar#0/FillArea#2/Fill#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Loading_pr_bar",
+    "spriteSize": [
+     918,
+     52
+    ],
+    "spritePath": "ui/loading_pr_bar",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/StartButton#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Loading_btn_start",
+    "spriteSize": [
+     632,
+     234
+    ],
+    "spritePath": "ui/loading_btn_start",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Loading/Panel#2/BottomArea#2/StartButton#1/Text#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Outline",
+    "enabled": true
+   },
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "START",
+    "fontSize": 78.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIGameSetting",
+    "enabled": true
+   },
+   {
+    "cls": "GraphicRaycaster",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Bg1#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     0.0,
+     0.0,
+     0.0,
+     0.9803921580314636
+    ]
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Image (1)#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_bg",
+    "spriteSize": [
+     388,
+     420
+    ],
+    "spritePath": "ui/common_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_title_bg",
+    "spriteSize": [
+     214,
+     182
+    ],
+    "spritePath": "ui/common_title_bg",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Image (2)#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "弹窗底图",
+    "spriteSize": [
+     198,
+     201
+    ],
+    "spritePath": "ui/shop/弹窗底图",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/txt_count#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 70.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_Close#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_close",
+    "spriteSize": [
+     145,
+     146
+    ],
+    "spritePath": "ui/bt_close",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/txt_btn1#5": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Sound",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/txt_btn2#6": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Music",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/txt_btn3#7": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Hapttic",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_music#8": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_music#8/on#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_music01",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_music01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_music#8/off#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_music02",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_music02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_jingyin#9": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_jingyin#9/on#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_sound_01",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_sound_01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_jingyin#9/off#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_sound_02",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_sound_02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_zhendong#10": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_zhendong#10/on#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_zhendong01",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_zhendong01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_zhendong#10/off#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_zhendong02",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_zhendong02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_resume#11": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_resume#11/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Resume",
+    "fontSize": 90.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_quit#12": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_btn_red",
+    "spriteSize": [
+     256,
+     249
+    ],
+    "spritePath": "ui/common_btn_red",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/Btn_quit#12/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Quit",
+    "fontSize": 90.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/txt_version#13": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "v1.0.0.0",
+    "fontSize": 40.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/MiddleArea#0/txt_version#13/Btn_version#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/BottomArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_tili#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_tili#0/bg_tili#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_tili#0/bg_tili#0/Txt_tiliState#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_tili#0/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_icon_tili",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/common_icon_tili",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_tili#0/Txt_tili#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Outline",
+    "enabled": true
+   },
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_tili#0/Btn_Buy_tili#3": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_coin#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_coin#1/bg_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_coin#1/bg_coin#0/Txt_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_coin#1/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_coin_icon",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_coin_icon",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_GameSetting/Panel#1/TopArea#2/ui_item_coin#1/Btn_Buy_coin#2": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIGameShop",
+    "enabled": true
+   },
+   {
+    "cls": "GraphicRaycaster",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop/Bg1#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "商店背景",
+    "spriteSize": [
+     878,
+     2048
+    ],
+    "spritePath": "ui/shop/商店背景",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/ipadBg#1": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "商店背景_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/shop/商店背景_ipad",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/MiddleArea#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/MiddleArea#0/ScrollRect#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "ScrollRect",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/MiddleArea#0/ScrollRect#0/Viewport#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/MiddleArea#0/ScrollRect#0/Viewport#0/Content#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "商店装饰_",
+    "spriteSize": [
+     1081,
+     374
+    ],
+    "spritePath": "ui/shop/商店装饰_",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/ui_item_coin#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/ui_item_coin#1/bg_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/ui_item_coin#1/bg_coin#0/Txt_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/ui_item_coin#1/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_coin_icon",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_coin_icon",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/ui_item_coin#1/Btn_Buy_coin#2": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/TopArea#1/Btn_Close#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_close",
+    "spriteSize": [
+     145,
+     146
+    ],
+    "spritePath": "ui/bt_close",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_seleted",
+    "spriteSize": [
+     35,
+     230
+    ],
+    "spritePath": "ui/lobby/icon_seleted",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2/Image (1)#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_seleted2",
+    "spriteSize": [
+     304,
+     289
+    ],
+    "spritePath": "ui/lobby/icon_seleted2",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2/Btn_shop#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_shop",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_shop",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2/Btn_shop#2/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Shop",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2/Btn_setting#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_setting",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_setting",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Shop/Panel#2/BottomArea#2/Btn_map#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_map",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_map",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIGameLobby",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Bg1#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "bg",
+    "spriteSize": [
+     878,
+     2048
+    ],
+    "spritePath": "ui/lobby/bg",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/ipadBg#1": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/lobby/bg_ipad",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/UILobby#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "SkeletonGraphic",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_btn_red",
+    "spriteSize": [
+     256,
+     249
+    ],
+    "spritePath": "ui/common_btn_red",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1/HardPanel#0": {
+  "active": false,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1/HardPanel#0/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_red00",
+    "spriteSize": [
+     116,
+     63
+    ],
+    "spritePath": "ui/lobby/bt_red00",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1/HardPanel#0/txt_hard#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Very Hard",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1/HardPanel#0/txt_count#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "START",
+    "fontSize": 80.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1/NormalPanel#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/Btn_StartLevel#1/NormalPanel#1/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "START",
+    "fontSize": 80.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/TestPanel#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/TestPanel#2/Btn_debug#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "UISprite",
+    "spriteSize": [
+     32,
+     32
+    ],
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/TestPanel#2/Btn_debug#0/Text (Legacy)#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Text",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/txt_count#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Level 560",
+    "fontSize": 70.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "VerticalLayoutGroup",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0/bg2#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_蓝绿",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_蓝绿",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0/IconAnim#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "IconShine",
+    "enabled": true,
+    "sprite": "Loading_bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/loading_bg_ipad"
+   },
+   {
+    "cls": "IconIdleAnimPlayer",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0/IconAnim#1/bg3#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_任务",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/lobby/icon_任务",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0/txt_time#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0/redpoint#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "提示",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/提示",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Task#0/redpoint#3/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 34.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "活动02",
+    "spriteSize": [
+     222,
+     216
+    ],
+    "spritePath": "ui/lobby/活动02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/ProgressBar#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/ProgressBar#0/Slider#0": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Slider",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/ProgressBar#0/FillArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/ProgressBar#0/FillArea#1/Fill#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "活动02_00",
+    "spriteSize": [
+     222,
+     216
+    ],
+    "spritePath": "ui/lobby/活动02_00",
+    "type": 3,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/bg2#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_紫色",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_紫色",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/IconAnim#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "IconIdleAnimPlayer",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/IconAnim#2/bg3#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_通行证",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/lobby/icon_通行证",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/IconAnim#2/Sparkle_A#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     0.9700000286102295,
+     0.8199999928474426,
+     1.0
+    ],
+    "sprite": "IconSparkle",
+    "spriteSize": [
+     128,
+     128
+    ],
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/IconAnim#2/Sparkle_B#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     0.9700000286102295,
+     0.8199999928474426,
+     1.0
+    ],
+    "sprite": "IconSparkle",
+    "spriteSize": [
+     128,
+     128
+    ],
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/txt_time#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/txt_open#4": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Open",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/redpoint#5": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "提示",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/提示",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_BattlePass#1/redpoint#5/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 34.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Story#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Story#2/bg2#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_红色",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_红色",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Story#2/bg3#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_旅途",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/旅途系统/icon_旅途",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "IconShine",
+    "enabled": true,
+    "sprite": "Loading_bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/loading_bg_ipad"
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Story#2/txt_time#2": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Open",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_Story#2/redpoint#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "!",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/task/!",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_DailyGift#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_DailyGift#3/bg2#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_蓝色",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_蓝色",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_DailyGift#3/bg#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_领取礼物",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/lobby/icon_领取礼物",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "IconShine",
+    "enabled": true,
+    "sprite": "Loading_bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/loading_bg_ipad"
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_DailyGift#3/txt_time#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_R#4/Btn_DailyGift#3/redpoint#3": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "!",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/task/!",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "VerticalLayoutGroup",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Gift#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Gift#0/bg2#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_蓝绿",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_蓝绿",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Gift#0/IconAnim#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "IconShine",
+    "enabled": true,
+    "sprite": "Loading_bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/loading_bg_ipad"
+   },
+   {
+    "cls": "IconIdleAnimPlayer",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Gift#0/IconAnim#1/bg#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_礼包",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/lobby/icon_礼包",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Gift#0/txt_time#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Gift#0/redpoint#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "!",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/task/!",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_NoADS#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_NoADS#1/bg2#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_蓝色",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_蓝色",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_NoADS#1/bg#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_ADS",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/lobby/icon_ads",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "IconShine",
+    "enabled": true,
+    "sprite": "Loading_bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/loading_bg_ipad"
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_NoADS#1/txt_time#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_NoADS#1/redpoint#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "!",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/task/!",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "活动02",
+    "spriteSize": [
+     222,
+     216
+    ],
+    "spritePath": "ui/lobby/活动02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/ProgressBar#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/ProgressBar#0/Slider#0": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Slider",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/ProgressBar#0/FillArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/ProgressBar#0/FillArea#1/Fill#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "活动02_00",
+    "spriteSize": [
+     222,
+     216
+    ],
+    "spritePath": "ui/lobby/活动02_00",
+    "type": 3,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/bg2#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "图标底_紫色",
+    "spriteSize": [
+     216,
+     227
+    ],
+    "spritePath": "ui/lobby/图标底_紫色",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/bg3#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_超级道具",
+    "spriteSize": [
+     176,
+     176
+    ],
+    "spritePath": "ui/game/icon_超级道具",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "IconShine",
+    "enabled": true,
+    "sprite": "Loading_bg_ipad",
+    "spriteSize": [
+     1440,
+     1920
+    ],
+    "spritePath": "ui/loading_bg_ipad"
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/txt_time#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/txt_open#4": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Open",
+    "fontSize": 30.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/redpoint#5": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "提示",
+    "spriteSize": [
+     57,
+     59
+    ],
+    "spritePath": "ui/提示",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/MiddleArea#0/ActivityPanel_L#5/Btn_Magic#2/redpoint#5/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 34.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_tili#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_tili#0/bg_tili#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_tili#0/bg_tili#0/Txt_tiliState#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_tili#0/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_icon_tili",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/common_icon_tili",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_tili#0/Txt_tili#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Outline",
+    "enabled": true
+   },
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_tili#0/Btn_Buy_tili#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_coin#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_coin#1/bg_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_coin#1/bg_coin#0/Txt_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_coin#1/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_coin_icon",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_coin_icon",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/TopArea#1/ui_item_coin#1/Btn_Buy_coin#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_seleted",
+    "spriteSize": [
+     35,
+     230
+    ],
+    "spritePath": "ui/lobby/icon_seleted",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2/Image (1)#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_seleted2",
+    "spriteSize": [
+     304,
+     289
+    ],
+    "spritePath": "ui/lobby/icon_seleted2",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2/Btn_shop#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_shop",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_shop",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2/Btn_setting#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_setting",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_setting",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2/Btn_map#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_map",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_map",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_Lobby/Panel#2/BottomArea#2/Btn_map#4/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Home",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIGameLobbySetting",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Bg1#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "bg",
+    "spriteSize": [
+     878,
+     2048
+    ],
+    "spritePath": "ui/gameover/bg",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/ipadBg#1": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "bg",
+    "spriteSize": [
+     878,
+     2048
+    ],
+    "spritePath": "ui/gameover/bg",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_zhendong#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_zhendong#0/on#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_zhendong01",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_zhendong01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_zhendong#0/off#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_zhendong02",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_zhendong02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_jingyin#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_jingyin#1/on#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_sound_01",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_sound_01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_jingyin#1/off#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_sound_02",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_sound_02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_music#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_设置",
+    "spriteSize": [
+     260,
+     261
+    ],
+    "spritePath": "ui/shop/bt_设置",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_music#2/on#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_music01",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_music01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_music#2/off#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_music02",
+    "spriteSize": [
+     153,
+     116
+    ],
+    "spritePath": "ui/gameover/icon_music02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_privacy#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "设置蓝",
+    "spriteSize": [
+     204,
+     206
+    ],
+    "spritePath": "ui/shop/设置蓝",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_privacy#3/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_yinsi",
+    "spriteSize": [
+     100,
+     98
+    ],
+    "spritePath": "ui/gameover/icon_yinsi",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_privacy#3/txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Privacy",
+    "fontSize": 56.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_language#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "设置蓝",
+    "spriteSize": [
+     204,
+     206
+    ],
+    "spritePath": "ui/shop/设置蓝",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_language#4/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_yuyan",
+    "spriteSize": [
+     100,
+     98
+    ],
+    "spritePath": "ui/gameover/icon_yuyan",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_language#4/txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Language",
+    "fontSize": 56.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_contact#5": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "设置蓝",
+    "spriteSize": [
+     204,
+     206
+    ],
+    "spritePath": "ui/shop/设置蓝",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_contact#5/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_lianxi",
+    "spriteSize": [
+     100,
+     98
+    ],
+    "spritePath": "ui/gameover/icon_lianxi",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_contact#5/txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Contact Us",
+    "fontSize": 56.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_restore#6": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "设置紫",
+    "spriteSize": [
+     204,
+     206
+    ],
+    "spritePath": "ui/shop/设置紫",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_restore#6/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_恢复购买",
+    "spriteSize": [
+     100,
+     98
+    ],
+    "spritePath": "ui/gameover/icon_恢复购买",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_restore#6/txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Restore"
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/txt_version#7": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Outline",
+    "enabled": false
+   },
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "v1.0.0.0",
+    "fontSize": 40.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/txt_version#7/Btn_version#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ]
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/txt_guid#8": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Outline",
+    "enabled": false
+   },
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 40.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/MiddleArea#0/Btn_Close#9": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "BT_close",
+    "spriteSize": [
+     145,
+     146
+    ],
+    "spritePath": "ui/bt_close",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_seleted",
+    "spriteSize": [
+     35,
+     230
+    ],
+    "spritePath": "ui/lobby/icon_seleted",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1/Image (1)#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_seleted2",
+    "spriteSize": [
+     304,
+     289
+    ],
+    "spritePath": "ui/lobby/icon_seleted2",
+    "type": 2,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1/Btn_shop#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_shop",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_shop",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1/Btn_setting#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_setting",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_setting",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1/Btn_setting#3/txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Setting",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/BottomArea#1/Btn_map#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "icon_map",
+    "spriteSize": [
+     210,
+     210
+    ],
+    "spritePath": "ui/lobby/icon_map",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/TopArea#2": {
+  "active": true,
+  "comps": []
+ },
+ "UI_Panel_LobbySetting/Panel#2/TopArea#2/Image#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "bg_title",
+    "spriteSize": [
+     74,
+     252
+    ],
+    "spritePath": "ui/gameover/bg_title",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Panel_LobbySetting/Panel#2/TopArea#2/txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 80.0
+   }
+  ]
+ },
+ "UI_ShopItemBundleType": {
+  "active": true,
+  "comps": []
+ },
+ "UI_ShopItemBundleType/bg#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "标题1",
+    "spriteSize": [
+     154,
+     168
+    ],
+    "spritePath": "ui/shop/标题1",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundleType/Txt_ProductName#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Ultra Bundle",
+    "fontSize": 60.0
+   }
+  ]
+ },
+ "UI_ShopItemCoin": {
+  "active": true,
+  "comps": []
+ },
+ "UI_ShopItemCoin/bg#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "底板 1",
+    "spriteSize": [
+     163,
+     191
+    ],
+    "spritePath": "ui/shop/底板 1",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemCoin/Image (1)#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "数字框",
+    "spriteSize": [
+     114,
+     120
+    ],
+    "spritePath": "ui/shop/数字框",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemCoin/Image#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "金币堆",
+    "spriteSize": [
+     316,
+     245
+    ],
+    "spritePath": "ui/shop/金币堆",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_ShopItemCoin/Txt_CoinAmount#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "fontSize": 60.0
+   }
+  ]
+ },
+ "UI_ShopItemCoin/btn_buy#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "购买",
+    "spriteSize": [
+     285,
+     119
+    ],
+    "spritePath": "ui/shop/购买",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_ShopItemCoin/btn_buy#4/Txt_Price#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "USD 1.99",
+    "fontSize": 40.0
+   }
+  ]
+ },
+ "UI_Item_tili": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Item_tili/bg_tili#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Item_tili/bg_tili#0/Txt_tiliState#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Item_tili/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_icon_tili",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/common_icon_tili",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Item_tili/Txt_tili#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Outline",
+    "enabled": true
+   },
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Item_tili/Btn_Buy_tili#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_ShopItemCoinType": {
+  "active": true,
+  "comps": []
+ },
+ "UI_ShopItemCoinType/bg#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "标题2",
+    "spriteSize": [
+     154,
+     168
+    ],
+    "spritePath": "ui/shop/标题2",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemCoinType/Txt_ProductName#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Ultra Bundle",
+    "fontSize": 60.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle": {
+  "active": true,
+  "comps": []
+ },
+ "UI_ShopItemBundle/bg#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "底板 2",
+    "spriteSize": [
+     214,
+     470
+    ],
+    "spritePath": "ui/shop/底板 2",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/offPanel#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "折扣贴",
+    "spriteSize": [
+     151,
+     163
+    ],
+    "spritePath": "ui/shop/折扣贴",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/offPanel#1/Txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/offPanel#1/txt#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "OFF",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/PowerReward#2": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_icon_tili_wuxian",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/common_icon_tili_wuxian",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_ShopItemBundle/PowerReward#2/Txt_count#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "6h",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": false,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_icon_tili",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/common_icon_tili",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item1#0": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_bg",
+    "spriteSize": [
+     188,
+     190
+    ],
+    "spritePath": "ui/game_item_bg",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item1#0/icon#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_01",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_item_01",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item1#0/Txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "x1",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item2#1": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_bg",
+    "spriteSize": [
+     188,
+     190
+    ],
+    "spritePath": "ui/game_item_bg",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item2#1/icon#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_02",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_item_02",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item2#1/Txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "x1",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item3#2": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_bg",
+    "spriteSize": [
+     188,
+     190
+    ],
+    "spritePath": "ui/game_item_bg",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item3#2/icon#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_03",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_item_03",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item3#2/Txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "x1",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item4#3": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_bg",
+    "spriteSize": [
+     188,
+     190
+    ],
+    "spritePath": "ui/game_item_bg",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item4#3/icon#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_item_04",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_item_04",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/ItemReward#3/Item4#3/Txt_count#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "x1",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/Image#4": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "金币堆",
+    "spriteSize": [
+     316,
+     245
+    ],
+    "spritePath": "ui/shop/金币堆",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_ShopItemBundle/Txt_coin#5": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "fontSize": 60.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/Txt_ProductName#6": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "Ultra Bundle",
+    "fontSize": 64.0
+   }
+  ]
+ },
+ "UI_ShopItemBundle/btn_buy#7": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "购买",
+    "spriteSize": [
+     285,
+     119
+    ],
+    "spritePath": "ui/shop/购买",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_ShopItemBundle/btn_buy#7/Txt_Price#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "USD 1.99",
+    "fontSize": 44.0
+   }
+  ]
+ },
+ "UI_Item_coin": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "UIIconSpineEffects",
+    "enabled": true
+   }
+  ]
+ },
+ "UI_Item_coin/bg_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Common_coin_bg",
+    "spriteSize": [
+     92,
+     91
+    ],
+    "spritePath": "ui/common_coin_bg",
+    "type": 1,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Item_coin/bg_coin#0/Txt_coin#0": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "TextMeshProUGUIOverrideMaterial",
+    "enabled": true,
+    "text": "n",
+    "fontSize": 50.0
+   }
+  ]
+ },
+ "UI_Item_coin/Image#1": {
+  "active": true,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_coin_icon",
+    "spriteSize": [
+     204,
+     204
+    ],
+    "spritePath": "ui/game_coin_icon",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   }
+  ]
+ },
+ "UI_Item_coin/Btn_Buy_coin#2": {
+  "active": false,
+  "comps": [
+   {
+    "cls": "Image",
+    "enabled": true,
+    "color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "sprite": "Game_btn_buy",
+    "spriteSize": [
+     52,
+     56
+    ],
+    "spritePath": "ui/game_btn_buy",
+    "type": 0,
+    "ppu": 1.0,
+    "preserve": false,
+    "fillCenter": true,
+    "fillMethod": 4,
+    "fillAmount": 1.0,
+    "fillClockwise": true,
+    "fillOrigin": 0
+   },
+   {
+    "cls": "Button",
+    "enabled": true
+   }
+  ]
+ }
+}

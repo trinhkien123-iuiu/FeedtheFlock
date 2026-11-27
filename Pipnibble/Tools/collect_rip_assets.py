@@ -4,7 +4,9 @@ chép NGUYÊN VẸN (giữ .meta, giữ GUID) vào Assets/_Original/WhatTheFlock
 - Không chép script (game gốc là IL2CPP, script rip chỉ là lớp rỗng) -> component script sẽ là "Missing",
   được dọn ở bước Editor (OriginalAssetsCleaner) chứ không sửa file gốc.
 - Không chép SDK/plugin rác (Voodoo, Facebook, GameAnalytics, DebugUI...).
-Dùng: python -I Tools/collect_rip_assets.py [--dry] seed1 seed2 ...   (seed là đường dẫn tương đối trong ExportedProject/Assets)
+Dùng: python -I Tools/collect_rip_assets.py [--dry] [--src <ExportedProject/Assets>] [--dst <thư mục trong Assets>] seed1 seed2 ...
+      (seed là đường dẫn tương đối trong ExportedProject/Assets; mặc định src/dst là bản rip What The Flock)
+      seed có thể là "@file.txt": mỗi dòng một seed.
 """
 import os, re, sys, shutil, json
 SRC = r"D:/GitHub/FeedtheFlock/prototype/assets/what the flock/unity_export/ExportedProject/Assets"
@@ -39,7 +41,18 @@ def collect(seeds, idx):
     return sorted(seen)
 
 if __name__ == "__main__":
-    args = sys.argv[1:]; dry = "--dry" in args; seeds = [a for a in args if a != "--dry"]
+    args = sys.argv[1:]; dry = "--dry" in args; args = [a for a in args if a != "--dry"]
+    for flag in ("--src", "--dst"):
+        if flag in args:
+            i = args.index(flag); val = args[i + 1]; del args[i:i + 2]
+            if flag == "--src": SRC = val
+            else: DST = val if os.path.isabs(val) else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), val)
+    seeds = []
+    for a in args:
+        if a.startswith("@"):
+            seeds += [l.strip() for l in open(a[1:], encoding="utf-8") if l.strip()]
+        else:
+            seeds.append(a)
     idx = build_index(); files = collect(seeds, idx)
     total = 0
     for rel in files:

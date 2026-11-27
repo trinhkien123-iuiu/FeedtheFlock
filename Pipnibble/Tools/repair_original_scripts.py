@@ -10,6 +10,8 @@ Script game riêng (Assembly-CSharp) không có bản thật → giữ nguyên (
 
 Cách dùng:
   python -I Tools/repair_original_scripts.py [--dry]
+  python -I Tools/repair_original_scripts.py --orig Assets/_Original/FrogMatch --export "<ExportedProject/Assets/Scripts>"
+    (bản rip FrogMatch: thêm spine-unity, và lớp chữ riêng TextMeshProUGUIOverrideMaterial → TextMeshProUGUI)
 """
 import glob
 import os
@@ -24,7 +26,13 @@ TEXT_EXT = (".prefab", ".unity", ".asset", ".mat", ".controller")
 SCRIPT_REF = re.compile(r"m_Script: \{fileID: (-?\d+), guid: ([0-9a-f]{32}), type: 3\}")
 
 # assembly trong bản export → thư mục nguồn thật (package) để tìm script cùng tên lớp
+# lớp riêng của game là bản kế thừa lớp package (dữ liệu y hệt) → trỏ về lớp package
+ALIASES = {
+    "Assembly-CSharp/TextMeshProUGUIOverrideMaterial": ("Unity.TextMeshPro", "TextMeshProUGUI"),
+}
+
 ASSEMBLY_SOURCES = {
+    "spine-unity": ["{cache}/com.esotericsoftware.spine.spine-unity@*/Runtime"],
     "UnityEngine.UI": ["{builtin}/com.unity.ugui/Runtime"],
     "Unity.TextMeshPro": ["{cache}/com.unity.textmeshpro@*/Scripts/Runtime"],
     "Unity.RenderPipelines.Universal.Runtime": ["{cache}/com.unity.render-pipelines.universal@*/Runtime"],
@@ -50,7 +58,14 @@ def class_index(folders):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    dry = "--dry" in sys.argv
+    global ORIG, EXPORT_SCRIPTS
+    args = sys.argv[1:]
+    dry = "--dry" in args
+    for flag in ("--orig", "--export"):
+        if flag in args:
+            i = args.index(flag)
+            if flag == "--orig": ORIG = os.path.join(ROOT, args[i + 1])
+            else: EXPORT_SCRIPTS = args[i + 1]
     cache = os.path.join(ROOT, "Library", "PackageCache")
     builtin = os.path.join(EDITOR_DATA, "Resources", "PackageManager", "BuiltInPackages")
 
@@ -84,6 +99,7 @@ def main():
                 if g not in dummy:
                     return m.group(0)
                 asm, cls = dummy[g]
+                asm, cls = ALIASES.get(f"{asm}/{cls}", (asm, cls))
                 new_g = real.get(asm, {}).get(cls)
                 if not new_g:
                     missing[f"{asm}/{cls}"] = missing.get(f"{asm}/{cls}", 0) + 1

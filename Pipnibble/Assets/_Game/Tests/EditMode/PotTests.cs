@@ -38,27 +38,27 @@ namespace WTF.Core.Tests
         }
 
         [Test]
-        public void Perches_SeatUntilFull_ThenRefuse()
+        public void Seats_SeatUntilFull_ThenRefuse()
         {
-            var perches = new Perches(2);
-            Assert.IsTrue(perches.TrySeat(10, 0, 4, out var a));
-            Assert.IsTrue(perches.TrySeat(11, 1, 4, out var b));
-            Assert.IsFalse(perches.TrySeat(12, 2, 4, out _));
-            Assert.AreEqual(0, a.Perch);
-            Assert.AreEqual(1, b.Perch);
-            perches.Release(0);
-            Assert.AreEqual(1, perches.FreeCount);
+            var seats = new Seats(2);
+            Assert.IsTrue(seats.TrySeat(10, 0, 4, out var a));
+            Assert.IsTrue(seats.TrySeat(11, 1, 4, out var b));
+            Assert.IsFalse(seats.TrySeat(12, 2, 4, out _));
+            Assert.AreEqual(0, a.Seat);
+            Assert.AreEqual(1, b.Seat);
+            seats.Release(0);
+            Assert.AreEqual(1, seats.FreeCount);
         }
 
         [Test]
-        public void Perches_OccupiedIsInSeatingOrder()
+        public void Seats_OccupiedIsInSeatingOrder()
         {
-            var perches = new Perches(3);
-            perches.TrySeat(1, 0, 4, out _);
-            perches.TrySeat(2, 0, 4, out _);
-            perches.Release(0);
-            perches.TrySeat(3, 0, 4, out _); // ngồi vào cọc 0 nhưng lên sau
-            var order = perches.Occupied();
+            var seats = new Seats(3);
+            seats.TrySeat(1, 0, 4, out _);
+            seats.TrySeat(2, 0, 4, out _);
+            seats.Release(0);
+            seats.TrySeat(3, 0, 4, out _); // ngồi vào cọc 0 nhưng lên sau
+            var order = seats.Occupied();
             Assert.AreEqual(2, order[0].ObjectId);
             Assert.AreEqual(3, order[1].ObjectId);
         }

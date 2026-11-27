@@ -1,9 +1,9 @@
 namespace WTF.Core.Grid
 {
-    /// <summary>Khớp với <c>objectType</c> trong JSON gốc: 0 = chim, 1 = khối thức ăn.</summary>
+    /// <summary>Khớp với <c>objectType</c> trong JSON gốc: 0 = ếch, 1 = khối thức ăn.</summary>
     public enum ObjectKind
     {
-        Bird = 0,
+        Frog = 0,
         Food = 1,
     }
 
@@ -21,7 +21,7 @@ namespace WTF.Core.Grid
             Hidden = hidden;
         }
 
-        public static ObjectSpec Bird(int color, bool hidden = false) => new ObjectSpec(ObjectKind.Bird, color, hidden);
+        public static ObjectSpec Frog(int color, bool hidden = false) => new ObjectSpec(ObjectKind.Frog, color, hidden);
         public static ObjectSpec Food(int color, bool hidden = false) => new ObjectSpec(ObjectKind.Food, color, hidden);
 
         public override string ToString() => $"{Kind}{Color}{(Hidden ? "?" : "")}";

@@ -4761,6 +4761,7 @@ GameObject:
   - component: {fileID: 4531206682738894713}
   - component: {fileID: 6824569232026506181}
   - component: {fileID: 6516595314933289010}
+  - component: {fileID: 1692147737732747471}
   m_Layer: 0
   m_Name: Food
   m_TagString: Untagged
@@ -4794,7 +4795,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4883161072915007434}
-  m_Mesh: {fileID: 4300000, guid: adcf926f218065449b84cb7198fa0e3b, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 826c6179c5fe933468181bcdc105d4b8, type: 2}
 --- !u!65 &6824569232026506181
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4831,13 +4832,43 @@ MonoBehaviour:
   _tintRenderers:
   - {fileID: 5255323496985043149}
   _animator: {fileID: 0}
+  _hideWhenHidden: {fileID: 0}
+  _mouth: {fileID: 0}
   _hungerBar: {fileID: 0}
   _hungerFill: {fileID: 0}
+  _hungerPreview: {fileID: 0}
+  _previewColor: {r: 1, g: 1, b: 1, a: 0.55}
+  _doneColor: {r: 1, g: 0.82, b: 0.15, a: 1}
+  _donePulseHz: 2.5
   _crateAnchor: {fileID: 0}
+  _crateBreak: {fileID: 524381949892298967, guid: 48d4ca291ea7a80469184be2fce7af53,
+    type: 3}
+  _groundShadow: {fileID: 3779965401146640219}
   _wobbleTarget: {fileID: 4205399194237845616}
   _wobbleSquash: 0.05
   _wobbleTilt: 4
   _wobbleSpeed: 2.2
+--- !u!114 &1692147737732747471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4883161072915007434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5507b8a20e2b9e4280f7603c1abb099, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _wake: {fileID: 6582708240819510204, guid: 05948ab5e99d90e44b2836473b969e7a, type: 3}
+  _ring: {fileID: 1402885836696650771, guid: b7ccd78542bd6e14caab811188000688, type: 3}
+  _wakeScale: 1.25
+  _dryOnly:
+  - {fileID: 1630797288846170758}
+  _waterHeight: 0.04
+  _maxLift: 0.35
+  _zone: {x: -3, y: 13.45}
+  _ringSize: 1.25
 --- !u!1 &7509848051659505658
 GameObject:
   m_ObjectHideFlags: 0
@@ -4878,7 +4909,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7509848051659505658}
-  m_Mesh: {fileID: 4300000, guid: adcf926f218065449b84cb7198fa0e3b, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 826c6179c5fe933468181bcdc105d4b8, type: 2}
 --- !u!23 &5255323496985043149
 MeshRenderer:
   m_ObjectHideFlags: 0

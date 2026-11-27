@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _potCapacity: 12
   _unitsPerFood: 2
-  _birdAppetite: 4
-  _perchCount: 3
+  _frogAppetite: 4
+  _seatCount: 3
