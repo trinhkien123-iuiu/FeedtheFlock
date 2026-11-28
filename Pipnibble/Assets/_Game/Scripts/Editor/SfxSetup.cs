@@ -13,7 +13,7 @@ namespace WTF.Editor
     /// </summary>
     public static class SfxSetup
     {
-        private const string Frog = "Assets/_Original/FrogMatch/Resources/sound/";
+        private const string Frog = "Assets/_Original/FrogMatch/RipResources/sound/";
         private const string Flock = "Assets/_Original/FeedTheFlock/AudioClip/";
         private const string Wtf = "Assets/_Original/WhatTheFlock/AudioClip/";
         private const string AudioPrefab = "Assets/_Game/Prefabs/Audio.prefab";
@@ -46,6 +46,11 @@ namespace WTF.Editor
             R(SoundId.Crack, Wtf + "SFX_Match_Boxy_3.ogg", 0.85f, 0.95f, 1.05f, 0.06f),
             R(SoundId.Bump, Flock + "SFX_Pop_Mouth_Low_1.ogg", 0.9f, 0.85f, 1.15f, 0.15f),
             R(SoundId.Elevator, Flock + "PadlockOpensound.ogg", 0.7f, 0.95f, 1.05f, 0.1f),
+            R(SoundId.PadSink, "Assets/_Game/Art/Theme/Water/PadSink.wav", 0.6f, 1f, 1f, 0.08f),
+            R(SoundId.MagicPop, "Assets/_Game/Audio/Celebrate/MagicPop.wav", 0.85f, 0.95f, 1.1f, 0.1f),
+            R(SoundId.CoinBurst, "Assets/_Game/Audio/Celebrate/CoinBurst.wav", 0.8f, 0.97f, 1.05f, 0.2f),
+            R(SoundId.CoinClink, "Assets/_Game/Audio/Celebrate/CoinClink.ogg", 0.55f, 0.85f, 1.3f, 0.045f),
+            R(SoundId.Wink, "Assets/_Game/Audio/Celebrate/Wink.wav", 0.7f, 1f, 1.1f, 0.1f),
             // UI, kết quả
             R(SoundId.Click, Frog + "sound-uibutton.wav"),
             R(SoundId.Rejected, Frog + "sound-cannotmove.wav", 0.9f, 0.95f, 1.05f, 0.1f),

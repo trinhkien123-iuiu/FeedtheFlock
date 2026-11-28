@@ -326,6 +326,7 @@ GameObject:
   - component: {fileID: 5917684291139555118}
   - component: {fileID: 6503681658743108309}
   - component: {fileID: 6628558638173428144}
+  - component: {fileID: 1180056842860150422}
   m_Layer: 0
   m_Name: Frog
   m_TagString: Untagged
@@ -513,13 +514,31 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _wake: {fileID: 6582708240819510204, guid: 05948ab5e99d90e44b2836473b969e7a, type: 3}
-  _ring: {fileID: 1402885836696650771, guid: b7ccd78542bd6e14caab811188000688, type: 3}
+  _ring: {fileID: 0}
   _wakeScale: 1.25
   _dryOnly: []
   _waterHeight: 0.04
   _maxLift: 0.35
   _zone: {x: -3, y: 13.45}
   _ringSize: 1.25
+--- !u!114 &1180056842860150422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5743400148954981298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9468bd81286d9ab4082def604a6a9d2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _pad: {fileID: 180633505378682631, guid: 8098c3eb30f948b4485acfcbc510a7fb, type: 3}
+  _waterHeight: 0
+  _maxLift: 0.12
+  _zone: {x: -3, y: 13.45}
+  _settleTime: 0.12
+  _leaveDistance: 0.4
 --- !u!1 &6799517306342583000
 GameObject:
   m_ObjectHideFlags: 0

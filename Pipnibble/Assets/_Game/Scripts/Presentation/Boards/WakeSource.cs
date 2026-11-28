@@ -1,4 +1,5 @@
 using UnityEngine;
+using WTF.Presentation.Objects;
 
 namespace WTF.Presentation.Boards
 {
@@ -28,14 +29,18 @@ namespace WTF.Presentation.Boards
         private Transform _liveRing;
         private bool _emitting;
         private bool _dry = true;
+        private BoardObjectView _view;
 
         private bool OnWater(Vector3 p) => p.y > _waterHeight - 1f && p.y < _waterHeight + _maxLift && p.z > _zone.x && p.z < _zone.y;
+
+        private void Awake() => _view = GetComponent<BoardObjectView>();
 
         private void LateUpdate()
         {
             var p = transform.position;
             var at = new Vector3(p.x, _waterHeight, p.z);
-            var wet = OnWater(p) && transform.lossyScale.x > 0.05f;
+            // vật trong hòm: không vòng bọt, không vệt nước (kẻo hòm giấu khối và hòm giấu ếch trông khác nhau)
+            var wet = OnWater(p) && transform.lossyScale.x > 0.05f && (_view == null || !_view.Hidden);
             if (_dry == wet) SetDry(!wet);
             if (_live == null && _wake != null && wet)
             {

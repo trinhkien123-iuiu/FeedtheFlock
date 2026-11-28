@@ -107,6 +107,13 @@ namespace WTF.Presentation.Flow
         [SerializeField] private PotView _pot;
         [Tooltip("Va chạm giữa các con ếch trong nồi (để trống = đi xuyên nhau)")]
         [SerializeField] private PotCrowd _crowd;
+        [Tooltip("Tiết mục ếch no nhảy lên nổ phép / mưa xu (để trống = nhảy đi như cũ)")]
+        [SerializeField] private FrogCelebration _celebration;
+        [SerializeField] private GameObject _crownPrefab;
+        [Tooltip("Độ cao mặt bãi cỏ (xu rơi lên đó)")]
+        [SerializeField] private float _grassHeight = 0.62f;
+        [Tooltip("Độ cao nóc khối / hòm / ống trên bàn (xu rơi trúng thì nảy trên đó)")]
+        [SerializeField] private float _objectHeight = 1f;
         [SerializeField] private Timings _timings = new Timings();
         [SerializeField] private FrogStates _frogStates = new FrogStates();
         [SerializeField] private Facing _facing = new Facing();
@@ -325,7 +332,9 @@ namespace WTF.Presentation.Flow
             _waitSeat.Clear();
             _waitOrder.Clear();
             _fullFrogs.Clear();
+            _crowned.Clear();
             if (_crowd != null) _crowd.Clear();
+            if (_celebration != null) _celebration.Clear();
             _claims.Clear();
             _avoid.Clear();
             _foodsWaiting = 0;
@@ -366,6 +375,31 @@ namespace WTF.Presentation.Flow
         }
 
         private void Track(IEnumerator routine) => StartCoroutine(Tracked(routine));
+
+        private readonly HashSet<int> _crowned = new HashSet<int>();
+
+        /// <summary>Ếch đội vương miện vừa nổ mưa xu.</summary>
+        public event Action CrownCollected;
+
+        /// <summary>Cho các ếch này đội vương miện (gọi sau <see cref="ResetLevel"/>).</summary>
+        public void Crown(IReadOnlyList<int> frogIds)
+        {
+            foreach (var id in frogIds)
+            {
+                _crowned.Add(id);
+                var v = _factory.Get(id);
+                if (v != null) v.SetCrown(_crownPrefab);
+            }
+        }
+
+        private float CoinSurface(Vector3 p, out bool water)
+        {
+            var cell = _layout.WorldToCell(p);
+            // ô trống và dải nước phía trên bàn là nước; ô có khối / hòm / ống thì xu nảy trên nóc; còn lại là bãi cỏ
+            water = _session == null || cell.Y >= _session.Board.Height || _session.Board.IsFree(cell);
+            if (water) return 0.03f;
+            return _session.Board.IsBlocked(cell) ? _grassHeight : _objectHeight;
+        }
 
         /// <summary>Một con ếch ăn no, bắt đầu nhảy đi (vị trí thế giới lúc đó).</summary>
         public event Action<Vector3> FrogFinished;
@@ -894,6 +928,15 @@ namespace WTF.Presentation.Flow
             LeaveSeat(id);   // phòng khi còn giữ chỗ (bình thường đã nhả lúc nhảy xuống nồi)
             v.SetHunger(1f, false);
             FrogFinished?.Invoke(v.transform.position); // App đếm combo, hiện chữ khen + âm feedback
+            if (_celebration != null)
+            {
+                LastDepartedFrogColorId = v.ColorId;
+                var crowned = v.Crowned;
+                v.PlayAnim(_frogStates.idle);
+                yield return _celebration.Perform(v, crowned, CoinSurface, () => { if (crowned) CrownCollected?.Invoke(); });
+                if (v) Destroy(v.gameObject);
+                yield break;
+            }
             Feel(v, FrogMood.Wink);
             v.PlayAnim(_frogStates.leap);
             // nhảy về phía người xem (điểm đến đặt sát camera) → mặt hướng theo đường nhảy

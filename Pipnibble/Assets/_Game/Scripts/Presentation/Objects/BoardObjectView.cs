@@ -142,12 +142,31 @@ namespace WTF.Presentation.Objects
             SetHungerPreview(0f, false);
         }
 
+        /// <summary>Đang nằm trong hòm: không được lộ bất cứ dấu hiệu nào cho biết bên trong là gì.</summary>
+        public bool Hidden { get; private set; }
+
+        private GameObject _crown;
+
+        /// <summary>Ếch đội vương miện (được thưởng xu khi ăn no).</summary>
+        public bool Crowned => _crown != null;
+
+        /// <summary>Đội vương miện: gắn vào phần hình để nhún theo thân; còn trong hòm thì ẩn cùng thân.</summary>
+        public void SetCrown(GameObject prefab)
+        {
+            if (_crown != null || prefab == null) return;
+            var model = transform.Find("Model");
+            _crown = Instantiate(prefab, model != null ? model : transform, false);
+            _crown.name = "Crown";
+        }
+
         public void SetHidden(bool hidden, GameObject cratePrefab)
         {
+            Hidden = hidden;
             if (hidden && _crate == null && cratePrefab != null)
             {
                 var anchor = _crateAnchor != null ? _crateAnchor : transform;
-                _crate = Instantiate(cratePrefab, anchor.position, anchor.rotation, transform);
+                // hòm quay theo prefab, không theo vật bên trong (ếch quay 180° — hòm quay theo là phân biệt được)
+                _crate = Instantiate(cratePrefab, anchor.position, cratePrefab.transform.rotation, transform);
             }
             if (!hidden && _crate != null)
             {
@@ -158,6 +177,9 @@ namespace WTF.Presentation.Objects
             foreach (var r in _tintRenderers)
                 if (r != null) r.enabled = !hidden;
             if (_hideWhenHidden != null) _hideWhenHidden.SetActive(!hidden);
+            // bóng chân của ếch và của khối khác cỡ, khác ảnh: trong hòm thì tắt để hai loại hòm giống hệt nhau
+            var shadow = transform.Find("HolderShadow");
+            if (shadow != null) shadow.gameObject.SetActive(!hidden);
         }
 
         public void SetHunger(float fill01, bool visible)

@@ -1,6 +1,6 @@
 {
   "name": "WTF.App",
   "rootNamespace": "WTF.App",
-  "references": ["WTF.Core", "WTF.Data", "WTF.Presentation", "WTF.UI"],
+  "references": ["WTF.Core", "WTF.Data", "WTF.Presentation", "WTF.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
   "autoReferenced": true
 }

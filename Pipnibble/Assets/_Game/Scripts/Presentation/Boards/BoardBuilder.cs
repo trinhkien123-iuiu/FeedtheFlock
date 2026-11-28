@@ -84,7 +84,11 @@ namespace WTF.Presentation.Boards
                 var dir = new Vector3(w.SpawnDirection.X, 0f, w.SpawnDirection.Y);
                 var rot = Quaternion.LookRotation(dir, Vector3.up);
                 var go = _wells[w.Id] = Spawn(_well, _layout.CellToWorld(w.Position), rot, null, $"Well_{w.Id}");
-                if (go != null && go.TryGetComponent<WellView>(out var view)) view.SetRemaining(w.Remaining);
+                if (go != null && go.TryGetComponent<WellView>(out var view))
+                {
+                    view.SetRemaining(w.Remaining);
+                    if (Application.isPlaying) view.SetQueue(w.Queue);
+                }
             }
 
             if (_decorator != null) _decorator.Decorate(board, _container);

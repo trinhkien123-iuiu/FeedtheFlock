@@ -47,7 +47,7 @@ Giao diện lấy từ bản rip **FrogMatch** (trừ logo tên game), theo vide
 | `Game` | gameplay, `UI_Canvas`, `FM_GameSettings` | `GameBootstrap`, `GameUI` |
 
 Mỗi scene UI có `FM_Canvas` (Screen Space Camera, Scale With Screen Size 1080×1920, khớp chiều ngang — đúng thông số CanvasScaler gốc).
-Luồng: mở game → Loading → Home; PLAY / Next / Restart → Loading → Game; Quit → Loading → Home (`SceneFlow.Go`); Try Again nạp lại tại chỗ. Trạng thái chung (level, xu, cài đặt) lưu PlayerPrefs.
+Luồng: mở game → Loading → Home; PLAY / Restart → Loading → Game; Next (thắng) / Quit → Loading → Home (`SceneFlow.Go`); Try Again nạp lại tại chỗ. Trạng thái chung (level, xu, cài đặt) lưu PlayerPrefs.
 Bấm Play trong Editor ở scene nào chạy từ scene đó (mở `Loading` để chạy cả luồng). Thắng +`_winCoins` xu; Shop bấm mua = cộng xu (cheat, chưa có thanh toán).
 Privacy / Language / Contact Us → "Coming soon!". Music chỉ lưu trạng thái (`wtf.music`, game chưa có nhạc nền).
 
@@ -116,3 +116,38 @@ Spine: package `spine-unity` 4.1 (git, Esoteric) — dùng thương mại cần 
 - Mép bàn (bản sau): mặt cắt dẹt có rãnh ngoài và thành trong đứng (`BowlProfile`); đường mép vẽ bằng điểm trên mặt bằng trong `Notch` (đo từ ảnh dựng, có mũi gấp cạnh máng). Bệ phẳng hai bậc: `Tier(...)`, ảnh `PotStep.png`.
 - Thân cạnh khúc gấp thụt theo bảng `BodyFold` (ăn suốt từ vành xuống đáy). Cả chậu, bệ, ghế, bảng đếm, tâm nồi, thành vật lý và chỗ đứng chờ được dời theo `PotShift` để không đè đường ray; ảnh trời lùi `SkyBack` theo hướng nhìn. Đổi các số này thì chạy menu (tắt) trước rồi mới sửa code và (bật) lại.
 - Lòng nồi theo hình bàn lá: menu (bật) thay 28 thành tròn bằng `LeafWalls` đi theo viền trong (kể cả mũi gấp), gắn `PotShape` (viền + gizmo) vào `PotView._shape`, tăng `_aimRadius` lên 1,8. Hạt, chỗ rơi và chỗ ếch đứng đều được kéo vào trong viền (`_shapeStandMargin`). Menu (tắt) trả thành tròn.
+
+## Panel kết quả: lớp phủ và thứ tự vẽ (28/11)
+
+- Lớp phủ là ảnh đen alpha 0,62 (`SuccessBG` / `LoseBG`), chỉnh ngay trên Image.
+- `WinPanel` và `LosePanel` có Canvas riêng (override sorting 15, kèm GraphicRaycaster) để nằm trên HUD và các hiệu ứng trong bàn (thanh no của ếch, sao choáng, bụi, vệt nước có sorting order 1–5, trước đây vẽ đè lên lớp phủ). Hạt pháo trong WinPanel nâng order lên 17. Thêm hiệu ứng mới trong bàn thì giữ order dưới 15.
+
+## Lá sen dưới ếch trên bàn (28/11)
+
+- Menu `WTF/Build/Frog Pads (bật)` / `(tắt)`. `LilyPadSource` trên prefab `Frog`: ếch đứng yên trên nước thì có lá, rời đi thì lá chìm (mỗi con một lá). Prefab `Art/Theme/Water/FrogPad` (`LilyPadView`: thời gian chìm, độ nghiêng, vòng sóng, cao độ tiếng).
+- Âm `SoundId.PadSink` (clip `PadSink.wav`, lấy từ Block Jam 3D, chỉ dùng cho bản thử); tiếng khác để chọn ở `Docs/sfx-la-sen`.
+
+## Nút Next ở panel thắng (28/11)
+
+Next → về Home (qua Loading); bấm PLAY ở Home mới vào level mới. Đang ép level để test (`_forceLevelIndex`) thì vẫn nạp thẳng level kế.
+
+## Hòm giấu vật và ống giếng (28/11)
+
+- Vật trong hòm không được lộ gì: không lá sen, không vòng bọt, không bóng chân; hòm quay theo prefab nên hòm giấu ếch và giấu khối giống hệt nhau (`BoardObjectView.Hidden`).
+- Ống giếng (`WellView`): trong ống có mô hình vật sắp nhả (nằm trong kính, sát miệng ống, vành miệng che một phần), đổi theo hàng đợi. Vị trí tách theo hướng: miệng quay xuống (`_previewPosition`, `_badgePosition`) và ngang / lên (`_sidePreviewPosition`, `_sideBadgePosition`); cỡ `_frogScale`, `_foodScale`, `_badgeSize`.
+- Phần `Rotater/Hole` của prefab giếng đã tắt (không có stencil nên chỉ còn viền đen mảnh trên nước).
+- Khối thức ăn trong ống đặt thấp hơn ếch ở ống quay xuống / quay lên: `_foodShiftDown`, `_foodShiftUp`.
+
+## Ếch ăn no ăn mừng và ếch vương miện (28/11)
+
+![Ếch vương miện nổ mưa xu](ech-vuong-mien.png)
+
+- Ếch no không bay đi nữa (`FrogCelebration`): vọt lên sát đỉnh màn, đáp xuống ngay chỗ số đếm của nồi (không che bàn chơi), to dần, khoe một biểu cảm, rồi nổ và biến mất.
+- 6 biểu cảm, chọn ngẫu nhiên, không lặp liền nhau (danh sách `_looks`): nháy mắt lè lưỡi, cười híp mắt, mắt sao, mắt tim, đeo kính ngầu, lác mắt lêu lêu. Mỗi cái có dáng riêng (`Move`). Mảnh mặt ở `Art/Celebrate/Faces/`, dựng bằng `CelebrationFaces.cs`; thêm / bớt biểu cảm ngay trong Inspector.
+
+  ![Sáu biểu cảm](ech-bieu-cam.png)
+  - Ếch thường: nổ phép + pháo giấy + 4 chùm pháo nhỏ (`MagicBurst`).
+  - Ếch vương miện: tiếng nổ `Firework` hai phát (phát sau trầm hơn, trễ `_echoDelay`) + pháo hoa vàng (`CoinBurst`) + mưa xu; xu rơi xuống ô nước thì bắn nước và chìm, rơi lên cỏ / khối / hòm thì nảy keng keng rồi lấp lánh biến mất.
+- Chỉnh trên object `FrogCelebration` (scene Game): chỗ nổ `_apexHeight` / `_apexCentering`, độ vồng `_jumpArc`, thời gian `_jumpTime` / `_poseTime`, cỡ `_apexScale`, mưa xu `_coinCount` / `_rainMin` / `_rainMax` / `_arc` / `_fallTime`.
+- Vương miện: `GameBootstrap` → `Crowns` (`CrownRule`): cứ mỗi 3 level có một đợt, số con 1 → 4 rồi lặp (level 3, 6, 9, 12 = 1, 2, 3, 4). Ưu tiên ếch đang lộ và xa cửa ra. Mỗi con ăn no thưởng 15 xu, cộng vào màn thắng. Còn trong hòm thì vương miện ẩn cùng thân.
+- Asset ở `Art/Celebrate/`, âm thanh ở `Audio/Celebrate/` (4 âm trong `Audio.prefab`). Menu `WTF/Build/Celebration` chỉ tạo phần còn thiếu; `Celebration (dựng lại hiệu ứng)` dựng đè các prefab hạt theo số trong code.

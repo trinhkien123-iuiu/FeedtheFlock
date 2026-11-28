@@ -191,6 +191,25 @@ namespace WTF.Presentation.Objects
             _modeTime = 0f;
         }
 
+        /// <summary>
+        /// Bày mặt ăn mừng: nhắm mắt trái / phải, giấu tròng mắt (để đắp mắt sao, tim…), giấu miệng thường (đắp miệng
+        /// khác). Đang há miệng thì ngậm lại để thấy mặt.
+        /// </summary>
+        public void Face(bool closeLeft, bool closeRight, bool hideEyes, bool hideMouth, bool hideLidLines = false)
+        {
+            Capture();
+            SetMouthOpen(false);
+            ShowFace(false); // bật lại mặt thường ngay, rồi mới giấu từng phần
+            SetLids(false);
+            foreach (var l in _eyeLids)
+                if (l != null && (l.name.EndsWith("_L") ? closeLeft : closeRight))
+                    l.SetActive(!(hideLidLines && l.name.StartsWith("SleepLine"))); // mảnh đắp tự vẽ nét mắt
+            foreach (var e in _openEyeParts)
+                if (e != null && (hideEyes || (e.name.EndsWith("_L") ? closeLeft : closeRight))) e.SetActive(false);
+            foreach (var part in _closedFace)
+                if (part != null && part.name == "Mouth") part.SetActive(!hideMouth);
+        }
+
         private void SetLids(bool closed)
         {
             foreach (var l in _eyeLids) if (l != null) l.SetActive(closed);

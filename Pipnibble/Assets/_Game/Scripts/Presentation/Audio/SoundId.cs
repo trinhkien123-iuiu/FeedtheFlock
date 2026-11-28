@@ -32,5 +32,10 @@ namespace WTF.Presentation.Audio
         Confetti = 22,      // pháo giấy bung trên panel Win
         Bump = 23,          // ếch hất nhau trong nồi
         Elevator = 24,      // cửa thang máy mở
+        PadSink = 25,       // lá sen ngụp xuống nước khi ếch rời đi
+        MagicPop = 26,      // ếch no nổ phép trên không
+        CoinBurst = 27,     // ếch vương miện nổ pháo hoa xu
+        CoinClink = 28,     // một đồng xu chạm nước / cỏ
+        Wink = 29,          // ếch nháy mắt
     }
 }

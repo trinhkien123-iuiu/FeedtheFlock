@@ -44,6 +44,7 @@ namespace WTF.Editor
                 if (group != null) AssignIfEmpty(view, "_badge", group.gameObject);
                 AssignIfEmpty(view, "_spitPuff", dust);
                 Badge(root);
+                Preview(root, view);
             });
             AddSound(SoundId.Bump, BumpClip, 0.9f, new Vector2(0.85f, 1.15f), 0.15f);
             AddSound(SoundId.Elevator, ElevatorClip, 0.7f, new Vector2(0.95f, 1.05f), 0.1f);
@@ -51,6 +52,25 @@ namespace WTF.Editor
             HideStencilMasks(WellPath, "Assets/_Game/Prefabs/Board/Elevator2.prefab", "Assets/_Game/Prefabs/Board/Elevator3.prefab");
             AssetDatabase.SaveAssets();
             Debug.Log("[WTF] Đã dựng hiệu ứng hòm / giếng và âm hất nhau.");
+        }
+
+        /// <summary>
+        /// Ống giếng: mô hình tí hon của vật sắp nhả; tắt phần "Hole" (miệng hố gốc cần stencil, không có thì chỉ còn
+        /// một viền đen mảnh lộ trên mặt nước).
+        /// </summary>
+        private static void Preview(GameObject root, WellView view)
+        {
+            AssignIfEmpty(view, "_frogPreview", AssetDatabase.LoadAssetAtPath<GameObject>(Objects[1]).GetComponent<WTF.Presentation.Objects.BoardObjectView>());
+            AssignIfEmpty(view, "_foodPreview", AssetDatabase.LoadAssetAtPath<GameObject>(Objects[0]).GetComponent<WTF.Presentation.Objects.BoardObjectView>());
+            var factory = Object.FindObjectOfType<WTF.Presentation.Objects.BoardObjectFactory>(true);
+            if (factory != null)
+            {
+                var so = new SerializedObject(factory);
+                AssignIfEmpty(view, "_palette", so.FindProperty("_palette").objectReferenceValue);
+                AssignIfEmpty(view, "_cratePreview", so.FindProperty("_cratePrefab").objectReferenceValue);
+            }
+            var hole = root.transform.Find("Rotater/Hole");
+            if (hole != null) hole.GetComponent<Renderer>().enabled = false;
         }
 
         /// <summary>

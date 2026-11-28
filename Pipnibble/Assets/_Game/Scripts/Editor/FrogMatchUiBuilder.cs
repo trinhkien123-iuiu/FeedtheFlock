@@ -18,8 +18,8 @@ namespace WTF.Editor
     /// </summary>
     public static class FrogMatchUiBuilder
     {
-        private const string Src = "Assets/_Original/FrogMatch/Resources/perfab/";
-        private const string UiSprites = "Assets/_Original/FrogMatch/Resources/ui/";
+        private const string Src = "Assets/_Original/FrogMatch/RipResources/perfab/";
+        private const string UiSprites = "Assets/_Original/FrogMatch/RipResources/ui/";
         private const string SpineDir = "Assets/_Original/FrogMatch/Spine/";
         private const string OutDir = "Assets/_Game/Prefabs/UI/";
 

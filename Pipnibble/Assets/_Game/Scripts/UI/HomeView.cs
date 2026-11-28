@@ -98,6 +98,18 @@ namespace WTF.UI
             else _slide = StartCoroutine(Slide(index));
         }
 
+        private float _width;
+
+        // khung đổi cỡ (canvas co theo màn sau khi đã mở, xoay / gập máy): đặt lại các trang theo bề ngang mới
+        private void LateUpdate()
+        {
+            if (_current < 0 || _slide != null) return;
+            var w = PageWidth();
+            if (Mathf.Approximately(w, _width)) return;
+            _width = w;
+            Apply(1f, _current, _current);
+        }
+
         private float PageWidth()
         {
             var parent = _tabs.Length > 0 && _tabs[0].page != null ? _tabs[0].page.parent as RectTransform : null;

@@ -36,8 +36,8 @@ namespace WTF.Editor
                     {
                         if (!sprites.ContainsKey(s.name)) sprites[s.name] = s;
                         var ap = AssetDatabase.GUIDToAssetPath(g);
-                        var at = ap.IndexOf("/Resources/", System.StringComparison.OrdinalIgnoreCase);
-                        if (at >= 0) byPath[Path.ChangeExtension(ap.Substring(at + 11), null).Replace('\\', '/')] = s;
+                        var at = ap.IndexOf("/RipResources/", System.StringComparison.OrdinalIgnoreCase);
+                        if (at >= 0) byPath[Path.ChangeExtension(ap.Substring(at + "/RipResources/".Length), null).Replace('\\', '/')] = s;
                     }
             TMP_FontAsset font = null;
             foreach (var g in AssetDatabase.FindAssets("t:TMP_FontAsset"))

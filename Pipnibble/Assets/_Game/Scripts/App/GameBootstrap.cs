@@ -62,6 +62,11 @@ namespace WTF.App
         [SerializeField] private int _rejectPulseMs = 40;
         [SerializeField] private int _rejectPulseAmp = 140;
 
+        [Header("Ếch đội vương miện")]
+        [SerializeField] private CrownRule _crowns = new CrownRule();
+
+        private int _crownBonus;
+
         private readonly ProgressStore _progress = new ProgressStore();
         private readonly SettingsStore _settings = new SettingsStore();
         private readonly Haptics _haptics = new Haptics();
@@ -77,11 +82,12 @@ namespace WTF.App
         private void Awake()
         {
             _input.Tapped += Tap;
-            // đổi / chơi lại level: đi qua scene Loading rồi vào lại scene Game (level lưu trong ProgressStore)
-            _ui.NextRequested += () => ReloadThroughLoading(_levelIndex + 1);
+            // thắng: về Home; chơi lại level: đi qua scene Loading rồi vào lại scene Game (level lưu trong ProgressStore)
+            _ui.NextRequested += LeaveAfterWin;
             _ui.RetryRequested += () => LoadLevel(_levelIndex);
             _combo = new ComboCounter(_comboWindow);
             _player.FrogFinished += OnFrogFinished;
+            _player.CrownCollected += () => _crownBonus += _crowns.coins;
             _player.Mood += (frog, mood, important) => _ui.ShowEmote(frog.transform, frog.ColorId, frog.Tint, (int)mood, important);
             _ui.RestartRequested += () => ReloadThroughLoading(_levelIndex);
             _ui.ModalChanged += open => Time.timeScale = open ? 0f : 1f; // popup mở: dừng game
@@ -120,6 +126,14 @@ namespace WTF.App
         /// <summary>Vào scene (sau scene Loading): nạp level đang tới.</summary>
         private void Start() => LoadLevel(CurrentLevel());
 
+        /// <summary>Bấm Next ở panel thắng: về Home, bấm Play ở đó mới vào level mới.</summary>
+        private void LeaveAfterWin()
+        {
+            if (_forceLevelIndex >= 0) { LoadLevel(_levelIndex + 1); return; } // đang ép level để test: nạp thẳng
+            _progress.CurrentLevelIndex = _levelIndex + 1;
+            SceneFlow.Go(SceneFlow.Home);
+        }
+
         private void ReloadThroughLoading(int index)
         {
             if (_forceLevelIndex >= 0) { LoadLevel(index); return; } // đang ép level để test: nạp thẳng
@@ -136,6 +150,8 @@ namespace WTF.App
             _session = new GameSession(asset.ToModel(), _config.ToRules());
             _board.Build(_session.Board);
             _player.ResetLevel(_session);
+            _crownBonus = 0;
+            _player.Crown(_crowns.Pick(_session.Board, _levelIndex + 1));
             _resultShown = false;
             _loseReason = -1;
             // nạp ván khác khi ván cũ còn đang chờ hiện bảng kết quả: huỷ, kẻo bảng thua đè lên ván mới
@@ -210,7 +226,7 @@ namespace WTF.App
             while (!_player.IsIdle) yield return null;
             yield return new WaitForSeconds(0.3f);
             if (_music != null) _music.Hold(true); // nhường chỗ cho nhạc thắng / thua
-            if (_session.State == GameState.Won) { _progress.AddCoins(_winCoins); _progress.CurrentLevelIndex = _levelIndex + 1; _ui.ShowWin(_player.LastDepartedFrogColorId, _winCoins); PlaySound(SoundId.Finish); _fireworks = StartCoroutine(WinFireworks()); }
+            if (_session.State == GameState.Won) { var reward = _winCoins + _crownBonus; _progress.AddCoins(reward); _progress.CurrentLevelIndex = _levelIndex + 1; _ui.ShowWin(_player.LastDepartedFrogColorId, reward); PlaySound(SoundId.Finish); _fireworks = StartCoroutine(WinFireworks()); }
             else { _ui.ShowLose(_loseReason, _player.LastDepartedFrogColorId); PlaySound(SoundId.Lose); }
         }
     }

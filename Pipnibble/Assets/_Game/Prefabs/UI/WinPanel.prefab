@@ -2311,7 +2311,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -4630,7 +4630,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -6957,7 +6957,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -7123,6 +7123,8 @@ GameObject:
   - component: {fileID: 2057651695389631997}
   - component: {fileID: 8881221471962263552}
   - component: {fileID: 5942548171026737580}
+  - component: {fileID: 5623418382299152033}
+  - component: {fileID: 800593056782679753}
   m_Layer: 5
   m_Name: WinPanel
   m_TagString: Untagged
@@ -7186,13 +7188,60 @@ MonoBehaviour:
   _fadeTime: 0.2
   _appearSound: 1
   _actionButton: {fileID: 8976916647703091239}
+  _frogIcon: {fileID: 0}
   _banner: {fileID: 5375729256274964086}
   _bannerFrogColorId: 1
+  _heading: {fileID: 0}
+  _headingParent: {fileID: 0}
+  _reward: {fileID: 0}
+  _rewardCount: {fileID: 0}
+  _rewardCoin: {fileID: 0}
+  _flyingCoins: []
   _reasonLabel: {fileID: 0}
   _reasons:
   - No moves left!
   - The pot is full!
   - No seats left for frogs!
+--- !u!223 &5623418382299152033
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4808906864933943661}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 15
+  m_TargetDisplay: 0
+--- !u!114 &800593056782679753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4808906864933943661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &5197515382313635840
 GameObject:
   m_ObjectHideFlags: 0
@@ -9522,7 +9571,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -11926,7 +11975,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 1
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -14320,7 +14369,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -16664,7 +16713,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -16825,7 +16874,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.4}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.62}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -19199,7 +19248,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 1
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -21692,7 +21741,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -24054,7 +24103,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
@@ -26381,7 +26430,7 @@ ParticleSystemRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 17
   m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
