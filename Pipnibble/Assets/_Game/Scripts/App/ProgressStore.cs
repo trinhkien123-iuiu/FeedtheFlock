@@ -7,6 +7,8 @@ namespace WTF.App
     {
         private const string LevelKey = "wtf.level";
         private const string CoinsKey = "wtf.coins";
+        private const string SpecialKey = "wtf.special";
+        private const string SpecialDoneKey = "wtf.specialDone.";
 
         /// <summary>Xu tặng lần đầu mở game.</summary>
         public const int StartCoins = 100;
@@ -20,6 +22,21 @@ namespace WTF.App
             PlayerPrefs.SetInt(CoinsKey, coins);
             PlayerPrefs.Save();
             return coins;
+        }
+
+        /// <summary>Màn đặc biệt đang chờ chơi (chỉ số trong danh sách màn đặc biệt), -1 = không có.</summary>
+        public int PendingSpecial
+        {
+            get => PlayerPrefs.GetInt(SpecialKey, -1);
+            set { PlayerPrefs.SetInt(SpecialKey, value); PlayerPrefs.Save(); }
+        }
+
+        public bool SpecialDone(int index) => PlayerPrefs.GetInt(SpecialDoneKey + index, 0) == 1;
+
+        public void MarkSpecialDone(int index)
+        {
+            PlayerPrefs.SetInt(SpecialDoneKey + index, 1);
+            PlayerPrefs.Save();
         }
 
         public int CurrentLevelIndex

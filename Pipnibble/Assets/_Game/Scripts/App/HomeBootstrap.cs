@@ -16,6 +16,8 @@ namespace WTF.App
         [Tooltip("Nhạc nền Home")]
         [SerializeField] private MusicPlayer _music;
         [SerializeField] private string _comingSoonText = "Coming soon!";
+        [Tooltip("Nhãn trên bảng gỗ khi màn kế tiếp là màn đặc biệt")]
+        [SerializeField] private string _specialText = "Special!";
 
         private readonly ProgressStore _progress = new ProgressStore();
         private readonly SettingsStore _settings = new SettingsStore();
@@ -45,6 +47,7 @@ namespace WTF.App
             Time.timeScale = 1f;
             ApplySettings();
             _home.Open(_progress.CurrentLevelIndex + 1, _progress.Coins);
+            if (_progress.PendingSpecial >= 0) _home.SetLevelText(_specialText);
         }
 
         private void ApplySettings()

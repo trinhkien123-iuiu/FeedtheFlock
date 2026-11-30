@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using WTF.Presentation.Audio;
 using WTF.Presentation.Objects;
+using WTF.Presentation.Pot;
 
 namespace WTF.Presentation.Flow
 {
@@ -51,7 +52,37 @@ namespace WTF.Presentation.Flow
         [Tooltip("Hướng quay mặt về người chơi (độ quanh trục đứng)")]
         [SerializeField] private float _faceYaw = 180f;
 
+        [Header("Ếch chưa phải con cuối: ăn mừng ngay tại bàn")]
+        [Tooltip("Nhảy lên cao ngần này (đo trên màn hình)")]
+        [SerializeField, Min(0f)] private float _localHop = 1.2f;
+        [SerializeField, Min(0.1f)] private float _localJumpTime = 0.34f;
+        [SerializeField, Min(1f)] private float _localScale = 1.2f;
+        [SerializeField, Min(0f)] private float _localPoseTime = 0.5f;
+        [Tooltip("Thu nhỏ pháo hoa còn ngần này")]
+        [SerializeField, Range(0.2f, 1f)] private float _localBurstScale = 0.45f;
+        [Tooltip("Cỡ pháo xu của ếch vương miện nổ tại bàn")]
+        [SerializeField, Range(0.2f, 1f)] private float _localCoinBurstScale = 0.7f;
+        [SerializeField, Min(1)] private int _localCoinCount = 28;
+        [Tooltip("Xu rơi quanh chỗ ếch trong bán kính này")]
+        [SerializeField, Min(0.1f)] private float _localRainRadius = 3.4f;
+
+        [Header("Xu văng khỏi bàn tròn")]
+        [Tooltip("Viền trong của bàn tròn (để trống = xu nằm hết quanh chỗ ếch)")]
+        [SerializeField] private PotShape _table;
+        [Tooltip("Phần xu văng hẳn ra ngoài rồi rơi xuống nước / cỏ phía dưới")]
+        [SerializeField, Range(0f, 1f)] private float _fallOffShare = 0.4f;
+        [Tooltip("Vành bàn cao hơn mặt bàn ngần này (xu bay qua trên vành)")]
+        [SerializeField] private float _rimHeight = 0.9f;
+        [Tooltip("Điểm vượt vành nằm xa hơn viền trong ngần này lần")]
+        [SerializeField, Min(1f)] private float _rimReach = 1.3f;
+        [Tooltip("Xu rơi khỏi bàn đáp xuống dải này (z gần / z xa) và không vượt quá |x|")]
+        [SerializeField] private Vector3 _fallZone = new Vector3(11.6f, 13.3f, 4.1f);
+        [Tooltip("Thời gian rơi từ vành xuống đất")]
+        [SerializeField] private Vector2 _dropTime = new Vector2(0.45f, 0.7f);
+
         [Header("Nổ")]
+        [Tooltip("Các kiểu pháo của ếch thường (chọn ngẫu nhiên, không lặp liền nhau); trống = dùng _magicBurst")]
+        [SerializeField] private GameObject[] _bursts = Array.Empty<GameObject>();
         [SerializeField] private GameObject _magicBurst;
         [SerializeField] private GameObject _coinBurst;
         [Tooltip("Tiếng nổ thứ hai của ếch vương miện trễ ngần này")]
@@ -74,14 +105,20 @@ namespace WTF.Presentation.Flow
         /// <summary>Mặt chỗ xu rơi: độ cao, và có phải nước không.</summary>
         public delegate float Surface(Vector3 position, out bool water);
 
-        public IEnumerator Perform(BoardObjectView frog, bool crowned, Surface surface, Action onBurst = null)
+        public IEnumerator Perform(BoardObjectView frog, bool crowned, bool grand, Surface surface, Action onBurst = null)
         {
             var t = frog.transform;
             var cam = _camera != null ? _camera : Camera.main;
             var from = t.position;
             var scale = t.localScale;
             var view = cam.WorldToViewportPoint(from);
-            var apex = cam.ViewportToWorldPoint(new Vector3(Mathf.Lerp(view.x, 0.5f, _apexCentering), _apexHeight, view.z - _apexCloser));
+            var apex = grand
+                ? cam.ViewportToWorldPoint(new Vector3(Mathf.Lerp(view.x, 0.5f, _apexCentering), _apexHeight, view.z - _apexCloser))
+                : from + cam.transform.up * _localHop - cam.transform.forward * 3f;
+            var jumpTime = grand ? _jumpTime : _localJumpTime;
+            var jumpArc = grand ? _jumpArc : _localHop * 0.35f;
+            var bigger = grand ? _apexScale : _localScale;
+            var poseTime = grand ? _poseTime : _localPoseTime;
             var facing = Quaternion.Euler(0f, _faceYaw, 0f);
             var startRotation = t.rotation;
             var motion = frog.GetComponent<FrogMotion>();
@@ -89,16 +126,16 @@ namespace WTF.Presentation.Flow
             var look = NextLook();
             Transform face = null;
 
-            for (var e = 0f; e < _jumpTime; e += Time.deltaTime)
+            for (var e = 0f; e < jumpTime; e += Time.deltaTime)
             {
                 if (!t) yield break;
-                var k = e / _jumpTime;
+                var k = e / jumpTime;
                 var ease = Mathf.SmoothStep(0f, 1f, k);
                 // đường vồng: vọt lên cao trước, rồi mới lao chếch ra phía bàn chơi
-                t.position = Vector3.LerpUnclamped(from, apex, ease) + cam.transform.up * (Mathf.Sin(k * Mathf.PI) * _jumpArc);
+                t.position = Vector3.LerpUnclamped(from, apex, ease) + cam.transform.up * (Mathf.Sin(k * Mathf.PI) * jumpArc);
                 // xoay một vòng trên đường bay rồi dừng đúng lúc quay mặt ra
                 t.rotation = Quaternion.Slerp(startRotation, facing, ease) * Quaternion.Euler(0f, 360f * ease, 0f);
-                t.localScale = scale * Mathf.Lerp(1f, _apexScale, ease);
+                t.localScale = scale * Mathf.Lerp(1f, bigger, ease);
                 yield return null;
             }
             if (!t) yield break;
@@ -110,17 +147,20 @@ namespace WTF.Presentation.Flow
                 if (look.overlay != null) face = Instantiate(look.overlay, model != null ? model : t, false).transform;
             }
             Play(SoundId.Wink);
-            for (var e = 0f; e < _poseTime; e += Time.deltaTime)
+            for (var e = 0f; e < poseTime; e += Time.deltaTime)
             {
                 if (!t) yield break;
-                var k = e / _poseTime;
-                Pose(t, face, look != null ? look.move : Move.Tilt, e, k, apex, cam.transform.up, facing, scale);
+                var k = e / poseTime;
+                Pose(t, face, look != null ? look.move : Move.Tilt, e, k, apex, cam.transform.up, facing, scale * bigger);
                 yield return null;
             }
             if (!t) yield break;
 
             var at = t.position + cam.transform.up * 0.5f;
-            Spawn(crowned ? _coinBurst : _magicBurst, at);
+            // con cuối giữ đúng một kiểu nổ phép to; các con khác đổi kiểu cho đỡ nhàm
+            if (crowned) Spawn(_coinBurst, at, grand ? 1f : _localCoinBurstScale);
+            else if (grand) Spawn(_magicBurst, at);
+            else Spawn(NextBurst(), at, _localBurstScale);
             Play(crowned ? SoundId.CoinBurst : SoundId.MagicPop);
             if (!crowned) Play(SoundId.Confetti);
             else
@@ -139,8 +179,9 @@ namespace WTF.Presentation.Flow
                 yield return null;
             }
             if (t) t.localScale = Vector3.zero;
-            if (crowned) yield return Rain(at, surface);
-            else yield return new WaitForSeconds(0.35f);
+            if (!crowned) yield return new WaitForSeconds(0.35f);
+            else if (grand) yield return Rain(at, surface, null);
+            else yield return Rain(at, surface, from); // xu rơi ngay trên bàn quanh chỗ ếch
         }
 
         private int _lastLook = -1;
@@ -156,7 +197,7 @@ namespace WTF.Presentation.Flow
         }
 
         /// <summary>Một khung của dáng khoe: <paramref name="time"/> giây từ đầu, <paramref name="k"/> = 0..1.</summary>
-        private void Pose(Transform frog, Transform face, Move move, float time, float k, Vector3 apex, Vector3 up, Quaternion facing, Vector3 scale)
+        private void Pose(Transform frog, Transform face, Move move, float time, float k, Vector3 apex, Vector3 up, Quaternion facing, Vector3 size)
         {
             var pop = 1f + 0.16f * Mathf.Exp(-9f * time) * Mathf.Sin(time * 34f) + 0.1f * Mathf.InverseLerp(0.8f, 1f, k);
             var lift = 0.1f * Mathf.Sin(k * Mathf.PI);
@@ -209,7 +250,7 @@ namespace WTF.Presentation.Flow
             }
             frog.position = apex + up * lift;
             frog.rotation = facing * Quaternion.Euler(pitch, yaw, roll);
-            frog.localScale = Vector3.Scale(scale, new Vector3(wide, tall, wide)) * (_apexScale * pop);
+            frog.localScale = Vector3.Scale(size, new Vector3(wide, tall, wide)) * pop;
             if (face == null) return;
             foreach (Transform part in face)
             {
@@ -246,9 +287,30 @@ namespace WTF.Presentation.Flow
             if (_sound != null) _sound.Play(id, pitch);
         }
 
-        private void Spawn(GameObject prefab, Vector3 at)
+        private int _lastBurst = -1;
+
+        private GameObject NextBurst()
         {
-            if (prefab != null) Instantiate(prefab, at, Quaternion.identity, transform);
+            if (_bursts.Length == 0) return _magicBurst;
+            var again = _lastBurst >= 0 && _bursts.Length > 1;
+            var i = UnityEngine.Random.Range(0, again ? _bursts.Length - 1 : _bursts.Length);
+            if (again && i >= _lastBurst) i++;
+            _lastBurst = i;
+            return _bursts[i];
+        }
+
+        private void Spawn(GameObject prefab, Vector3 at, float size = 1f)
+        {
+            if (prefab == null) return;
+            var go = Instantiate(prefab, at, Quaternion.identity, transform);
+            if (Mathf.Approximately(size, 1f)) return;
+            // thu nhỏ cả cụm hạt (cỡ + tầm văng)
+            foreach (var ps in go.GetComponentsInChildren<ParticleSystem>())
+            {
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+            }
+            go.transform.localScale = Vector3.one * size;
         }
 
         private struct Drop
@@ -257,14 +319,18 @@ namespace WTF.Presentation.Flow
             public Vector3 From, To, Spin;
             public float Delay, Time, Arc, Age, Rest;
             public bool Water, Landed;
+            public bool Falls;        // văng khỏi bàn: bay tới Edge rồi mới rơi xuống To
+            public Vector3 Edge;
+            public float DropTime;
         }
 
         private readonly List<SpriteRenderer> _rings = new List<SpriteRenderer>();
 
-        private IEnumerator Rain(Vector3 origin, Surface surface)
+        /// <summary><paramref name="around"/> = null: mưa khắp bàn chơi; có giá trị: rơi quanh điểm đó, nảy trên cùng độ cao.</summary>
+        private IEnumerator Rain(Vector3 origin, Surface surface, Vector3? around)
         {
             if (_coin == null) yield break;
-            var drops = new Drop[_coinCount];
+            var drops = new Drop[around.HasValue ? _localCoinCount : _coinCount];
             for (var i = 0; i < drops.Length; i++)
             {
                 // rải đều theo ô lưới rồi xê dịch ngẫu nhiên: xu phủ khắp bàn chứ không dồn một chỗ
@@ -272,14 +338,44 @@ namespace WTF.Presentation.Flow
                 var v = (i / 5 + UnityEngine.Random.value) / Mathf.Ceil(drops.Length / 5f);
                 var to = new Vector3(Mathf.Lerp(_rainMin.x, _rainMax.x, u), 0f, Mathf.Lerp(_rainMin.y, _rainMax.y, v));
                 var water = false;
-                to.y = surface != null ? surface(to, out water) : 0f;
+                var falls = false;
+                var edge = Vector3.zero;
+                if (around.HasValue)
+                {
+                    var spot = UnityEngine.Random.insideUnitCircle * _localRainRadius;
+                    to = around.Value + new Vector3(spot.x, 0.05f, spot.y * 0.55f);
+                    if (_table != null && _table.IsValid)
+                    {
+                        var floor = _table.transform.InverseTransformPoint(around.Value).y + 0.05f;
+                        falls = i < Mathf.RoundToInt(drops.Length * _fallOffShare);
+                        if (falls)
+                        {
+                            // vượt vành ở nửa trước / hai bên (không bay ra sau lưng bàn) rồi rơi xuống phía dưới
+                            var angle = UnityEngine.Random.Range(-215f, 35f) * Mathf.Deg2Rad;
+                            var rim = _table.Clamp(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 8f, 0f) * _rimReach;
+                            edge = _table.transform.TransformPoint(new Vector3(rim.x, floor + _rimHeight, rim.y));
+                            to = new Vector3(Mathf.Clamp(edge.x * UnityEngine.Random.Range(0.85f, 1.2f), -_fallZone.z, _fallZone.z), 0f,
+                                UnityEngine.Random.Range(_fallZone.x, _fallZone.y));
+                            to.y = surface != null ? surface(to, out water) : 0f;
+                        }
+                        else
+                        {
+                            // phần còn lại nằm gọn trên mặt bàn
+                            var local = _table.transform.InverseTransformPoint(to);
+                            var inside = _table.Clamp(new Vector2(local.x, local.z), 0.15f);
+                            to = _table.transform.TransformPoint(new Vector3(inside.x, floor, inside.y));
+                        }
+                    }
+                }
+                else to.y = surface != null ? surface(to, out water) : 0f;
                 var coin = Instantiate(_coin, origin, UnityEngine.Random.rotation, transform);
                 coin.gameObject.SetActive(false);
                 drops[i] = new Drop
                 {
                     Coin = coin, From = origin + UnityEngine.Random.insideUnitSphere * 0.4f, To = to, Water = water,
+                    Falls = falls, Edge = edge, DropTime = UnityEngine.Random.Range(_dropTime.x, _dropTime.y),
                     Delay = UnityEngine.Random.Range(0f, 0.22f), Time = UnityEngine.Random.Range(_fallTime.x, _fallTime.y),
-                    Arc = UnityEngine.Random.Range(_arc.x, _arc.y),
+                    Arc = UnityEngine.Random.Range(_arc.x, _arc.y) * (around.HasValue ? 0.6f : 1f),
                     Spin = new Vector3(UnityEngine.Random.Range(360f, 900f), UnityEngine.Random.Range(-300f, 300f), 0f),
                 };
             }
@@ -303,7 +399,16 @@ namespace WTF.Presentation.Flow
                     {
                         var k = Mathf.Clamp01(a / d.Time);
                         var fall = Mathf.Lerp(k, k * k, 0.55f);
-                        d.Coin.position = Vector3.Lerp(d.From, d.To, fall) + Vector3.up * (d.Arc * 4f * k * (1f - k));
+                        d.Coin.position = Vector3.Lerp(d.From, d.Falls ? d.Edge : d.To, d.Falls ? k : fall) + Vector3.up * (d.Arc * 4f * k * (1f - k));
+                        if (d.Falls && a > d.Time)
+                        {
+                            // qua khỏi vành: rơi nhanh dần xuống nước / cỏ, hơi vồng ra ngoài
+                            k = Mathf.Clamp01((a - d.Time) / d.DropTime);
+                            var down = Vector3.Lerp(d.Edge, d.To, k);
+                            down.y = Mathf.Lerp(d.Edge.y, d.To.y, k * k) + 0.5f * Mathf.Sin(k * Mathf.PI) * (1f - k);
+                            d.Coin.position = down;
+                        }
+                        else if (d.Falls) k = 0f;
                         d.Coin.Rotate(d.Spin * dt, Space.Self);
                         d.Coin.localScale = base3 * Mathf.Min(1f, 0.4f + a * 6f);
                         if (k >= 1f)

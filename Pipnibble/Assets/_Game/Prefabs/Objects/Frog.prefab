@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 238745425770946510}
   - component: {fileID: 63179924534860576}
   - component: {fileID: 8973810248877784400}
+  - component: {fileID: 1709771010583125211}
   m_Layer: 0
   m_Name: CanvasBar
   m_TagString: Untagged
@@ -116,6 +117,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _camera: {fileID: 0}
+--- !u!114 &1709771010583125211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1557199432416314368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eba212aa615d54947b52aee38e2cc460, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _height: 1.16
+  _crownExtra: 0.34
+  _size: {x: 0.7, y: 0.25}
+  _towardCamera: 4
+  _ease: 14
 --- !u!1 &3254263899183274987
 GameObject:
   m_ObjectHideFlags: 0
@@ -403,8 +421,8 @@ MonoBehaviour:
   _hungerBar: {fileID: 1557199432416314368}
   _hungerFill: {fileID: 5817334187210645754}
   _hungerPreview: {fileID: 1304822952837660206}
-  _previewColor: {r: 1, g: 1, b: 1, a: 0.55}
-  _doneColor: {r: 1, g: 0.82, b: 0.15, a: 1}
+  _previewWhiten: 0.62
+  _doneWhiten: 0.82
   _donePulseHz: 2.5
   _crateAnchor: {fileID: 0}
   _crateBreak: {fileID: 524381949892298967, guid: 48d4ca291ea7a80469184be2fce7af53,

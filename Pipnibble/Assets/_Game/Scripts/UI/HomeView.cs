@@ -83,6 +83,12 @@ namespace WTF.UI
             SelectTab(_homeTab, true);
         }
 
+        /// <summary>Nhãn trên bảng gỗ (vd. "Special Level" khi màn kế tiếp là màn đặc biệt).</summary>
+        public void SetLevelText(string text)
+        {
+            if (_levelLabel != null) _levelLabel.text = text;
+        }
+
         public void SetCoins(int coins)
         {
             foreach (var l in _coinLabels) if (l != null) l.text = coins.ToString();

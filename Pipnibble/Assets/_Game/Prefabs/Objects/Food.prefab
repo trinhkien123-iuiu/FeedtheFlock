@@ -4837,8 +4837,8 @@ MonoBehaviour:
   _hungerBar: {fileID: 0}
   _hungerFill: {fileID: 0}
   _hungerPreview: {fileID: 0}
-  _previewColor: {r: 1, g: 1, b: 1, a: 0.55}
-  _doneColor: {r: 1, g: 0.82, b: 0.15, a: 1}
+  _previewWhiten: 0.62
+  _doneWhiten: 0.82
   _donePulseHz: 2.5
   _crateAnchor: {fileID: 0}
   _crateBreak: {fileID: 524381949892298967, guid: 48d4ca291ea7a80469184be2fce7af53,
@@ -4848,6 +4848,8 @@ MonoBehaviour:
   _wobbleSquash: 0.05
   _wobbleTilt: 4
   _wobbleSpeed: 2.2
+  _vinePrefab: {fileID: 1280479341467821355, guid: e30e969b0cf68604db1ca333270e8a76,
+    type: 3}
 --- !u!114 &1692147737732747471
 MonoBehaviour:
   m_ObjectHideFlags: 0

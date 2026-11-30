@@ -2,21 +2,21 @@ using UnityEngine;
 
 namespace WTF.Data.Config
 {
-    /// <summary>Màu theo <c>colorId</c> của level (0 đỏ, 1 xanh dương, 3 xanh lá… đo từ video). Chỉnh trong Inspector.</summary>
+    /// <summary>Màu theo <c>colorId</c> của level (0 đỏ, 1 xanh dương, 3 xanh lá…; sắc độ đo từ video Car Match cho dịu mắt). Chỉnh trong Inspector.</summary>
     [CreateAssetMenu(menuName = "WTF/Color Palette", fileName = "ColorPalette")]
     public sealed class ColorPalette : ScriptableObject
     {
         [SerializeField] private Color[] _colors =
         {
-            new Color(0.93f, 0.22f, 0.18f), // 0 đỏ
-            new Color(0.18f, 0.56f, 0.96f), // 1 xanh dương
-            new Color(1.00f, 0.80f, 0.12f), // 2 vàng
-            new Color(0.42f, 0.80f, 0.18f), // 3 xanh lá
-            new Color(0.62f, 0.36f, 0.88f), // 4 tím
-            new Color(1.00f, 0.52f, 0.12f), // 5 cam
-            new Color(1.00f, 0.45f, 0.72f), // 6 hồng
-            new Color(0.20f, 0.85f, 0.85f), // 7 lục lam
-            new Color(0.55f, 0.36f, 0.22f), // 8 nâu
+            new Color32(0xE4, 0x2C, 0x2C, 0xFF), // 0 đỏ
+            new Color32(0x1C, 0x82, 0xE8, 0xFF), // 1 xanh dương
+            new Color32(0xFB, 0xC6, 0x14, 0xFF), // 2 vàng
+            new Color32(0x68, 0xB8, 0x1C, 0xFF), // 3 xanh lá
+            new Color32(0x8A, 0x4C, 0xC8, 0xFF), // 4 tím
+            new Color32(0xEE, 0x76, 0x1A, 0xFF), // 5 cam
+            new Color32(0xE8, 0x5C, 0x98, 0xFF), // 6 hồng
+            new Color32(0x18, 0xAE, 0xBC, 0xFF), // 7 lục lam
+            new Color32(0x8C, 0x58, 0x34, 0xFF), // 8 nâu
         };
 
         public Color Get(int colorId) =>

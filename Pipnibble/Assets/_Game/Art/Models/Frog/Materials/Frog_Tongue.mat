@@ -8,17 +8,11 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Frog_Tongue
-  m_Shader: {fileID: 4800000, guid: 5c3a2f731cbed194b9dd9108dbdf6a4d, type: 3}
+  m_Shader: {fileID: 4800000, guid: 49c1e00073bf3024fb16aebab18f4c11, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - TCP2_REFLECTIONS_FRESNEL
-  - TCP2_RIM_LIGHTING_LIGHTMASK
-  - TCP2_SHADOW_LIGHT_COLOR
-  - TCP2_SPECULAR
-  - TCP2_SPECULAR_STYLIZED
-  m_InvalidKeywords:
-  - TCP2_UV_NORMALS_FULL
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -89,6 +83,7 @@ Material:
     - _DstBlendAlpha: 0
     - _EmissionChannel: 4
     - _EnvironmentReflections: 1
+    - _Exposure: 1.02
     - _FresnelMax: 1.5
     - _FresnelMin: 0
     - _GlossMapScale: 0
@@ -127,10 +122,13 @@ Material:
     - _RenderingMode: 0
     - _RimMax: 1
     - _RimMin: 0.5
+    - _RimStrength: 0.1
     - _ShadowColorLightAtten: 1
     - _SingleIndirectColor: 0
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
+    - _SpecPower: 38
+    - _SpecStrength: 0.22
     - _SpecularHighlights: 1
     - _SpecularMapType: 0
     - _SpecularRoughness: 0.5
@@ -155,6 +153,7 @@ Material:
     - _UseShadowTexture: 0
     - _UseSpecular: 1
     - _WorkflowMode: 1
+    - _Wrap: 0.45
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
@@ -165,8 +164,9 @@ Material:
     - _MatCapColor: {r: 1, g: 1, b: 1, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _ReflectionColor: {r: 1, g: 1, b: 1, a: 1}
-    - _RimColor: {r: 0.8, g: 0.8, b: 0.8, a: 0.5}
+    - _RimColor: {r: 0.82, g: 0.92, b: 1, a: 1}
     - _SColor: {r: 0.8018868, g: 0.8018868, b: 0.8018868, a: 1}
+    - _ShadowTint: {r: 0.62, g: 0.58, b: 0.72, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecularColor: {r: 0.03773582, g: 0.03773582, b: 0.03773582, a: 1}
   m_BuildTextureStacks: []

@@ -142,7 +142,10 @@ Next → về Home (qua Loading); bấm PLAY ở Home mới vào level mới. Đ
 
 ![Ếch vương miện nổ mưa xu](ech-vuong-mien.png)
 
-- Ếch no không bay đi nữa (`FrogCelebration`): vọt lên sát đỉnh màn, đáp xuống ngay chỗ số đếm của nồi (không che bàn chơi), to dần, khoe một biểu cảm, rồi nổ và biến mất.
+- Ếch no không bay đi nữa (`FrogCelebration`). Từ 30/11 có hai cỡ:
+  - Chưa phải con cuối: bật nhẹ ngay trên bàn, khoe biểu cảm, nổ pháo cỡ nhỏ; ếch vương miện thì xu rơi quanh chỗ đó (`_local*`).
+  - Con cuối của màn thắng: vọt lên sát đỉnh màn, đáp xuống chỗ số đếm của nồi, nổ lớn (chỉ kiểu phép + ngôi sao); có vương miện thì mưa xu khắp bàn.
+- 5 kiểu pháo của ếch thường (`_bursts`, chọn ngẫu nhiên, mỗi lần một kiểu): phép + ngôi sao, ruy băng, pháo sáng, pháo vòng, pháo dải (`CelebrationBursts.cs`).
 - 6 biểu cảm, chọn ngẫu nhiên, không lặp liền nhau (danh sách `_looks`): nháy mắt lè lưỡi, cười híp mắt, mắt sao, mắt tim, đeo kính ngầu, lác mắt lêu lêu. Mỗi cái có dáng riêng (`Move`). Mảnh mặt ở `Art/Celebrate/Faces/`, dựng bằng `CelebrationFaces.cs`; thêm / bớt biểu cảm ngay trong Inspector.
 
   ![Sáu biểu cảm](ech-bieu-cam.png)
@@ -151,3 +154,21 @@ Next → về Home (qua Loading); bấm PLAY ở Home mới vào level mới. Đ
 - Chỉnh trên object `FrogCelebration` (scene Game): chỗ nổ `_apexHeight` / `_apexCentering`, độ vồng `_jumpArc`, thời gian `_jumpTime` / `_poseTime`, cỡ `_apexScale`, mưa xu `_coinCount` / `_rainMin` / `_rainMax` / `_arc` / `_fallTime`.
 - Vương miện: `GameBootstrap` → `Crowns` (`CrownRule`): cứ mỗi 3 level có một đợt, số con 1 → 4 rồi lặp (level 3, 6, 9, 12 = 1, 2, 3, 4). Ưu tiên ếch đang lộ và xa cửa ra. Mỗi con ăn no thưởng 15 xu, cộng vào màn thắng. Còn trong hòm thì vương miện ẩn cùng thân.
 - Asset ở `Art/Celebrate/`, âm thanh ở `Audio/Celebrate/` (4 âm trong `Audio.prefab`). Menu `WTF/Build/Celebration` chỉ tạo phần còn thiếu; `Celebration (dựng lại hiệu ứng)` dựng đè các prefab hạt theo số trong code.
+
+## Màu, bóng đổ, thanh no (30/11)
+
+- Bảng màu ếch (`Data/ColorPalette.asset`) lấy sắc độ từ video Car Match cho dịu mắt; vàng và xanh lá nâng nhẹ để không lẫn với cam / bờ cỏ.
+- Chỉ ếch đổi: dùng shader `WTF/Soft Toy` (không nhân cường độ đèn nên không cháy sáng; có viền sáng và vệt bóng). Khối và hạt giữ chất liệu, bóng và màu cũ (`Data/FoodPalette.asset`).
+- Bàn grid chỉ có bóng chân gốc: renderer `HolderShadow` (ếch, khối) và `WellTestShadow` (ống nhả); tắt renderer trong prefab nếu muốn bỏ hẳn.
+- Thanh no: `HungerBarLayout` đặt trên đỉnh đầu (cao hơn khi đội vương miện), chồng nhau thì xếp tầng; phần báo trước là bản nhạt của màu ếch.
+- Ăn mừng tại bàn (30/11): độ nhảy `_localHop` 1.2, xu ếch vương miện văng rộng khắp bàn tròn (`_localRainRadius` 3.4, `_localCoinCount` 28, `_localCoinBurstScale` 0.7).
+- Khối trong ống quay xuống đặt sâu hơn theo hướng nhìn (`_foodShiftDown`) để không nhô ra trước mặt kính; vị trí trên màn hình không đổi.
+- Xu nổ tại bàn: `_fallOffShare` (0.4) số xu văng qua vành rồi rơi xuống nước / cỏ phía dưới (`_rimHeight`, `_rimReach`, `_fallZone`, `_dropTime`); phần còn lại nằm trong viền `PotShape` (`_table`).
+
+## Dây leo trên khối chưa có đường (30/11)
+
+![Dây leo quấn khối bị chặn](day-leo.png)
+
+- Khối chưa có đường ra (và không nằm trong hòm) bị dây leo quấn: gốc dưới nước, leo mặt trước, uốn trên nóc, ngọn là lá sen (`VineBind`, prefab `Art/Vine/Vine.prefab`, gắn ở `Food.prefab` → `_vinePrefab`). Khối chạm được vẫn nhún lắc như cũ.
+- Có đường ra: ngọn nhấc nhẹ, dây trườn ngược theo đường nó bò, uốn lượn rồi chui xuống nước, để lại một vòng sóng. Bị chặn lại thì mọc lên từ nước. Khối được bấm lúc dây chưa rút hết thì dây ở lại chỗ cũ và rút nốt.
+- Chỉnh trên prefab: `_retractTime`, `_growTime`, `_stagger`, `_writhe`, `_tipLift`, đường đi `_path`. Menu `WTF/Build/Vines (dựng lại)` dựng đè theo số trong `VineBuilder.cs`.

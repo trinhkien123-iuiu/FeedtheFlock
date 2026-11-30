@@ -68,13 +68,17 @@ namespace WTF.UI
             if (_feature != null) _feature.Claimed += () => ModalChanged?.Invoke(false);
         }
 
-        public void ShowPlaying(int levelNumber)
+        public void ShowPlaying(int levelNumber) => ShowPlaying(levelNumber, null);
+
+        /// <summary><paramref name="label"/> khác null: hiện chữ này thay cho "LVL n" (màn đặc biệt).</summary>
+        public void ShowPlaying(int levelNumber, string label)
         {
             if (_win != null) _win.Hide(true);
             if (_lose != null) _lose.Hide(true);
             if (_emotes != null) _emotes.Clear();
             if (_hud == null) return;
-            _hud.SetLevel(levelNumber);
+            if (label != null) _hud.SetText(label);
+            else _hud.SetLevel(levelNumber);
             _hud.Show();
         }
 

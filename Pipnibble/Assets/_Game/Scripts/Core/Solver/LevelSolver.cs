@@ -82,8 +82,13 @@ namespace WTF.Core.Solver
             var o = s.Board.GetAt(cell);
             if (o.Kind == ObjectKind.Frog)
                 return s.Pot.UnitsOf(o.Color) > 0 ? 3 : 0;
+            var drops = s.DropQueue.Count > 0;
             foreach (var b in s.Seats.Occupied())
-                if (b.Color == o.Color && b.Hunger > s.Pot.UnitsOf(o.Color)) return 2;
+                if (b.Color == o.Color && b.Hunger > s.Pot.UnitsOf(o.Color)) return drops ? 20 : 2;
+            if (!drops) return 1;
+            // màn ếch rơi: khối không ai ăn ngay thì ưu tiên màu của con sắp rơi
+            for (var i = s.Dropped; i < s.DropQueue.Count && i < s.Dropped + 6; i++)
+                if (s.DropQueue[i] == o.Color) return 10 - (i - s.Dropped);
             return 1;
         }
     }

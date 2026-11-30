@@ -64,6 +64,8 @@ namespace WTF.Data.Levels
         public List<ObjectData> objects = new List<ObjectData>();
         public List<WellData> wells = new List<WellData>();
         public List<ElevatorData> elevators = new List<ElevatorData>();
+        /// <summary>Màn đặc biệt: màu các con ếch lần lượt rơi xuống đĩa chờ (rỗng = màn thường).</summary>
+        public List<int> dropQueue = new List<int>();
     }
 
 #pragma warning restore IDE1006

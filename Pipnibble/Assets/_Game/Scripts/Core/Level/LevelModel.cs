@@ -63,12 +63,17 @@ namespace WTF.Core.Level
 
         public IReadOnlyList<ElevatorDefinition> Elevators { get; }
 
+        /// <summary>Màn đặc biệt: màu của các con ếch lần lượt RƠI xuống đĩa chờ (rỗng = màn thường).</summary>
+        public IReadOnlyList<int> DropQueue { get; }
+
         public LevelModel(string name, int width, int height,
             IReadOnlyList<GridPos> blocked,
             IReadOnlyList<ObjectPlacement> objects,
             IReadOnlyList<WellDefinition> wells = null,
-            IReadOnlyList<ElevatorDefinition> elevators = null)
+            IReadOnlyList<ElevatorDefinition> elevators = null,
+            IReadOnlyList<int> dropQueue = null)
         {
+            DropQueue = dropQueue ?? Array.Empty<int>();
             Elevators = elevators ?? Array.Empty<ElevatorDefinition>();
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
             if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
@@ -80,10 +85,10 @@ namespace WTF.Core.Level
             Wells = wells ?? Array.Empty<WellDefinition>();
         }
 
-        /// <summary>Tổng số ếch của level (trên bàn + chờ trong giếng, thang máy).</summary>
+        /// <summary>Tổng số ếch của level (trên bàn + chờ trong giếng, thang máy, hàng chờ rơi).</summary>
         public int CountFrogs()
         {
-            var n = 0;
+            var n = DropQueue.Count;
             foreach (var o in Objects) if (o.Spec.Kind == ObjectKind.Frog) n++;
             foreach (var w in Wells)
                 foreach (var s in w.Queue) if (s.Kind == ObjectKind.Frog) n++;

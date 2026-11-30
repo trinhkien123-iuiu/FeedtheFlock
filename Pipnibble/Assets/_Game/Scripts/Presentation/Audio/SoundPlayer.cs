@@ -83,16 +83,33 @@ namespace WTF.Presentation.Audio
             if (_muted || _praise.Length == 0) return;
             var clip = _praise[Mathf.Clamp(tier, 0, _praise.Length - 1)];
             if (clip == null) return;
+            // giọng khen không bao giờ bị nuốt: lời khen cũ đang đọc thì cắt (lời mới thay), hết kênh thì
+            // giành kênh của âm hiệu ứng sắp phát xong nhất (xu rơi, hạt rơi… đang ồn ào lúc nổ liên tiếp)
+            AudioSource free = null, steal = null;
+            var bestLeft = float.MaxValue;
             foreach (var s in _pool)
             {
-                if (s.isPlaying) continue;
-                s.clip = clip;
-                s.volume = _praiseVolume;
-                s.pitch = 1f;
-                s.loop = false;
-                s.Play();
-                return;
+                if (s.isPlaying && IsPraise(s.clip)) s.Stop();
+                if (!s.isPlaying) { if (free == null) free = s; continue; }
+                if (s.loop || s.clip == null) continue;
+                var left = (s.clip.length - s.time) / Mathf.Max(0.01f, Mathf.Abs(s.pitch));
+                if (left < bestLeft) { bestLeft = left; steal = s; }
             }
+            var src = free != null ? free : steal;
+            if (src == null) return;
+            src.Stop();
+            src.clip = clip;
+            src.volume = _praiseVolume;
+            src.pitch = 1f;
+            src.loop = false;
+            src.Play();
+        }
+
+        private bool IsPraise(AudioClip clip)
+        {
+            if (clip == null) return false;
+            foreach (var p in _praise) if (p == clip) return true;
+            return false;
         }
 
         public void Stop(AudioSource src)

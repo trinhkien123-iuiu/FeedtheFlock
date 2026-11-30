@@ -33,9 +33,9 @@ namespace WTF.Presentation.Objects
         [SerializeField] private Image _hungerFill;
         [Tooltip("Vạch BÁO TRƯỚC phần sắp được ăn (nằm dưới fill): hiện ngay lúc chạm khối, không đợi hạt rơi")]
         [SerializeField] private Image _hungerPreview;
-        [SerializeField] private Color _previewColor = new Color(1f, 1f, 1f, 0.55f);
-        [Tooltip("Màu vạch khi ếch đã được đưa ĐỦ phần (chỗ của nó coi như trống) — nhấp nháy")]
-        [SerializeField] private Color _doneColor = new Color(1f, 0.82f, 0.15f, 1f);
+        [SerializeField, Range(0f, 1f)] private float _previewWhiten = 0.62f;
+        [Tooltip("Đã được đưa ĐỦ phần (chỗ của nó coi như trống): vạch báo trước sáng hơn và nhấp nháy")]
+        [SerializeField, Range(0f, 1f)] private float _doneWhiten = 0.82f;
         [SerializeField, Min(0.1f)] private float _donePulseHz = 2.5f;
 
         private float _previewFullWidth = -1f;
@@ -56,6 +56,35 @@ namespace WTF.Presentation.Objects
         [SerializeField, Range(0f, 0.2f)] private float _wobbleSquash = 0.05f;
         [SerializeField, Range(0f, 15f)] private float _wobbleTilt = 4f;
         [SerializeField, Min(0.1f)] private float _wobbleSpeed = 2.2f;
+
+        [Header("Dây leo (khối chưa có đường ra)")]
+        [Tooltip("Dây leo quấn khối bị chặn; có đường thì rút xuống nước (để trống = không dùng)")]
+        [SerializeField] private VineBind _vinePrefab;
+        private VineBind _vine;
+
+        /// <summary>Khối chưa có đường ra thì bị dây leo quấn. <paramref name="instant"/>: lúc dựng level.</summary>
+        public void SetBound(bool bound, bool instant)
+        {
+            if (_vinePrefab == null) return;
+            if (_vine == null)
+            {
+                if (!bound) return;
+                _vine = Instantiate(_vinePrefab, transform.position, transform.rotation, transform);
+                if (instant) _vine.SetBound(true, true);
+                else _vine.GrowFromWater();
+                return;
+            }
+            _vine.SetBound(bound, instant);
+        }
+
+        /// <summary>Khối bắt đầu rời bàn: dây ở lại chỗ cũ và rút nốt xuống nước.</summary>
+        public void ReleaseVine()
+        {
+            if (_vine == null) return;
+            _vine.transform.SetParent(transform.parent, true);
+            _vine.ReleaseAndDestroy();
+            _vine = null;
+        }
 
         private bool _wobble;
         private float _wobblePhase;
@@ -88,7 +117,7 @@ namespace WTF.Presentation.Objects
         {
             if (_hungerDone && _hungerPreview != null)
             {
-                var c = _doneColor;
+                var c = Pale(_doneWhiten);
                 c.a *= 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.time * _donePulseHz * Mathf.PI));
                 _hungerPreview.color = c;
             }
@@ -204,7 +233,7 @@ namespace WTF.Presentation.Objects
         {
             _hungerDone = done;
             if (_hungerPreview == null) return;
-            _hungerPreview.color = done ? _doneColor : _previewColor;
+            _hungerPreview.color = Pale(done ? _doneWhiten : _previewWhiten);
             if (_hungerPreview.type == Image.Type.Filled)
             {
                 _hungerPreview.fillAmount = Mathf.Clamp01(fill01);
@@ -214,6 +243,8 @@ namespace WTF.Presentation.Objects
             if (_previewFullWidth < 0f) _previewFullWidth = rt.sizeDelta.x;
             rt.sizeDelta = new Vector2(_previewFullWidth * Mathf.Clamp01(fill01), rt.sizeDelta.y);
         }
+
+        private Color Pale(float whiten) => Color.Lerp(Tint, Color.white, whiten);
 
         /// <summary>Ếch đang ngủ (chưa có đường ra).</summary>
         public bool Asleep { get; private set; }

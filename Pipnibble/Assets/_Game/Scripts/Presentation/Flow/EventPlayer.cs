@@ -110,6 +110,23 @@ namespace WTF.Presentation.Flow
         [Tooltip("Tiết mục ếch no nhảy lên nổ phép / mưa xu (để trống = nhảy đi như cũ)")]
         [SerializeField] private FrogCelebration _celebration;
         [SerializeField] private GameObject _crownPrefab;
+
+        [Header("Màn ếch rơi")]
+        [Tooltip("Ếch xuất hiện cao hơn chỗ đáp ngần này rồi rơi thẳng xuống")]
+        [SerializeField, Min(1f)] private float _dropHeight = 9f;
+        [SerializeField, Min(0.05f)] private float _dropTime = 0.3f;
+        [Tooltip("Chờ ngẫu nhiên trước khi rơi (giây) cho bất ngờ; con nhường chỗ vừa nhảy đi thì cộng thêm")]
+        [SerializeField] private Vector2 _dropDelay = new Vector2(0.2f, 0.6f);
+        [Tooltip("Đĩa coi là trống khi không còn con ếch nào đứng trong bán kính này")]
+        [SerializeField, Min(0f)] private float _dropClearance = 0.9f;
+        [Tooltip("Bóng trên đĩa lớn dần trong lúc ếch rơi")]
+        [SerializeField] private GameObject _dropShadow;
+        [Tooltip("Bụi + sao khi đáp")]
+        [SerializeField] private GameObject _dropLand;
+        [Tooltip("Mũi tên báo trước màu con sắp rơi, lơ lửng trên đĩa nó sẽ rơi xuống")]
+        [SerializeField] private DropMarker _dropMarker;
+        [Tooltip("Mũi tên cao hơn đĩa ngần này (trên đầu ếch đang ngồi + thanh no)")]
+        [SerializeField] private float _markerHeight = 1.65f;
         [Tooltip("Độ cao mặt bãi cỏ (xu rơi lên đó)")]
         [SerializeField] private float _grassHeight = 0.62f;
         [Tooltip("Độ cao nóc khối / hòm / ống trên bàn (xu rơi trúng thì nảy trên đó)")]
@@ -338,6 +355,11 @@ namespace WTF.Presentation.Flow
             _claims.Clear();
             _avoid.Clear();
             _foodsWaiting = 0;
+            _dropWaiting.Clear();
+            _burst = 0;
+            _dropSeat.Clear();
+            _dropsStarted = 0;
+            if (_marker != null) _marker.Hide();
             _factory.ClearAll();
             _pot.ResetPot(session.Rules.PotCapacity);
             _session = session;
@@ -363,7 +385,12 @@ namespace WTF.Presentation.Flow
                 if (v.Busy || !v.gameObject.activeInHierarchy) continue; // đang chờ dưới thang máy thì chưa diễn gì
                 if (!_session.Board.TryGet(v.Id, out var o)) continue;
                 var free = !o.Hidden && _session.HasExitPath(o.Position);
-                if (v.Kind == ObjectKind.Food) { v.SetWobble(free); continue; } // khối chạm được thì nhún lắc nhẹ
+                if (v.Kind == ObjectKind.Food)
+                {
+                    v.SetWobble(free);                                      // khối chạm được thì nhún lắc nhẹ
+                    v.SetBound(!free && !o.Hidden && !v.Hidden, instant);   // chưa có đường thì dây leo quấn
+                    continue;
+                }
                 v.SetAsleep(!free, instant, _frogStates.sleep, _frogStates.toSleep, _frogStates.wake, _frogStates.idle);
             }
         }
@@ -454,6 +481,7 @@ namespace WTF.Presentation.Flow
 
         private void LateUpdate()
         {
+            UpdateDropMarker();
             if (_crowd == null) return;
             _standing.Clear();
             foreach (var id in _inPot)
@@ -477,6 +505,7 @@ namespace WTF.Presentation.Flow
             if (_crowd != null) { _crowd.Bumped += OnBumped; _crowd.Touched += OnTouched; }
             _pot.SprayStarted += () => Sfx(SoundId.SeedSpray);
             _pot.GrindTick += () => Sfx(SoundId.Grind);
+            _pot.GrindStarted += () => Sfx(SoundId.GrindCrunch);
             _pot.SeedLanded += () => Sfx(SoundId.SeedLand);
         }
 
@@ -510,6 +539,7 @@ namespace WTF.Presentation.Flow
                         v.gameObject.SetActive(true); // bị chạm đi trước khi thang máy kịp mở
                         StopShake(v); // đang lắc mà rời bàn: cú lắc không được kéo nó về chỗ cũ
                         v.transform.position = _layout.CellToWorld(x.Path[0]);
+                        v.ReleaseVine();
                         v.Busy = true;
                         if (x.Kind == ObjectKind.Food) { food = v; foodTrip = FoodToGrinder(v, x.Path, UnitsOf(events)); Sfx(SoundId.FoodTap); _foodsWaiting++; }
                         else
@@ -557,6 +587,10 @@ namespace WTF.Presentation.Flow
                     case ElevatorRose lift:
                         Track(ElevatorRise(lift));
                         break;
+
+                    case FrogDropped drop:
+                        Track(DropFrog(drop));
+                        break;
                 }
                 Played?.Invoke(e);
             }
@@ -574,7 +608,7 @@ namespace WTF.Presentation.Flow
                 {
                     case SeedsAdded s:
                         // phun chạy song song: ếch cùng màu bắt đầu chờ hạt ngay, ngoạm khi hạt đầu tiên chạm đáy (máy nghiền tự xếp hàng qua AcquireGrinder)
-                        Track(_pot.Spray(s.Color, _factory.Palette.Get(s.Color), s.Units, AimFor(s.Color), food != null ? food.transform : null));
+                        Track(_pot.Spray(s.Color, _factory.FoodPalette.Get(s.Color), s.Units, AimFor(s.Color), food != null ? food.transform : null));
                         break;
                     case FrogAte a:
                         Track(FrogEats(a));
@@ -933,7 +967,9 @@ namespace WTF.Presentation.Flow
                 LastDepartedFrogColorId = v.ColorId;
                 var crowned = v.Crowned;
                 v.PlayAnim(_frogStates.idle);
-                yield return _celebration.Perform(v, crowned, CoinSurface, () => { if (crowned) CrownCollected?.Invoke(); });
+                // chỉ con cuối cùng của màn thắng mới nhảy ra khoe lớn; các con khác ăn mừng ngay tại bàn cho khỏi che bàn chơi
+                var grand = _session != null && _session.State == GameState.Won && _onPot.Count == 0;
+                yield return _celebration.Perform(v, crowned, grand, CoinSurface, () => { _burst++; if (crowned) CrownCollected?.Invoke(); });
                 if (v) Destroy(v.gameObject);
                 yield break;
             }
@@ -944,7 +980,162 @@ namespace WTF.Presentation.Flow
             Sfx(SoundId.FrogJump);
             yield return Tween.Jump(v.transform, _pot.LeavePoint, 2f, _timings.leaveTime);
             LastDepartedFrogColorId = v.ColorId;
+            _burst++;
             Destroy(v.gameObject);
+        }
+
+        /// <summary>Màn ếch rơi: con thứ <c>index</c> trong hàng bắt đầu rơi (UI đổi hàng "sắp rơi").</summary>
+        public event Action<int> DropStarted;
+
+        /// <summary>Các con đang chờ đĩa trống, theo thứ tự trong hàng (con trước rơi trước).</summary>
+        private readonly List<int> _dropWaiting = new List<int>();
+
+        /// <summary>Đĩa trống thật: chưa ai giữ chỗ và không còn con nào đứng trên đó (con no đang nhảy đi chẳng hạn).</summary>
+        private DropMarker _marker;
+        private int _dropsStarted;
+        /// <summary>Đĩa đã giữ cho từng con trong hàng (chờ hết nhịp bất ngờ rồi rơi).</summary>
+        private readonly Dictionary<int, int> _dropSeat = new Dictionary<int, int>();
+
+        /// <summary>
+        /// Mũi tên trên ĐÚNG đĩa con kế tiếp sẽ rơi xuống. Đĩa được chọn một lần (đĩa trống, hoặc đĩa của con đã đủ
+        /// phần) rồi giữ nguyên tới lúc ếch rơi — mũi tên không chạy qua lại. Chưa có đĩa nào sắp trống thì ẩn.
+        /// </summary>
+        private void UpdateDropMarker()
+        {
+            if (_dropMarker == null) return;
+            var next = _dropsStarted;
+            // ba con mở màn rơi ngay nên không cần báo trước
+            if (_session == null || next < _pot.SeatCount || next >= _session.DropQueue.Count || _session.State == GameState.Lost)
+            {
+                if (_marker != null) _marker.Hide();
+                return;
+            }
+            Fill(_seatOwners, _pot.SeatCount);
+            if (!_dropSeat.TryGetValue(next, out var seat))
+            {
+                seat = _seatOwners.IndexOf(-1);
+                for (var i = 0; seat < 0 && i < _seatOwners.Count; i++)
+                    if (_fullFrogs.Contains(_seatOwners[i])) seat = i;
+                if (seat < 0)
+                {
+                    if (_marker != null) _marker.Hide();
+                    return;
+                }
+                _dropSeat[next] = seat; // chốt đĩa: con này sẽ rơi đúng vào đây
+            }
+            if (_marker == null) _marker = Instantiate(_dropMarker, transform);
+            var cam = Camera.main;
+            var up = cam != null ? cam.transform.up : Vector3.up;
+            _marker.Show(_pot.SeatPoint(seat).position + up * _markerHeight, _factory.Palette.Get(_session.DropQueue[next]));
+        }
+
+        /// <summary>Số ếch no đã nổ xong (màn ếch rơi: con mới chỉ rơi sau khi con cũ nổ).</summary>
+        private int _burst;
+
+        private int FreeSeatForDrop()
+        {
+            Fill(_seatOwners, _pot.SeatCount);
+            for (var i = 0; i < _seatOwners.Count; i++)
+                if (SeatClear(i)) return i;
+            return -1;
+        }
+
+        private bool SeatClear(int index)
+        {
+            Fill(_seatOwners, _pot.SeatCount);
+            if (_seatOwners[index] != -1) return false;
+            var seat = _pot.SeatPoint(index).position;
+            foreach (var kv in _onPot)
+            {
+                var o = kv.Value;
+                if (o == null || !o.gameObject.activeInHierarchy) continue;
+                var d = o.transform.position - seat;
+                d.y = 0f;
+                if (d.magnitude < _dropClearance) return false;
+            }
+            return true;
+        }
+
+        // ---------- màn ếch rơi: một con mới rơi từ trên trời xuống đĩa chờ (hoặc lòng nồi nếu đĩa chưa trống)
+        private IEnumerator DropFrog(FrogDropped d)
+        {
+            var spec = new ObjectSpec(ObjectKind.Frog, d.Color);
+            var v = _factory.Create(d.ObjectId, spec, _pot.Center + Vector3.up * 50f, IdleRotation);
+            _factory.Forget(d.ObjectId); // không thuộc bàn chơi
+            v.gameObject.SetActive(false);
+            v.Busy = true;
+            _onPot[d.ObjectId] = v; // FrogEats / FrogLeaves chờ con này đáp xong (Busy)
+
+            // chỉ rơi khi có một đĩa trống THẬT (con cũ đã ăn xong, nhảy đi khỏi đĩa), xếp lượt theo thứ tự trong hàng
+            _dropWaiting.Add(d.Index);
+            _dropWaiting.Sort();
+            int seatIdx;
+            while (true)
+            {
+                if (!v) { _dropWaiting.Remove(d.Index); yield break; }
+                // con thứ i (sau 3 con đầu) chỉ rơi khi đã có đủ con cũ NỔ xong (không rơi ngay lúc thanh no đầy)
+                var exploded = _burst >= d.Index - _pot.SeatCount + 1;
+                seatIdx = -1;
+                if (_dropWaiting[0] == d.Index && exploded)
+                {
+                    // đã có mũi tên thì rơi đúng đĩa đó
+                    if (!_dropSeat.TryGetValue(d.Index, out var marked)) seatIdx = FreeSeatForDrop();
+                    else if (SeatClear(marked)) seatIdx = marked;
+                }
+                if (seatIdx >= 0) break;
+                yield return null;
+            }
+            _seatOwners[seatIdx] = d.ObjectId; // giữ đĩa ngay, con sau không tranh
+            _seatOf[d.ObjectId] = seatIdx;
+            _dropWaiting.Remove(d.Index);
+            _dropSeat[d.Index] = seatIdx; // mũi tên lướt về đúng đĩa này
+            // một nhịp ngẫu nhiên cho bất ngờ
+            yield return new WaitForSeconds(UnityEngine.Random.Range(_dropDelay.x, _dropDelay.y));
+            if (!v) yield break;
+
+            var toPot = false;
+            var to = SeatPosition(d.ObjectId);
+            var from = to + Vector3.up * _dropHeight;
+            _dropSeat.Remove(d.Index);
+            _dropsStarted = Mathf.Max(_dropsStarted, d.Index + 1); // mũi tên chuyển sang con kế tiếp
+            DropStarted?.Invoke(d.Index);
+            Sfx(SoundId.DropWhoosh);
+
+            var shadow = _dropShadow != null ? Instantiate(_dropShadow, to + Vector3.up * 0.03f, _dropShadow.transform.rotation, transform) : null;
+            var shadowScale = shadow != null ? shadow.transform.localScale : Vector3.one;
+            v.transform.SetPositionAndRotation(from, IdleRotation * Quaternion.Euler(0f, UnityEngine.Random.Range(-40f, 40f), 0f));
+            v.gameObject.SetActive(true);
+            v.PlayAnim(_frogStates.jumpOff, 0f);
+            var spin = v.transform.rotation;
+            yield return Tween.Run(_dropTime, k =>
+            {
+                if (!v) return;
+                v.transform.position = Vector3.LerpUnclamped(from, to, k * k);
+                v.transform.rotation = Quaternion.Slerp(spin, IdleRotation, k);
+                if (shadow != null) shadow.transform.localScale = shadowScale * Mathf.Lerp(0.25f, 1f, k);
+            }, t => t);
+            if (shadow != null) Destroy(shadow);
+            if (!v) yield break;
+
+            v.transform.SetPositionAndRotation(to, IdleRotation);
+            if (toPot) _inPot.Add(d.ObjectId);
+            Sfx(SoundId.DropLand);
+            if (_dropLand != null) Instantiate(_dropLand, to + Vector3.up * 0.1f, Quaternion.identity, transform);
+            v.PlayAnim(_frogStates.land);
+            v.SetHunger(0f, true);
+            // mấy con đang ngồi gần giật mình nhún một cái
+            foreach (var kv in _onPot)
+            {
+                var other = kv.Value;
+                if (other == null || other == v || other.Busy) continue;
+                if (Vector3.Distance(other.transform.position, to) < 3.2f) other.PlayAnim(_frogStates.land);
+            }
+            if (UnityEngine.Random.value < 0.3f) Feel(v, FrogMood.Shock);
+            yield return new WaitForSeconds(0.2f);
+            if (!v) yield break;
+            v.PlayAnim(_frogStates.idle);
+            v.Busy = false;
+            if (toPot && PendingEats(d.ObjectId) == 0) Feel(v, FrogMood.Cry);
         }
 
         private IEnumerator Reveal(int id)
@@ -955,6 +1146,7 @@ namespace WTF.Presentation.Flow
             yield return Tween.Scale(v.transform, s * 1.15f, _timings.revealTime * 0.5f);
             Sfx(SoundId.Crack);
             v.SetHidden(false, null);
+            RefreshSleep(false); // vừa lộ ra: chưa có đường thì dây leo mọc lên
             if (v.Kind == ObjectKind.Frog) v.PlayAnim(_frogStates.wake);
             yield return Tween.Scale(v.transform, s, _timings.revealTime * 0.5f, Tween.EaseOutBack);
             if (v.Kind == ObjectKind.Frog) { yield return new WaitForSeconds(0.6f); v.PlayAnim(_frogStates.idle); }
@@ -1014,6 +1206,7 @@ namespace WTF.Presentation.Flow
             var to = _layout.CellToWorld(sp.Cell);
             if (well != null) yield return Tween.Jump(v.transform, to, 0.55f, _timings.spawnSlideTime); // khạc ra theo cung
             else yield return Tween.Move(v.transform, to, _timings.spawnSlideTime, Tween.EaseOutQuad);
+            RefreshSleep(false);
         }
     }
 }

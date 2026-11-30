@@ -37,5 +37,8 @@ namespace WTF.Presentation.Audio
         CoinBurst = 27,     // ếch vương miện nổ pháo hoa xu
         CoinClink = 28,     // một đồng xu chạm nước / cỏ
         Wink = 29,          // ếch nháy mắt
+        DropWhoosh = 30,    // màn ếch rơi: tiếng vút khi ếch rơi từ trên xuống
+        DropLand = 31,      // màn ếch rơi: ếch đáp xuống đĩa chờ
+        GrindCrunch = 32,   // khối bị con lăn cắn vào (rắc)
     }
 }

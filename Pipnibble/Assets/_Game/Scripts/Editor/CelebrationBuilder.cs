@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -92,6 +93,7 @@ namespace WTF.Editor
 
             Wire(crown, coin, magic, coinBurst, splash, sparkle, ripple);
             WireLooks(CelebrationFaces.Build());
+            WireBursts(new[] { magic }.Concat(CelebrationBursts.Build(Prefab, star, confetti, dot, ringMat, glow)).ToArray());
             AssetDatabase.SaveAssets();
             Debug.Log("[WTF] Đã dựng tiết mục ếch no và ếch vương miện.");
         }
@@ -154,13 +156,26 @@ namespace WTF.Editor
             EditorSceneManager.SaveScene(celebration.gameObject.scene);
         }
 
+        private static void WireBursts(GameObject[] bursts)
+        {
+            var celebration = Object.FindObjectOfType<FrogCelebration>(true);
+            var so = new SerializedObject(celebration);
+            var list = so.FindProperty("_bursts");
+            if (list.arraySize > 0) return; // đã chỉnh tay thì giữ
+            list.arraySize = bursts.Length;
+            for (var i = 0; i < bursts.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = bursts[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(celebration.gameObject.scene);
+            EditorSceneManager.SaveScene(celebration.gameObject.scene);
+        }
+
         private static void Assign(SerializedObject so, string field, Object value)
         {
             var p = so.FindProperty(field);
             if (p.objectReferenceValue == null) p.objectReferenceValue = value;
         }
 
-        private static void AddSound(SoundId id, string clip, float volume, Vector2 pitch, float minInterval)
+        internal static void AddSound(SoundId id, string clip, float volume, Vector2 pitch, float minInterval)
         {
             var root = PrefabUtility.LoadPrefabContents(AudioPath);
             try
@@ -172,7 +187,7 @@ namespace WTF.Editor
                 list.arraySize++;
                 var e = list.GetArrayElementAtIndex(list.arraySize - 1);
                 e.FindPropertyRelative("id").intValue = (int)id;
-                e.FindPropertyRelative("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(SoundDir + clip);
+                e.FindPropertyRelative("clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(clip.StartsWith("Assets/") ? clip : SoundDir + clip);
                 e.FindPropertyRelative("volume").floatValue = volume;
                 e.FindPropertyRelative("pitch").vector2Value = pitch;
                 e.FindPropertyRelative("loop").boolValue = false;
@@ -184,7 +199,7 @@ namespace WTF.Editor
         }
 
         // ------------------------------------------------------------------ hạt
-        private static GameObject Prefab(string name, System.Action<Transform> build)
+        internal static GameObject Prefab(string name, System.Action<Transform> build)
         {
             var path = Dir + name + ".prefab";
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -205,7 +220,7 @@ namespace WTF.Editor
             return prefab;
         }
 
-        private static ParticleSystem Base(Transform parent, string name, Material material, int count)
+        internal static ParticleSystem Base(Transform parent, string name, Material material, int count)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -225,7 +240,7 @@ namespace WTF.Editor
             return ps;
         }
 
-        private static void Flash(Transform parent, string name, Material material, Color color, float size, float time, bool grow = false)
+        internal static void Flash(Transform parent, string name, Material material, Color color, float size, float time, bool grow = false)
         {
             var ps = Base(parent, name, material, 1);
             var main = ps.main;
@@ -241,7 +256,7 @@ namespace WTF.Editor
             Fade(ps, grow ? 0.2f : 0.35f);
         }
 
-        private static ParticleSystem Burst(Transform parent, string name, Material material, int count, Vector2 speed, Vector2 size,
+        internal static ParticleSystem Burst(Transform parent, string name, Material material, int count, Vector2 speed, Vector2 size,
             Vector2 life, float gravity, ParticleSystem.MinMaxGradient color, bool spin, bool upward = false)
         {
             var ps = Base(parent, name, material, count);
@@ -333,7 +348,7 @@ namespace WTF.Editor
             Fade(ps, 0.8f);
         }
 
-        private static void Fade(ParticleSystem ps, float holdUntil)
+        internal static void Fade(ParticleSystem ps, float holdUntil)
         {
             var color = ps.colorOverLifetime;
             color.enabled = true;
@@ -343,7 +358,7 @@ namespace WTF.Editor
             color.color = g;
         }
 
-        private static ParticleSystem.MinMaxGradient Colors(Color a, Color b, Color c)
+        internal static ParticleSystem.MinMaxGradient Colors(Color a, Color b, Color c)
         {
             var g = new Gradient { mode = GradientMode.Fixed };
             g.SetKeys(new[] { new GradientColorKey(a, 0.34f), new GradientColorKey(b, 0.67f), new GradientColorKey(c, 1f) },

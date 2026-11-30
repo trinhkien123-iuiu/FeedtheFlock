@@ -71,6 +71,18 @@ namespace WTF.Core.Session
         public FrogSeated(int objectId, int color, int seat) { ObjectId = objectId; Color = color; Seat = seat; }
     }
 
+    /// <summary>Màn đặc biệt: một con ếch mới rơi xuống đĩa chờ.</summary>
+    public sealed class FrogDropped : IGameEvent
+    {
+        public int ObjectId { get; }
+        public int Color { get; }
+        public int Seat { get; }
+        /// <summary>Vị trí của con này trong hàng chờ rơi (0 = con đầu tiên).</summary>
+        public int Index { get; }
+        public FrogDropped(int objectId, int color, int seat, int index)
+        { ObjectId = objectId; Color = color; Seat = seat; Index = index; }
+    }
+
     public sealed class FrogAte : IGameEvent
     {
         public int ObjectId { get; }

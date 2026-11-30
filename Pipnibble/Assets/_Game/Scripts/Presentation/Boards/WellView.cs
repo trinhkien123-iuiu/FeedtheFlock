@@ -37,6 +37,8 @@ namespace WTF.Presentation.Boards
         [Tooltip("Vật kế tiếp nằm trong hòm thì trong ống cũng chỉ thấy hòm")]
         [SerializeField] private GameObject _cratePreview;
         [SerializeField] private ColorPalette _palette;
+        [Tooltip("Màu khối thức ăn (để trống = dùng chung màu ếch)")]
+        [SerializeField] private ColorPalette _foodPalette;
         [Tooltip("TÂM mô hình trong ống, theo hướng giếng quay (z = phía miệng)")]
         [SerializeField] private Vector3 _previewPosition = new Vector3(0f, 0.75f, -0.07f);
         [SerializeField, Range(0.2f, 1f)] private float _frogScale = 0.7f;
@@ -48,7 +50,7 @@ namespace WTF.Presentation.Boards
         [SerializeField] private Vector3 _sideBadgePosition = new Vector3(0f, 1.55f, -0.11f);
 
         [Header("Khối thức ăn dịch thêm so với ếch (toạ độ bàn: y / z âm = xuống thấp trên màn hình)")]
-        [SerializeField] private Vector3 _foodShiftDown = new Vector3(0f, -0.1f, -0.1f);
+        [SerializeField] private Vector3 _foodShiftDown = new Vector3(0f, -0.23f, -0.025f);
         [Tooltip("Ống quay lên trên")]
         [SerializeField] private Vector3 _foodShiftUp = new Vector3(0f, -0.1f, -0.1f);
 
@@ -128,7 +130,8 @@ namespace WTF.Presentation.Boards
             var view = spec.Hidden ? null : model.GetComponent<BoardObjectView>();
             if (view != null)
             {
-                view.Init(-1, spec.Kind, spec.Color, _palette != null ? _palette.Get(spec.Color) : Color.white);
+                var palette = spec.Kind == ObjectKind.Food && _foodPalette != null ? _foodPalette : _palette;
+            view.Init(-1, spec.Kind, spec.Color, palette != null ? palette.Get(spec.Color) : Color.white);
                 view.SetGroundShadow(false);
                 view.enabled = false;
             }

@@ -82,11 +82,11 @@ MonoBehaviour:
     loop: 0
     minInterval: 0
   - id: 16
-    clip: {fileID: 8300000, guid: 0e307209b417f674f9e53dfed4013edc, type: 3}
+    clip: {fileID: 8300000, guid: 5da023f3c02bcf346aed0ad0b1aad70b, type: 3}
     volume: 0.55
-    pitch: {x: 0.85, y: 1.15}
+    pitch: {x: 0.95, y: 1.1}
     loop: 0
-    minInterval: 0
+    minInterval: 0.4
   - id: 17
     clip: {fileID: 8300000, guid: 742ec167e2ebab946902b1f5a4b2a407, type: 3}
     volume: 0.5
@@ -200,13 +200,31 @@ MonoBehaviour:
     volume: 0.55
     pitch: {x: 0.85, y: 1.3}
     loop: 0
-    minInterval: 0.045
+    minInterval: 0.08
   - id: 29
     clip: {fileID: 8300000, guid: d37aa0982efc92842958478269deee00, type: 3}
     volume: 0.7
     pitch: {x: 1, y: 1.1}
     loop: 0
     minInterval: 0.1
+  - id: 30
+    clip: {fileID: 8300000, guid: 5086bdd31ca38144c9d5ce2bd83124c8, type: 3}
+    volume: 0.8
+    pitch: {x: 0.95, y: 1.12}
+    loop: 0
+    minInterval: 0.08
+  - id: 31
+    clip: {fileID: 8300000, guid: 0bd761f2232e9ed489686c43f1c64dbe, type: 3}
+    volume: 0.95
+    pitch: {x: 0.9, y: 1.05}
+    loop: 0
+    minInterval: 0.06
+  - id: 32
+    clip: {fileID: 8300000, guid: d742ef9437e6f044981c10d4ab50140f, type: 3}
+    volume: 0.75
+    pitch: {x: 0.9, y: 1.1}
+    loop: 0
+    minInterval: 0.12
   _praise:
   - {fileID: 8300000, guid: 6a4ad5936e8b65b48b306a2884f44837, type: 3}
   - {fileID: 8300000, guid: 6262e16023865b045a70ce468cd2645a, type: 3}
@@ -219,4 +237,4 @@ MonoBehaviour:
   - {fileID: 8300000, guid: e603d7a98f6e7274282e0adc24e6f844, type: 3}
   - {fileID: 8300000, guid: 2bf36eede8ad60d42ba80ab19e9ebbc4, type: 3}
   _praiseVolume: 1
-  _voices: 16
+  _voices: 24

@@ -62,6 +62,15 @@ namespace WTF.App
         [SerializeField] private int _rejectPulseMs = 40;
         [SerializeField] private int _rejectPulseAmp = 140;
 
+        [Header("Màn đặc biệt (ếch rơi)")]
+        [Tooltip("Nhãn HUD thay cho LVL n")]
+        [SerializeField] private string _specialLabel = "SPECIAL";
+        [Tooltip("Xu thưởng thêm khi thắng màn đặc biệt")]
+        [SerializeField, Min(0)] private int _specialBonus = 30;
+
+        private int _special = -1;
+        public bool PlayingSpecial => _special >= 0;
+
         [Header("Ếch đội vương miện")]
         [SerializeField] private CrownRule _crowns = new CrownRule();
 
@@ -84,7 +93,7 @@ namespace WTF.App
             _input.Tapped += Tap;
             // thắng: về Home; chơi lại level: đi qua scene Loading rồi vào lại scene Game (level lưu trong ProgressStore)
             _ui.NextRequested += LeaveAfterWin;
-            _ui.RetryRequested += () => LoadLevel(_levelIndex);
+            _ui.RetryRequested += () => { if (_special >= 0) LoadSpecial(_special); else LoadLevel(_levelIndex); };
             _combo = new ComboCounter(_comboWindow);
             _player.FrogFinished += OnFrogFinished;
             _player.CrownCollected += () => _crownBonus += _crowns.coins;
@@ -124,28 +133,46 @@ namespace WTF.App
         private int CurrentLevel() => _forceLevelIndex >= 0 ? _forceLevelIndex : _progress.CurrentLevelIndex;
 
         /// <summary>Vào scene (sau scene Loading): nạp level đang tới.</summary>
-        private void Start() => LoadLevel(CurrentLevel());
+        private void Start()
+        {
+            var pending = _progress.PendingSpecial;
+            if (_forceLevelIndex < 0 && pending >= 0 && _levels.GetSpecial(pending) != null) LoadSpecial(pending);
+            else LoadLevel(CurrentLevel());
+        }
 
         /// <summary>Bấm Next ở panel thắng: về Home, bấm Play ở đó mới vào level mới.</summary>
         private void LeaveAfterWin()
         {
             if (_forceLevelIndex >= 0) { LoadLevel(_levelIndex + 1); return; } // đang ép level để test: nạp thẳng
-            _progress.CurrentLevelIndex = _levelIndex + 1;
+            if (_special < 0) _progress.CurrentLevelIndex = _levelIndex + 1;
             SceneFlow.Go(SceneFlow.Home);
         }
 
         private void ReloadThroughLoading(int index)
         {
             if (_forceLevelIndex >= 0) { LoadLevel(index); return; } // đang ép level để test: nạp thẳng
-            _progress.CurrentLevelIndex = index;
+            if (_special < 0) _progress.CurrentLevelIndex = index; // màn đặc biệt: PendingSpecial vẫn giữ → vào lại đúng màn
             SceneFlow.Go(SceneFlow.Game);
         }
 
         public void LoadLevel(int index)
         {
+            _special = -1;
             _levelIndex = Mathf.Max(0, index);
             _progress.CurrentLevelIndex = _levelIndex;
-            var asset = _levels.Get(_levelIndex);
+            Begin(_levels.Get(_levelIndex));
+        }
+
+        /// <summary>Nạp màn đặc biệt thứ <paramref name="index"/> (không đổi level đang tới).</summary>
+        public void LoadSpecial(int index)
+        {
+            _special = index;
+            _levelIndex = _progress.CurrentLevelIndex;
+            Begin(_levels.GetSpecial(index));
+        }
+
+        private void Begin(LevelAsset asset)
+        {
             _layout.SetLevelOffset(asset.Data.gridOffsetX);
             _session = new GameSession(asset.ToModel(), _config.ToRules());
             _board.Build(_session.Board);
@@ -160,10 +187,17 @@ namespace WTF.App
             _combo.Reset();
             if (_fireworks != null) { StopCoroutine(_fireworks); _fireworks = null; } // bấm Next sớm: thôi bắn pháo
             if (_music != null) _music.Hold(false);
-            _ui.ShowPlaying(_levelIndex + 1);
-            _ui.BeginTutorial(_levelIndex + 1);
-            var number = _levelIndex + 1;
-            if (!_settings.FeatureSeen(number) && _ui.TryShowFeature(number)) _settings.MarkFeatureSeen(number);
+            if (_special >= 0)
+            {
+                _ui.ShowPlaying(_levelIndex + 1, _specialLabel);
+            }
+            else
+            {
+                _ui.ShowPlaying(_levelIndex + 1);
+                _ui.BeginTutorial(_levelIndex + 1);
+                var number = _levelIndex + 1;
+                if (!_settings.FeatureSeen(number) && _ui.TryShowFeature(number)) _settings.MarkFeatureSeen(number);
+            }
             _player.Play(_session.Start());
         }
 
@@ -226,7 +260,27 @@ namespace WTF.App
             while (!_player.IsIdle) yield return null;
             yield return new WaitForSeconds(0.3f);
             if (_music != null) _music.Hold(true); // nhường chỗ cho nhạc thắng / thua
-            if (_session.State == GameState.Won) { var reward = _winCoins + _crownBonus; _progress.AddCoins(reward); _progress.CurrentLevelIndex = _levelIndex + 1; _ui.ShowWin(_player.LastDepartedFrogColorId, reward); PlaySound(SoundId.Finish); _fireworks = StartCoroutine(WinFireworks()); }
+            if (_session.State == GameState.Won)
+            {
+                var reward = _winCoins + _crownBonus;
+                if (_special >= 0)
+                {
+                    reward += _specialBonus;
+                    _progress.MarkSpecialDone(_special);
+                    _progress.PendingSpecial = -1;
+                }
+                else
+                {
+                    _progress.CurrentLevelIndex = _levelIndex + 1;
+                    // thắng level có màn đặc biệt đi kèm (chưa chơi qua): lần sau bấm Play là vào màn đặc biệt
+                    var next = _levels.SpecialAfter(_levelIndex + 1);
+                    if (_forceLevelIndex < 0 && next >= 0 && !_progress.SpecialDone(next)) _progress.PendingSpecial = next;
+                }
+                _progress.AddCoins(reward);
+                _ui.ShowWin(_player.LastDepartedFrogColorId, reward);
+                PlaySound(SoundId.Finish);
+                _fireworks = StartCoroutine(WinFireworks());
+            }
             else { _ui.ShowLose(_loseReason, _player.LastDepartedFrogColorId); PlaySound(SoundId.Lose); }
         }
     }

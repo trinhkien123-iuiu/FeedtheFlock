@@ -19,6 +19,10 @@ namespace WTF.Core.Session
         int FrogsRemaining { get; }
         int FrogsTotal { get; }
         bool CanTap(GridPos cell, out RejectReason reason);
+        /// <summary>Màn đặc biệt: hàng màu ếch sẽ rơi xuống (cả những con đã rơi). Rỗng = màn thường.</summary>
+        IReadOnlyList<int> DropQueue { get; }
+        /// <summary>Số ếch trong <see cref="DropQueue"/> đã rơi xuống.</summary>
+        int Dropped { get; }
         /// <summary>Ô có vật và vật đó đi được tới hàng cửa ra (bỏ qua sức chứa nồi/cọc). Dùng cho hiển thị: ếch không có đường ra thì ngủ.</summary>
         bool HasExitPath(GridPos cell);
     }
@@ -36,6 +40,9 @@ namespace WTF.Core.Session
         private readonly IPathFinder _pathFinder;
         private readonly List<GridPos> _pathBuffer = new List<GridPos>();
         private int _nextId;
+
+        public IReadOnlyList<int> DropQueue { get; }
+        public int Dropped { get; private set; }
 
         public GameState State { get; private set; }
         public Board Board { get; }
@@ -70,6 +77,7 @@ namespace WTF.Core.Session
             Pot = new SeedPot(Rules.PotCapacity);
             Seats = new Seats(Rules.SeatCount);
             FrogsTotal = FrogsRemaining = level.CountFrogs();
+            DropQueue = level.DropQueue;
             State = GameState.Ready;
         }
 
@@ -86,6 +94,8 @@ namespace WTF.Core.Session
             FrogsRemaining = src.FrogsRemaining;
             FrogsTotal = src.FrogsTotal;
             TapCount = src.TapCount;
+            DropQueue = src.DropQueue;
+            Dropped = src.Dropped;
         }
 
         /// <summary>Bản sao độc lập (bộ giải / gợi ý dùng để thử nước đi).</summary>
@@ -98,6 +108,7 @@ namespace WTF.Core.Session
             State = GameState.Playing;
             var events = new List<IGameEvent>();
             ResolveFeatures(events);
+            DropFrogs(events);
             CheckEnd(events);
             return events;
         }
@@ -138,6 +149,7 @@ namespace WTF.Core.Session
             }
 
             ResolveFeeding(events);
+            DropFrogs(events);
             ResolveFeatures(events);
             CheckEnd(events);
             return events;
@@ -181,6 +193,23 @@ namespace WTF.Core.Session
                 Seats.Release(frog.Seat);
                 FrogsRemaining--;
                 events.Add(new FrogLeft(frog.ObjectId, frog.Seat, FrogsRemaining));
+            }
+        }
+
+        /// <summary>
+        /// Màn đặc biệt: cọc nào trống thì con kế tiếp trong hàng rơi xuống ngay, ăn luôn hạt đang chờ trong nồi (có thể
+        /// no rồi đi, nhường chỗ cho con sau). Lặp tới khi hết cọc trống hoặc hết hàng.
+        /// </summary>
+        private void DropFrogs(List<IGameEvent> events)
+        {
+            while (Dropped < DropQueue.Count && Seats.FreeCount > 0)
+            {
+                var color = DropQueue[Dropped];
+                var id = _nextId++;
+                Seats.TrySeat(id, color, Rules.FrogAppetite, out var seated);
+                events.Add(new FrogDropped(id, color, seated.Seat, Dropped));
+                Dropped++;
+                ResolveFeeding(events);
             }
         }
 
@@ -265,6 +294,7 @@ namespace WTF.Core.Session
         public string StateKey()
         {
             var sb = new StringBuilder(256);
+            sb.Append(Dropped).Append('#');
             foreach (var o in Board.Objects) sb.Append(o.Id).Append(o.Hidden ? '?' : ':').Append(o.Position.X).Append(',').Append(o.Position.Y).Append(';');
             sb.Append('|');
             foreach (var kv in Pot.Contents) sb.Append(kv.Key).Append('x').Append(kv.Value).Append(';');

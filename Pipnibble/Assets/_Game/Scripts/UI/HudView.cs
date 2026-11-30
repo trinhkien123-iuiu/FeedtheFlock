@@ -20,5 +20,11 @@ namespace WTF.UI
         {
             if (_levelLabel != null) _levelLabel.text = string.Format(_format, levelNumber);
         }
+
+        /// <summary>Nhãn tuỳ ý (vd. màn đặc biệt).</summary>
+        public void SetText(string text)
+        {
+            if (_levelLabel != null) _levelLabel.text = text;
+        }
     }
 }

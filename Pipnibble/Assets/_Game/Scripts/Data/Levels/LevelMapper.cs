@@ -30,7 +30,8 @@ namespace WTF.Data.Levels
                 elevators.Add(new ElevatorDefinition(origin, e.size, wave));
             }
 
-            return new LevelModel(json.levelName, json.width, json.height, blocked, objects, wells, elevators);
+            return new LevelModel(json.levelName, json.width, json.height, blocked, objects, wells, elevators,
+                json.dropQueue != null && json.dropQueue.Count > 0 ? json.dropQueue.ToArray() : null);
         }
 
         public static GridPos ToPos(CellData c) => new GridPos(c.x, c.y);

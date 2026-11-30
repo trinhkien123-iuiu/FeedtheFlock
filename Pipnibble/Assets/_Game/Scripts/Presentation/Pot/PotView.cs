@@ -28,6 +28,13 @@ namespace WTF.Presentation.Pot
         [SerializeField] private Transform _spout;
         [Tooltip("Hai con lăn trong cửa kính (grinderPiece trên, grinderPiece2 dưới) — quay khi nghiền")]
         [SerializeField] private Transform[] _grinderParts;
+        [Header("Hiệu ứng máy nghiền")]
+        [Tooltip("Vụn + bụi văng ra ở cửa máy trong lúc nghiền (tô màu khối)")]
+        [SerializeField] private ParticleSystem _grindCrumbs;
+        [Tooltip("Vỏ máy phập phồng khi nghiền (vỏ + núm…); con lăn KHÔNG nằm trong này, giữ nguyên")]
+        [SerializeField] private Transform[] _grinderBody = new Transform[0];
+        [SerializeField, Range(0f, 0.2f)] private float _bodyPulse = 0.05f;
+        [SerializeField, Min(1f)] private float _bodyPulseHz = 11f;
         [Tooltip("Tâm đáy nồi")]
         [SerializeField] private Transform _potCenter;
         [Tooltip("Gốc collider đáy + thành nồi; trục up = trục của nồi (nồi gốc nghiêng 30°)")]
@@ -592,9 +599,39 @@ namespace WTF.Presentation.Pot
         /// Khối KHÔNG đứng yên: bị con lăn kéo dần vào trong máy theo chiều sâu (qua khe, khuất sau con lăn)
         /// trong lúc bị ép bẹp — nhìn từ ngoài là khối bị nuốt dần, không phải bị thu nhỏ.
         /// </summary>
-        private IEnumerator RunGrind(GrindDeformer d, Transform block, float duration)
+        private IEnumerator RunGrind(GrindDeformer d, Transform block, float duration, Color tint)
         {
             var start = block != null ? block.position : Vector3.zero;
+            GrindStarted?.Invoke();
+            // vụn cùng màu khối văng ra ở cửa máy suốt lúc nghiền
+            ParticleSystem crumbs = null;
+            if (_grindCrumbs != null && _grinderWindow != null)
+            {
+                crumbs = Instantiate(_grindCrumbs, _grinderWindow.position, Quaternion.LookRotation(-GrinderInward + Up * 0.6f, Up), transform);
+                foreach (var ps in crumbs.GetComponentsInChildren<ParticleSystem>())
+                {
+                    if (ps.name.Contains("Dust") || ps.name.Contains("Water")) continue; // bụi, nước giữ màu riêng
+                    var main = ps.main;
+                    main.startColor = new ParticleSystem.MinMaxGradient(tint, Color.Lerp(tint, Color.white, 0.35f));
+                }
+                crumbs.Play(true);
+            }
+            // vỏ máy phập phồng quanh tâm chung (các phần cùng to ra, không tách rời nhau)
+            var bodyScale = new Vector3[_grinderBody.Length];
+            var bodyPos = new Vector3[_grinderBody.Length];
+            var pivot = Vector3.zero;
+            var parts = 0;
+            for (var i = 0; i < _grinderBody.Length; i++)
+            {
+                var b = _grinderBody[i];
+                if (b == null) continue;
+                bodyScale[i] = b.localScale;
+                bodyPos[i] = b.position;
+                var rend = b.GetComponent<Renderer>();
+                pivot += rend != null ? rend.bounds.center : b.position;
+                parts++;
+            }
+            if (parts > 0) pivot /= parts;
             var nextTick = 0f;
             var from = d != null ? d.Progress : 0f; // đã ép một phần lúc trượt vào cửa
             for (var t = 0f; t < duration && d != null; t += Time.deltaTime)
@@ -603,9 +640,26 @@ namespace WTF.Presentation.Pot
                 d.Progress = Mathf.Lerp(from, 1f, p);
                 if (t >= nextTick) { nextTick = t + _grindTickInterval; GrindTick?.Invoke(); }
                 if (block != null) block.position = start + GrindPull(p) + Random.insideUnitSphere * _grindShake * Mathf.Sin(p * Mathf.PI);
+                // máy phập phồng như đang nhai, mạnh lúc đầu rồi dịu dần
+                var beat = Mathf.Abs(Mathf.Sin(t * _bodyPulseHz * Mathf.PI)) * Mathf.Lerp(1f, 0.4f, p);
+                var squash = new Vector3(1f + _bodyPulse * beat, 1f - _bodyPulse * 0.7f * beat, 1f + _bodyPulse * beat);
+                for (var i = 0; i < _grinderBody.Length; i++)
+                {
+                    var b = _grinderBody[i];
+                    if (b == null) continue;
+                    b.localScale = Vector3.Scale(bodyScale[i], squash);
+                    b.position = pivot + Vector3.Scale(bodyPos[i] - pivot, squash);
+                }
                 yield return null;
             }
             if (d != null) d.Progress = 1f;
+            for (var i = 0; i < _grinderBody.Length; i++)
+                if (_grinderBody[i] != null) { _grinderBody[i].localScale = bodyScale[i]; _grinderBody[i].position = bodyPos[i]; }
+            if (crumbs != null)
+            {
+                crumbs.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+                Destroy(crumbs.gameObject, 1.5f);
+            }
         }
 
         /// <summary>Con lăn quay LIÊN TỤC như bản gốc (cả lúc máy rảnh).</summary>
@@ -667,7 +721,7 @@ namespace WTF.Presentation.Pot
             var blockPos = block != null ? block.position : Vector3.zero;
             var grinding = block != null && _grinding != null && _grinding.transform.IsChildOf(block) ? _grinding : null;
             // khối đi vào máy tới hết đúng bằng thời gian phun hết hạt ra khỏi lỗ vòi
-            if (grinding != null) StartCoroutine(RunGrind(grinding, block, Mathf.Max(0.1f, count * _streamInterval)));
+            if (grinding != null) StartCoroutine(RunGrind(grinding, block, Mathf.Max(0.1f, count * _streamInterval), tint));
             // hạt ra theo ĐỒNG HỒ (khung hình chậm thì nhả bù nhiều hạt một khung) → phun xong đúng count × _streamInterval,
             // khớp thời gian nghiền: khối khuất hẳn cùng lúc hạt cuối rời máy
             var elapsed = 0f;
@@ -718,6 +772,9 @@ namespace WTF.Presentation.Pot
         // ---------------------------------------------------------------- sự kiện âm thanh (EventPlayer phát)
         /// <summary>Bắt đầu phun một mẻ hạt.</summary>
         public event System.Action SprayStarted;
+
+        /// <summary>Khối bắt đầu bị con lăn cắn.</summary>
+        public event System.Action GrindStarted;
         /// <summary>Máy đang nghiền: nhịp đều mỗi <c>_grindTickInterval</c> giây.</summary>
         public event System.Action GrindTick;
         /// <summary>Một hạt vừa chạm đáy.</summary>

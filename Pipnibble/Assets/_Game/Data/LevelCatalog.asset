@@ -43,3 +43,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c38d886f8383083488c8f72d64d32ee7, type: 2}
   - {fileID: 11400000, guid: 40434db4a9116d34e9bc76eb561dca9d, type: 2}
   - {fileID: 11400000, guid: ebbea2c5ec1e3b5458b63938ff658b12, type: 2}
+  _specials:
+  - afterLevel: 5
+    level: {fileID: 11400000, guid: cfe8e6a8ad0614b44a782a4697fa8778, type: 2}
+  - afterLevel: 12
+    level: {fileID: 11400000, guid: 049e720623b332340ab8b10dc55d930a, type: 2}
+  - afterLevel: 20
+    level: {fileID: 11400000, guid: 3dcbf1da5987eda4fa6993295b6a58b4, type: 2}

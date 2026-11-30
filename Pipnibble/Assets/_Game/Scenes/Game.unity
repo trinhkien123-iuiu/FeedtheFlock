@@ -8252,6 +8252,8 @@ MonoBehaviour:
   _tapPulseAmp: 60
   _rejectPulseMs: 40
   _rejectPulseAmp: 140
+  _specialLabel: SPECIAL
+  _specialBonus: 30
   _crowns:
     every: 3
     max: 4
@@ -8291,6 +8293,17 @@ MonoBehaviour:
   _celebration: {fileID: 1548342299}
   _crownPrefab: {fileID: 1030350583507417273, guid: 82c22beffc38f6043b18fbad23075e5f,
     type: 3}
+  _dropHeight: 9
+  _dropTime: 0.3
+  _dropDelay: {x: 0.2, y: 0.6}
+  _dropClearance: 0.9
+  _dropShadow: {fileID: 6880924129993849856, guid: b27dfe1ef5a2aed4d8aa697d56e808e7,
+    type: 3}
+  _dropLand: {fileID: 6791235082038664359, guid: c10f1c524239f494a957701be251d1dd,
+    type: 3}
+  _dropMarker: {fileID: 6793461881355288755, guid: 527980e1371f8a341b7f2a803e52d79e,
+    type: 3}
+  _markerHeight: 1.65
   _grassHeight: 0.62
   _objectHeight: 1
   _timings:
@@ -8371,6 +8384,7 @@ MonoBehaviour:
   _cratePrefab: {fileID: 1709254077376921, guid: 020cc1591f0b2d541adf6f4702c53abb,
     type: 3}
   _palette: {fileID: 11400000, guid: 116495c49bcffa84b97c52d9560def64, type: 2}
+  _foodPalette: {fileID: 11400000, guid: 2fcec593ed92abb42954017ae11ce69d, type: 2}
   _container: {fileID: 1040723647}
 --- !u!114 &135028068
 MonoBehaviour:
@@ -50679,6 +50693,13 @@ MonoBehaviour:
   _grinderParts:
   - {fileID: 1136}
   - {fileID: 1304}
+  _grindCrumbs: {fileID: 9068031571564812448, guid: 010ba6525f82a1243bf7be46734adf9c,
+    type: 3}
+  _grinderBody:
+  - {fileID: 492063716}
+  - {fileID: 591768073}
+  _bodyPulse: 0.05
+  _bodyPulseHz: 11
   _potCenter: {fileID: 1291571083}
   _physicsRoot: {fileID: 1505367257}
   _leaveTarget: {fileID: 962}
@@ -50856,6 +50877,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1412897589}
   - component: {fileID: 1412897590}
+  - component: {fileID: 1412897591}
   m_Layer: 5
   m_Name: EmoteLayer
   m_TagString: Untagged
@@ -50907,6 +50929,29 @@ MonoBehaviour:
   - 0.7
   - 0.35
   - 0.3
+--- !u!223 &1412897591
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1412897588}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 12
+  m_TargetDisplay: 0
 --- !u!1 &1414243073
 GameObject:
   m_ObjectHideFlags: 0
@@ -56563,6 +56608,22 @@ MonoBehaviour:
   _apexScale: 2.3
   _poseTime: 0.85
   _faceYaw: 180
+  _localHop: 1.2
+  _localJumpTime: 0.34
+  _localScale: 1.2
+  _localPoseTime: 0.5
+  _localBurstScale: 0.45
+  _localCoinBurstScale: 0.7
+  _localCoinCount: 28
+  _localRainRadius: 3.4
+  _table: {fileID: 1702448840}
+  _fallOffShare: 0.4
+  _rimHeight: 0.9
+  _rimReach: 1.3
+  _fallZone: {x: 11.6, y: 13.3, z: 4.1}
+  _dropTime: {x: 0.45, y: 0.7}
+  _bursts:
+  - {fileID: 7497949539275215111, guid: 5520a0cdc57b1a84588a45dd0b9f64d4, type: 3}
   _magicBurst: {fileID: 7497949539275215111, guid: 5520a0cdc57b1a84588a45dd0b9f64d4,
     type: 3}
   _coinBurst: {fileID: 5673678239255849178, guid: 5c1238789dd5b7a40af22ef9224f5684,

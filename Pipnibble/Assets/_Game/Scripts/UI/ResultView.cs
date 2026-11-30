@@ -13,6 +13,7 @@ namespace WTF.UI
         [SerializeField] private Image _frogIcon;
         [SerializeField] private Image _banner;
         [SerializeField] private int _bannerFrogColorId = -1;
+        [SerializeField] private Sprite[] _bannerSpritesByColor = Array.Empty<Sprite>();
         [SerializeField] private RectTransform _heading;
         [SerializeField] private RectTransform _headingParent;
         [SerializeField] private RectTransform _reward;
@@ -104,6 +105,17 @@ namespace WTF.UI
         {
             if (_banner == null || _banner.sprite == null) return false;
             SetFrogIcon(null);
+
+            if (_bannerSpritesByColor.Length > 0)
+            {
+                var sprite = colorId >= 0 && colorId < _bannerSpritesByColor.Length
+                    ? _bannerSpritesByColor[colorId]
+                    : null;
+                if (sprite == null && _bannerFrogColorId >= 0 && _bannerFrogColorId < _bannerSpritesByColor.Length)
+                    sprite = _bannerSpritesByColor[_bannerFrogColorId];
+                if (sprite != null) _banner.sprite = sprite;
+                return true;
+            }
 
             if (_bannerMaterial == null && _banner.material.HasProperty(SourceHue))
             {

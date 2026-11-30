@@ -11,19 +11,24 @@ namespace WTF.Presentation.Objects
         [SerializeField] private BoardObjectView _frogPrefab;
         [SerializeField] private BoardObjectView _foodPrefab;
         [SerializeField] private GameObject _cratePrefab;
+        [Tooltip("Màu ếch")]
         [SerializeField] private ColorPalette _palette;
+        [Tooltip("Màu khối thức ăn và hạt (để trống = dùng chung màu ếch)")]
+        [SerializeField] private ColorPalette _foodPalette;
         [SerializeField] private Transform _container;
 
         private readonly Dictionary<int, BoardObjectView> _views = new Dictionary<int, BoardObjectView>();
 
         public ColorPalette Palette => _palette;
+        public ColorPalette FoodPalette => _foodPalette != null ? _foodPalette : _palette;
         public GameObject CratePrefab => _cratePrefab;
 
         public BoardObjectView Create(int id, ObjectSpec spec, Vector3 position, Quaternion rotation)
         {
             var prefab = spec.Kind == ObjectKind.Frog ? _frogPrefab : _foodPrefab;
             var view = Instantiate(prefab, position, rotation, _container);
-            view.Init(id, spec.Kind, spec.Color, _palette.Get(spec.Color));
+            var palette = spec.Kind == ObjectKind.Frog ? _palette : FoodPalette;
+            view.Init(id, spec.Kind, spec.Color, palette.Get(spec.Color));
             view.SetHidden(spec.Hidden, _cratePrefab);
             _views[id] = view;
             return view;
