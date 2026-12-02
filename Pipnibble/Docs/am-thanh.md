@@ -1,6 +1,6 @@
 # Âm thanh (theme ếch)
 
-Clip gán trên prefab `Assets/_Game/Prefabs/Audio.prefab` (`SoundPlayer`) — đổi từng âm ngay trong Inspector
+Clip gán trên prefab `Assets/_Project/Prefabs/System/Audio.prefab` (`SoundPlayer`) — đổi từng âm ngay trong Inspector
 (clip, âm lượng, cao độ ngẫu nhiên, `minInterval` chống phát dồn). Menu `WTF/Build/Assign SFX` ghi lại cả bảng mặc định.
 
 | Sự kiện | SoundId | Clip | Nguồn |
@@ -23,9 +23,11 @@ Clip gán trên prefab `Assets/_Game/Prefabs/Audio.prefab` (`SoundPlayer`) — �
 | Bị chặn | Rejected | sound-cannotmove | FrogMatch |
 | Thắng | Finish | bgm-success | FrogMatch |
 | Pháo giấy trên panel Win (0,5 s) | Confetti | SFX_Confetti_Explosion_1 | Feed The Flock |
-| Pháo hoa trên panel Win (1,97 / 2,35 / 2,8 s — chỉnh trên `GameBootstrap`) | Firework | Firework | What The Flock |
+| Pháo hoa trên panel Win (mỗi quả một tiếng, cao độ khác nhau — lịch trên object `FireworkShow`) | Firework | Firework | What The Flock |
 | Thua | Lose | bgm-faild | FrogMatch |
 | Mua trong Shop | ShopBuy | sound-shopbuy | FrogMatch |
+| Tim vỡ | HeartBreak | HeartBreak.wav | tự tổng hợp |
+| Tim bay vào ô đếm | HeartGain | HeartGain.wav | tự tổng hợp |
 
 **Nhạc nền** (`MusicPlayer` trên object `Music`): Home `bgm-lobby`, Game `bgm-game`; theo nút Music; tạm ngưng khi phát nhạc thắng / thua.
 Tiếng chim hót và vỗ cánh của bản gốc đã bỏ.

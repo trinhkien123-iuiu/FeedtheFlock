@@ -1,5 +1,5 @@
 """
-Khôi phục tham chiếu script của package (UI, TextMeshPro, URP…) trong Assets/_Original/WhatTheFlock.
+Khôi phục tham chiếu script của package (UI, TextMeshPro, URP…) trong ArtSource/OriginalRip/WhatTheFlock.
 
 AssetRipper xuất kèm bản "dummy" của mọi script (cả script của package Unity) với GUID riêng, nằm trong
 ExportedProject/Assets/Scripts/<Assembly>/… Chúng ta KHÔNG copy thư mục Scripts nên các component Image, Button,
@@ -10,7 +10,7 @@ Script game riêng (Assembly-CSharp) không có bản thật → giữ nguyên (
 
 Cách dùng:
   python -I Tools/repair_original_scripts.py [--dry]
-  python -I Tools/repair_original_scripts.py --orig Assets/_Original/FrogMatch --export "<ExportedProject/Assets/Scripts>"
+  python -I Tools/repair_original_scripts.py --orig ArtSource/OriginalRip/FrogMatch --export "<ExportedProject/Assets/Scripts>"
     (bản rip FrogMatch: thêm spine-unity, và lớp chữ riêng TextMeshProUGUIOverrideMaterial → TextMeshProUGUI)
 """
 import glob
@@ -19,7 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORIG = os.path.join(ROOT, "Assets", "_Original", "WhatTheFlock")
+ORIG = os.path.join(ROOT, "ArtSource", "OriginalRip", "WhatTheFlock")
 EXPORT_SCRIPTS = r"D:/GitHub/FeedtheFlock/prototype/assets/what the flock/unity_export/ExportedProject/Assets/Scripts"
 EDITOR_DATA = r"C:/Program Files/Unity/Hub/Editor/2022.3.62f3/Editor/Data"
 TEXT_EXT = (".prefab", ".unity", ".asset", ".mat", ".controller")

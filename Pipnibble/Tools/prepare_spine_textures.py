@@ -3,7 +3,7 @@ Chuẩn bị atlas Spine của FrogMatch cho project (Color Space = Linear).
 
 Atlas gốc xuất kiểu premultiplied alpha (pma:true). Spine-unity khuyên dùng straight alpha khi ở Linear,
 nên tool này đọc ảnh GỐC trong bản rip, chia ngược alpha, loang màu ra vùng trong suốt (tránh viền tối khi lọc
-bilinear), rồi ghi ảnh + atlas (pma:false) vào Assets/_Original/FrogMatch/Spine. Chạy lại được nhiều lần.
+bilinear), rồi ghi ảnh + atlas (pma:false) vào ArtSource/OriginalRip/FrogMatch/Spine. Chạy lại được nhiều lần.
 
 Import setting trong Unity (sRGB bật, NPOT = None, không nén) do menu "WTF/Repair/Fix Spine Textures" đặt.
 
@@ -17,7 +17,7 @@ import numpy as np
 
 SRC = r"D:/GitHub/FeedtheFlock/prototype/assets/FrogMatch/unity_export/ExportedProject/Assets/Resources/ui/spine"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DST = os.path.join(ROOT, "Assets", "_Original", "FrogMatch", "Spine")
+DST = os.path.join(ROOT, "ArtSource", "OriginalRip", "FrogMatch", "Spine")
 ITEMS = ["loading/frog2", "lobby/mogu"]
 BLEED = 8
 

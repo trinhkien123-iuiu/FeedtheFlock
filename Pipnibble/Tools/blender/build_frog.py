@@ -201,8 +201,8 @@ for side, sx in (("L", 1), ("R", -1)):
     parts.append(ck)
 
 # ------------------------------------------------------------------ TAY, CHÂN, ĐUÔI
-# 4 bộ phận riêng: tay là "bàn găng" bầu dục ốp sát thân (3 u ngón chĩa vào trong-xuống, theo video mẫu);
-# chân là miếng bầu hạt đậu hai ngón ở đáy hông (theo ảnh mẫu) — xem side_foot.
+# Tay và chân là miếng bẹt bo tròn có rãnh (theo ảnh mẫu), ốp sát thân bằng pad(): tay hai bên bụng, chân sát đáy lùi về sau một chút.
+# Mỗi miếng dựng từ đường viền + các nếp lõm bằng flat_shell(); đổi hình dạng thì sửa ARM_* / FOOT_* và FOOT_DIR bên dưới.
 body_bvh = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
 BODY_C = Vector((0, 0, R * 0.94))
 
@@ -262,25 +262,8 @@ def pad(name, direction, along, balls=(), voxel=0.0045, smooth_it=2, ratio=0.3, 
     return o
 
 
-ARM_BALLS = [
-    (-0.055, 0.0, 0.0, 0.205, 0.195, 0.115),
-    (0.025, 0.0, 0.005, 0.17, 0.19, 0.11),
-    (0.135, -0.122, 0.005, 0.082, 0.064, 0.088),
-    (0.175, 0.0, 0.005, 0.085, 0.066, 0.092),
-    (0.135, 0.122, 0.005, 0.082, 0.064, 0.088),
-]
-# CHÂN (theo ảnh mẫu): miếng bầu phồng hình hạt đậu nằm chéo, mép phía trước có hai thuỳ ngón (trên to, giữa nhỏ)
-# ngăn nhau bằng khe; phần sau dưới tròn trơn. Đường viền đồ trực tiếp trên ảnh mẫu (điểm ảnh 200 × 190, ngón sang trái).
-FOOT_OUTLINE = [
-    (112, 27), (135, 32), (155, 47), (171, 68), (183, 91), (189, 114), (186, 135), (173, 153), (151, 166), (126, 171),
-    (103, 167), (86, 155), (75, 139), (69, 123), (74, 113),            # khe dưới
-    (63, 111), (55, 103), (52, 92), (55, 81), (63, 74), (76, 69),      # thuỳ giữa → khe trên
-    (63, 70), (53, 62), (50, 50), (57, 39), (73, 30), (92, 26),        # thuỳ trên
-]
-FOOT_CREASES = [((76, 69), (106, 63)), ((74, 113), (96, 104))]         # nếp lõm chạy từ khe vào lòng bàn
-FOOT_SCALE = 0.0037       # 1 điểm ảnh = bấy nhiêu đơn vị R
-FOOT_HEIGHT = 33.0        # độ phồng nửa dày (điểm ảnh)
-FOOT_ROUND = 38.0         # mép bo tròn trong khoảng này (điểm ảnh)
+
+PX = 0.0037     # 1 điểm ảnh = bấy nhiêu R
 
 
 def _segment_distance(px, py, a, b):
@@ -302,10 +285,24 @@ def _smooth_closed(points, steps=6):
     return out
 
 
-def foot_shell(name, flip_v, step=1.6):
-    """Khối phồng kín dựng từ đường viền: cao theo khoảng cách tới mép (bo tròn), lõm nhẹ theo nếp ngón."""
-    poly = _smooth_closed(FOOT_OUTLINE)
+def ellipse(cx, cy, rx, ry, n=14, bean=0.0):
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        k = 1.0 - bean * math.cos(t - math.pi) ** 2 * (1 if math.cos(t) < 0 else 0)
+        pts.append((cx + rx * math.cos(t) * k, cy + ry * math.sin(t)))
+    return pts
+
+
+def flat_shell(name, outline, creases, flip_v, height, round_px, crease_depth=0.34, crease_w=4.2, step=1.5):
+    """Miếng bẹt hình tròn bo mép (cao theo khoảng cách tới mép), lõm thành rãnh dọc các đường nếp."""
+    poly = _smooth_closed(outline)
     edges = list(zip(poly, poly[1:] + poly[:1]))
+    xs = [p[0] for p in poly]
+    ys = [p[1] for p in poly]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    x0, y0 = min(xs) - 3 * step, min(ys) - 3 * step
+    nx, ny = int((max(xs) - x0) / step) + 4, int((max(ys) - y0) / step) + 4
 
     def inside(x, y):
         c = False
@@ -314,30 +311,28 @@ def foot_shell(name, flip_v, step=1.6):
                 c = not c
         return c
 
-    nx, ny = int(150 / step) + 2, int(156 / step) + 2
     verts, faces, index = [], [], {}
 
     def vert(i, j, sign):
         key = (i, j, sign)
         if key not in index:
-            x, y = 45 + i * step, 21 + j * step
-            d = min(_segment_distance(x, y, a, b) for a, b in edges) if inside(x, y) else 0.0
-            k = min(1.0, d / FOOT_ROUND)
-            h = FOOT_HEIGHT * math.sqrt(max(0.0, k * (2.0 - k)))
-            for a, b in FOOT_CREASES:
-                c = _segment_distance(x, y, a, b)
-                h *= 1.0 - 0.24 * math.exp(-(c / 4.8) ** 2)
+            x, y = x0 + i * step, y0 + j * step
+            d = min(_segment_distance(x, y, p, q) for p, q in edges) if inside(x, y) else 0.0
+            k = min(1.0, d / round_px)
+            h = height * math.sqrt(max(0.0, k * (2.0 - k)))
+            for p, q in creases:
+                c = _segment_distance(x, y, p, q)
+                h *= 1.0 - crease_depth * math.exp(-(c / crease_w) ** 2)
             h = max(h, 1.2)
             index[key] = len(verts)
-            verts.append(((118 - x) * FOOT_SCALE * R, (100 - y) * FOOT_SCALE * R * flip_v, sign * h * FOOT_SCALE * R))
+            verts.append(((cx - x) * PX * R, (cy - y) * PX * R * flip_v, sign * h * PX * R))
         return index[key]
 
-    cells = {(i, j) for i in range(nx) for j in range(ny) if inside(45 + (i + 0.5) * step, 21 + (j + 0.5) * step)}
+    cells = {(i, j) for i in range(nx) for j in range(ny) if inside(x0 + (i + 0.5) * step, y0 + (j + 0.5) * step)}
     for i, j in cells:
         for sign in (1, -1):
             q = [vert(i, j, sign), vert(i + 1, j, sign), vert(i + 1, j + 1, sign), vert(i, j + 1, sign)]
             faces.append(q if sign > 0 else q[::-1])
-        # thành bên ở ô ngoài rìa
         for (di, dj), (c1, c2) in (((-1, 0), ((0, 1), (0, 0))), ((1, 0), ((1, 0), (1, 1))), ((0, -1), ((0, 0), (1, 0))), ((0, 1), ((1, 1), (0, 1)))):
             if (i + di, j + dj) in cells:
                 continue
@@ -357,25 +352,33 @@ def foot_shell(name, flip_v, step=1.6):
     return o
 
 
-FOOT_DIR = Vector((0.76, -0.46, -0.44))     # tâm miếng chân trên thân (bên phải nhìn từ trước; bên kia soi gương)
-FOOT_TOES = Vector((-0.45, -0.78, -0.52))   # hướng hai ngón chĩa: ra trước, hơi vào trong, chúc xuống
+# ---- hình dạng (toạ độ điểm ảnh, đầu ngón / ngón chân ở phía x nhỏ)
+# TAY: găng bầu dục hơi lệch, bẹt, hai rãnh tạo ba thùy. CHÂN: miếng hạt đậu bẹt, hai rãnh dài ở mép trước (theo ảnh mẫu).
+ARM_OUT, ARM_CREASE, ARM_H = ellipse(100, 100, 58, 50, bean=0.1), [((42, 86), (80, 92)), ((42, 114), (80, 108))], 25
+FOOT_OUT, FOOT_CREASE, FOOT_H = ellipse(100, 100, 66, 54, bean=0.12), [((38, 84), (76, 92)), ((38, 114), (76, 108))], 30
+
+ARM_DIR, ARM_ALONG = Vector((0.70, -0.80, -0.08)), Vector((-0.55, 0.0, -0.83))
+GAPE_ARM_DIR, GAPE_ARM_ALONG = Vector((1.0, -0.42, -0.30)), Vector((-0.3, -0.25, -0.92))
+FOOT_DIR = Vector((0.55, -0.25, -0.95))     # tâm miếng chân: sát đáy, lùi về phía sau một chút (bên phải nhìn từ trước; bên kia soi gương)
+FOOT_TOES = Vector((-0.25, -0.95, -0.15))   # hướng các rãnh ngón: ra trước
 
 
-def side_foot(side, sx):
-    d = Vector((FOOT_DIR.x * sx, FOOT_DIR.y, FOOT_DIR.z)).normalized()
-    along = Vector((FOOT_TOES.x * sx, FOOT_TOES.y, FOOT_TOES.z))
-    u_axis = (along - d * along.dot(d)).normalized()
-    up = 1.0 if d.cross(u_axis).z >= 0 else -1.0   # trục v của pad đảo chiều giữa hai bên → giữ u to luôn ở trên
-    return pad(f"Foot_{side}", d, along, shell=foot_shell(f"Foot_{side}", up), smooth_it=5, ratio=0.3)
+def limb(name, shell_fn, direction, along, sx, smooth_it=2):
+    d = Vector((direction.x * sx, direction.y, direction.z)).normalized()
+    al = Vector((along.x * sx, along.y, along.z))
+    u_axis = (al - d * al.dot(d)).normalized()
+    up = 1.0 if d.cross(u_axis).z >= 0 else -1.0
+    return pad(name, d, al, shell=shell_fn(name, up), smooth_it=smooth_it, ratio=0.3)
 
 
-gape_arms = []   # tay riêng cho dáng há to: dạt ra hai hông để không đè lên miệng (gộp vào mesh Gape)
+gape_arms = []   # tay riêng cho dáng há to
 
 for side, sx in (("L", 1), ("R", -1)):
-    gape_arms.append(pad(f"GapeArm_{side}", Vector((1.0 * sx, -0.42, -0.30)), Vector((-0.3 * sx, -0.25, -0.92)), ARM_BALLS))
-    # TAY: bầu dục 0,46 × 0,40 R, 3 u ngón ở đầu +u (chĩa vào giữa bụng, xuống dưới)
-    arm = pad(f"Arm_{side}", Vector((0.70 * sx, -0.80, -0.08)), Vector((-0.55 * sx, 0.0, -0.83)), ARM_BALLS)
-    foot = side_foot(side, sx)
+    arm_fn = lambda n, up: flat_shell(n, ARM_OUT, ARM_CREASE, up, ARM_H, 26)
+    foot_fn = lambda n, up: flat_shell(n, FOOT_OUT, FOOT_CREASE, up, FOOT_H, 32)
+    gape_arms.append(limb(f"GapeArm_{side}", arm_fn, GAPE_ARM_DIR, GAPE_ARM_ALONG, sx))
+    arm = limb(f"Arm_{side}", arm_fn, ARM_DIR, ARM_ALONG, sx)
+    foot = limb(f"Foot_{side}", foot_fn, FOOT_DIR, FOOT_TOES, sx)
     parts += [arm, foot]
 tail = uv_sphere("Tail", 0.06, (0, 0.43, BOTTOM + 0.12), scale=(1, 0.8, 1), material=M_GREEN)
 smooth(tail, 1)
@@ -514,7 +517,7 @@ if RENDER_DIR:
     c = Vector((0, 0, 0.45))
     views = {
         "1_front": Vector((0, -3, 0)), "2_back": Vector((0, 3, 0)), "3_left": Vector((3, 0, 0)),
-        "4_right": Vector((-3, 0, 0)), "5_top": Vector((0, -0.01, 3)), "6_bottom": Vector((0, -0.01, -3)), "6b_34": Vector((1.9, -2.4, 0.9)),
+        "4_right": Vector((-3, 0, 0)), "5_top": Vector((0, -0.01, 3)), "6_bottom": Vector((0, -0.01, -3)), "6b_34": Vector((1.9, -2.4, 0.9)), 
     }
     for name, off in views.items():
         cam.location = c + off
@@ -546,6 +549,41 @@ if RENDER_DIR:
             o.hide_render = False
     for o in [sun, cam]:
         bpy.data.objects.remove(o)
+
+# ------------------------------------------------------------------ giảm số tam giác cho điện thoại
+# Mỗi con ếch có ~14 khối; làm mịn kiểu phim (subsurf 3 → 140k tam giác riêng thân) làm máy yếu lag nặng
+# (13 con ≈ 2,7 triệu tam giác, nhân đôi vì đổ bóng). Giữ dáng bằng Decimate lên bản đã làm mịn, đặt mục tiêu theo bộ phận.
+TRI_BUDGET = {
+    "Body": 9000, "Gape": 11000, "Foot": 1200, "Arm": 1000, "Tail": 400, "EyeMound": 600, "EyeLid": 600,
+    "Eye": 600, "Pupil": 160, "Shine": 60, "Shine2": 40, "Cheek": 240, "Mouth": 600, "SleepLine": 200,
+}
+DEFAULT_BUDGET = 1000
+
+
+def evaluated_tris(o):
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = o.evaluated_get(dg).to_mesh()
+    n = sum(len(p.vertices) - 2 for p in me.polygons)
+    o.evaluated_get(dg).to_mesh_clear()
+    return n
+
+
+report = []
+for o in bpy.data.objects:
+    if o.type != "MESH":
+        continue
+    key = o.name.split("_")[0]
+    budget = TRI_BUDGET.get(key, DEFAULT_BUDGET)
+    before = evaluated_tris(o)
+    if before > budget:
+        dc = o.modifiers.new("LOD", "DECIMATE")
+        dc.decimate_type = "COLLAPSE"
+        dc.ratio = budget / before
+        dc.use_collapse_triangulate = True
+    report.append((o.name, before, evaluated_tris(o)))
+for name, before, after in report:
+    print("TRIS", name, before, "->", after)
+print("TRIS_TOTAL", sum(r[1] for r in report), "->", sum(r[2] for r in report))
 
 # ------------------------------------------------------------------ xuất FBX (Unity: +Y lên, mặt trước sẽ xoay bằng prefab)
 os.makedirs(os.path.dirname(OUT_FBX), exist_ok=True)

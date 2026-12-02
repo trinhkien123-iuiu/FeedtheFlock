@@ -66,7 +66,7 @@ Tests:  WTF.Core.Tests (EditMode) → Core, Data
 | `WTF.Presentation` | `BoardView`, `CellView`, `FrogView`, `FoodView`, `PotView`, `SeatView`, `SeedPool`, `TapInput`, `EventPlayer` (hàng đợi diễn sự kiện), `AudioService`, `FxService` | quyết định thắng/thua, sửa state Core |
 | `WTF.UI` | `GameUI` (điều phối), `HudView`, `WinView`, `LoseView`, `SettingsView`, `LoadingView` | logic gameplay |
 | `WTF.App` | `GameBootstrap`, `LevelFlow` (load → play → win/lose → next), `ProgressStore` | logic hiển thị chi tiết |
-| `WTF.Editor` | `LevelImporter` (JSON → `LevelAsset`), `OriginalAssetRepair`, `LevelValidator`, menu `WTF/…` | chạy lúc runtime |
+| `WTF.Editor` | `LevelImporter` (JSON → `LevelAsset`), `SpecialLevelBuilder`, `LevelValidator`, menu `WTF/…` | chạy lúc runtime |
 
 Namespace = tên assembly (`WTF.Core.Board`, `WTF.Presentation.Frogs`…).
 
@@ -99,47 +99,43 @@ Core **quyết định ngay** kết quả; Presentation **diễn chậm** cho đ
 
 ---
 
-## 5. Vùng thư mục — cái được sửa, cái không được động
+## 5. Vùng thư mục: cái được sửa, cái không được động
+
+Dự án chia thư mục **theo loại asset**; sơ đồ đầy đủ, quy ước đặt tên và lý do ở `Docs/cau-truc-du-an.md`.
 
 ```
 Assets/
-  _Original/WhatTheFlock/   🔒 ASSET GỐC (rip) — CHỈ ĐỌC
-  _Game/                    ✏️ toàn bộ việc của mình
-    Art/        Materials (bản đã sửa/override) · Themes · UI · FX
-    Audio/
-    Data/       GameConfig.asset · Themes/ · Levels/Level_001..030.asset
-    Prefabs/    Board · Objects · Pot · UI panels
-    Scenes/     Loading.unity · Home.unity · Game.unity   (SceneFlow, xem Docs/ui.md)
-    Scripts/    Core · Data · Presentation · UI · App · Editor   (mỗi thư mục = 1 asmdef)
-    Tests/      EditMode · PlayMode
-  Plugins/ ThirdParty/      📦 thư viện ngoài — không sửa, chỉ nâng phiên bản
-Docs/                       📄 tài liệu .md (kiến trúc, luật chơi, cách làm level, thuyết trình)
-Tools/                      🐍 script Python ngoài Unity (collect_rip_assets.py …)
+  _Project/                  ✏️ toàn bộ việc của nhóm
+    Animations/ Audio/ Data/ Fonts/ Materials/ Meshes/ Models/ Prefabs/
+    Scenes/ Scripts/ Shaders/ Sprites/ Tests/ Textures/
+  Settings/                  ⚙️ URP (do Unity sinh ra)
+  TextMesh Pro/              📦 thư viện ngoài, không sửa
+ArtSource/OriginalRip/       🗄️ bản rip nguyên gốc chưa dùng (ngoài Assets, Unity không nhập)
+Docs/                        📄 tài liệu .md
+Tools/                       🐍 script Python / Blender / dữ liệu nguồn ngoài Unity
 ```
 
 ### 🔒 Không được động tới
 
-- `Assets/_Original/**`: không sửa tay, không đổi tên, không đổi GUID. Prefab/mesh/material gốc chỉ được **dùng lại** (tham chiếu, prefab variant) hoặc được sửa bằng **tool có ghi lại** (`WTF.Editor.OriginalAssetRepair`), chạy lại được từ đầu.
-- File `.meta` (GUID): không xoá hay tạo tay.
+- File `.meta` (GUID): không xoá hay tạo tay. Muốn đổi tên / dời asset thì làm trong Unity (hoặc `AssetDatabase.MoveAsset`) để GUID giữ nguyên.
 - `Packages/manifest.json`: chỉ sửa khi có lý do và ghi vào `Docs/CHANGELOG.md`.
 - `ProjectSettings/`: chỉ đổi qua Editor, ghi lý do.
 - Code trong `WTF.Core`: không thêm `using UnityEngine`. Assembly đã bật `noEngineReferences`, có vi phạm là compile lỗi ngay.
+- Prefab rip trong `Prefabs/Source` và `Prefabs/UI/Source` là nguyên bản dùng làm nguồn dựng, không đặt vào scene.
 
-### 🔧 Tool sửa `_Original` (chạy lại theo đúng thứ tự này nếu copy lại bản rip)
+### 🔧 Quy trình rip asset (đã chạy xong, chạy lại được)
+
+Các script nằm ở `Tools/` và ghi vào `ArtSource/OriginalRip/`; phần dùng đến được chọn lọc và xếp vào thư mục theo loại trong `Assets/`.
 
 | Bước | Lệnh | Làm gì |
 |---|---|---|
 | 1 | `python -I Tools/collect_rip_assets.py <seed…>` | Copy asset gốc + phụ thuộc (giữ GUID). **Không ghi đè** file đã có. |
 | 2 | `python -I Tools/repair_original_shaders.py` | Trỏ material từ shader URP "dummy" sang shader thật của package, xoá dummy (tránh trùng tên). |
-| 3 | `python Tools/ShaderRipper/shader_ripper.py "<apk>/assets/bin/Data" -o D:/toolGame/shader_rip_wtf -f "Hybrid Shader 2"` rồi `python Tools/ShaderRipper/glsl_to_unity.py D:/toolGame/shader_rip_wtf -o Assets/_Original/WhatTheFlock/Shader --file-map Tools/ShaderRipper/wtf_filemap.json --urp` | Dịch máy shader **Toony Colors Pro 2 Hybrid** từ GLSL gốc sang HLSL, ghi đè đúng file dummy (giữ GUID). Pass ShadowCaster/DepthOnly chỉ có dạng Vulkan nên dùng pass chuẩn của URP. |
-| 4 | `python -I Tools/repair_original_scripts.py` | Trỏ component UI/TMP/URP (Image, Button, TextMeshProUGUI, Volume, dữ liệu URP của camera/đèn…) từ script "dummy" của AssetRipper sang script thật của package (tra theo tên lớp). Script game riêng vẫn Missing. |
-| 5 | Menu `WTF/Repair/Convert Built-in Particle Materials` | Material dùng `Particles/Standard Unlit` (bóng mờ, bụi, confetti) → URP Particles/Unlit. |
-| 6 | Menu `WTF/Repair/Fix Sprite Animation Bindings` | Clip đổi sprite theo khung (bàn tay hướng dẫn `HandClickAnimation 1`) bị rip nối vào thuộc tính MonoBehaviour mã hoá `script_0x…` → nối lại vào `Image.m_Sprite` (giữ khung, thời gian). |
-| — | UI FrogMatch (Home/Shop/Settings/Loading) | 5 bước dump → copy → sửa script → `WTF/Repair/Apply UI Dump (FrogMatch)` → `WTF/Build/FrogMatch UI`, xem `Docs/ui.md`. |
-| — | `python -I Tools/make_bg_layers.py` | Tách nền gốc `bg 1.png` thành `bg_sky.png` (trời + đồi, bỏ mây) và `bg_clouds.png` (mây trong suốt, lặp liền mép) trong `_Game/Art/Background` → lớp `BG_Clouds` trôi bằng `UvScroll` như bản gốc (mây ~13 px/s trên khung 480). |
+| 3 | `python Tools/ShaderRipper/shader_ripper.py "<apk>/assets/bin/Data" -o D:/toolGame/shader_rip_wtf -f "Hybrid Shader 2"` rồi `python Tools/ShaderRipper/glsl_to_unity.py D:/toolGame/shader_rip_wtf -o ArtSource/OriginalRip/WhatTheFlock/Shader --file-map Tools/ShaderRipper/wtf_filemap.json --urp` | Dịch máy shader **Toony Colors Pro 2 Hybrid** từ GLSL gốc sang HLSL, ghi đè đúng file dummy (giữ GUID). Pass ShadowCaster/DepthOnly chỉ có dạng Vulkan nên dùng pass chuẩn của URP. |
+| 4 | `python -I Tools/repair_original_scripts.py` | Trỏ component UI/TMP/URP (Image, Button, TextMeshProUGUI, Volume, dữ liệu URP của camera/đèn…) từ script "dummy" của AssetRipper sang script thật của package. |
+| 5 | Sửa asset rip trong Unity (đổi material particle sang URP, nhập sprite trích từ APK, sửa texture Spine) | Script editor tương ứng đã hoàn thành nhiệm vụ, nằm ở `Tools/LegacyEditor/OriginalAssetRepair.cs.txt`. |
+| — | `python -I Tools/make_bg_layers.py` | Tách nền gốc `bg 1.png` thành `bg_sky.png` (trời + đồi) và `bg_clouds.png` (mây lặp liền mép) ở `Assets/_Project/Textures/Environment/Background`; lớp `BG_Clouds` trôi bằng `UvScroll`. |
 | — | `python -I Tools/dump_monobehaviour.py "<Data>" <TênScript>` | Đọc dữ liệu thô của script IL2CPP (theme, timing…) để tra thông số gốc. |
-
-**Prefab dùng trong game** nằm ở `Assets/_Game/Prefabs/{Objects,Board}`: bản copy đã tách khỏi prefab gốc và bỏ script game rỗng (Unity không cho lưu prefab còn Missing Script). Mesh, material và animator vẫn trỏ về asset gốc.
 
 Cài đặt URP bắt buộc để khớp variant shader đã chọn: **Main Light Shadows bật, 1 cascade, Light Layers bật** (đã đặt trong `Assets/Settings/URP-*.asset`).
 
@@ -147,24 +143,27 @@ Theme gốc: 4 bộ material `X` (xanh, mặc định), `X_0` (xám), `X_1` (tí
 
 ### ✏️ Được sửa thoải mái
 
-- Mọi thứ trong `Assets/_Game/**`, `Docs/**`, `Tools/**`.
-- Thông số chơi: `GameConfig.asset`. Màu và theme: `Data/Themes/*`. Bố cục: prefab trong Scene.
+- Mọi thứ trong `Assets/_Project/`, `Docs/`, `Tools/`.
+- Thông số chơi: `Data/Config/GameConfig.asset`. Bố cục: prefab trong Scene.
 
 ### Thêm mới thì đặt ở đâu
 
 | Muốn thêm | Đặt ở |
 |---|---|
 | Luật / mechanic | `Scripts/Core/Features/` + test trong `Tests/EditMode/` |
-| Hình ảnh / diễn hoạt cho mechanic | `Scripts/Presentation/Features/` + prefab trong `Prefabs/` |
-| Panel UI | prefab `Prefabs/UI/XxxPanel` + `Scripts/UI/XxxView.cs`, đăng ký trong `GameUI` |
-| Theme mới | `Data/Themes/ThemeXxx.asset` (palette, material, prefab skin). **Không sửa code.** |
+| Hình ảnh / diễn hoạt cho mechanic | `Scripts/Presentation/` + prefab trong `Prefabs/<tính năng>/` |
+| Panel UI | prefab `Prefabs/UI/Screens` hoặc `Popups` + `Scripts/UI/XxxView.cs`, đăng ký trong `GameUI` |
+| Hiệu ứng | `Prefabs/Effects/<tên>`, material `Materials/Effects/<tên>`, mesh `Meshes/Effects/<tên>` |
+| Âm thanh | `Audio/SFX/<nhóm>` hoặc `Audio/Music`, gán vào `Prefabs/System/Audio.prefab` |
+| Level mới | `Data/Levels/Normal` hoặc `Special`, thêm vào `LevelCatalog` |
+| Công cụ dựng asset | `Scripts/Editor/<nhóm>/` và lấy đường dẫn từ `AssetPaths` |
 
 ---
 
 ## 6. Dữ liệu level
 
-- Nguồn: `_Original/WhatTheFlock/Levels/Level_001…030.json` (30 level thật; `Level_01…09` là khung rỗng, không dùng).
-- `WTF/Levels/Import All` (Editor) đọc JSON → `LevelAsset` (ScriptableObject) trong `_Game/Data/Levels/`. Import lại được nhiều lần, giữ GUID asset cũ.
+- Nguồn: `Data/Levels/Source/Level_001…030.json` (30 level thật; `Level_01…09` là khung rỗng, không dùng).
+- `WTF/Levels/Import All` (Editor) đọc JSON → `LevelAsset` (ScriptableObject) trong `Data/Levels/Normal/`. Import lại được nhiều lần, giữ GUID asset cũ.
 - Schema JSON: `width, height, playableWidth, playableHeight, gridOffsetX/Y, blockedCells[], objects[{objectType, colorId, gridPosition, isHiddenInChest, isLocked}], wells[{gridPosition, spawnDirection, capacity, queuedObjects[]}], elevators[]`.
 - `LevelValidator`: kiểm tra mọi level **giải được** bằng solver (BFS/DFS trên `GameSession`) và đếm ếch/thức ăn khớp màu. Chạy trong test EditMode.
 

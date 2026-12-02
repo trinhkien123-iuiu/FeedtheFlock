@@ -1,9 +1,9 @@
 """
-Sửa tham chiếu shader trong Assets/_Original/WhatTheFlock (chạy lại được, không sửa tay).
+Sửa tham chiếu shader trong ArtSource/OriginalRip/WhatTheFlock (chạy lại được, không sửa tay).
 
 Bản rip chứa các shader URP "dummy" (chỉ còn khối Properties) trùng tên với shader thật của package URP
 → Shader.Find và material trỏ vào bản rỗng, hiện màu hồng. Tool này:
-  1. đổi GUID của dummy thành GUID shader thật của package trong mọi .mat/.prefab/.unity/.asset của _Original;
+  1. đổi GUID của dummy thành GUID shader thật của package trong mọi .mat/.prefab/.unity/.asset của ArtSource/OriginalRip;
   2. xoá file dummy (.shader + .meta) để không còn trùng tên.
 
 Shader Toony Colors Pro 2 KHÔNG nằm ở đây: nó được dịch lại từ GLSL gốc bằng Tools/ShaderRipper/glsl_to_unity.py --urp.
@@ -17,7 +17,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORIG = os.path.join(ROOT, "Assets", "_Original", "WhatTheFlock")
+ORIG = os.path.join(ROOT, "ArtSource", "OriginalRip", "WhatTheFlock")
 SHADER_DIR = os.path.join(ORIG, "Shader")
 
 # file dummy trong bản rip → shader thật trong package URP

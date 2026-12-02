@@ -4,7 +4,7 @@ Bản rip chỉ giữ **khung** của UI gốc: cây đối tượng, kích thư
 
 ## Panel = prefab + View (quy tắc UI)
 
-| Prefab (`Assets/_Game/Prefabs/UI`) | View | Ghi chú |
+| Prefab (`Assets/_Project/Prefabs/UI/{Screens,Popups,Widgets}`) | View | Ghi chú |
 |---|---|---|
 | `HudPanel` | `HudView` | nút cài đặt + nhãn `LVL n` |
 | `WinPanel` | `ResultView` | "Well Done" + nút **Next**; Animator gốc `SuccessAnimationGRP` (chữ bật lên trên nồi) |
@@ -26,19 +26,19 @@ Bản rip chỉ giữ **khung** của UI gốc: cây đối tượng, kích thư
 | `LoadingPanel/BG`, `LogoType` | `Background 2`, `LogoType` | — |
 | `SuccessBG` / `LoseBG` | không sprite, đen alpha 0 / 0.35 | chặn chạm xuyên |
 
-Chữ: font asset TMP **tạo lại từ file TTF gốc** `BalooBhai-Regular.ttf` (`Assets/_Game/Art/Fonts/Baloo SDF.asset`, chế độ Dynamic), vì font asset TMP trong bản rip bị rỗng. Chữ trắng dùng material `Baloo SDF Outline` (viền tối mờ). Bộ đếm `n/12` trên bảng nồi là TMP 3D, tự co cỡ.
+Chữ: font asset TMP **tạo lại từ file TTF gốc** `BalooBhai-Regular.ttf` (`Assets/_Project/Fonts/Baloo SDF.asset`, chế độ Dynamic), vì font asset TMP trong bản rip bị rỗng. Chữ trắng dùng material `Baloo SDF Outline` (viền tối mờ). Bộ đếm `n/12` trên bảng nồi là TMP 3D, tự co cỡ.
 
 ## UI FrogMatch (Home / Shop / Settings / Loading / Settings trong game) — 27/11/2026
 
 Giao diện lấy từ bản rip **FrogMatch** (trừ logo tên game), theo video `D:/GitHub/asset/UICanvas.mp4`.
 
-| Prefab (`Assets/_Game/Prefabs/UI`) | View | Ghi chú |
+| Prefab (`Assets/_Project/Prefabs/UI/{Screens,Popups,Widgets}`) | View | Ghi chú |
 |---|---|---|
 | `FM_Home` | `HomeView` (+ `ShopView`, `ShopItemView`, `LobbySettingsView` trên từng trang) | 3 trang trượt ngang Shop / Home / Settings + thanh tab dưới dùng chung. Home: nền `ui/lobby/bg` (có sẵn biển gỗ), ếch Spine `mogu`, chữ Level trên biển, nút nhiệm vụ đếm giờ (`DayCountdown`, bấm → "Coming soon"), nút PLAY. Tim luôn "5 / Full", xu thật (`wtf.coins`). Nút "+" cạnh xu → tab Shop. Mép trên né tai thỏ bằng `SafeAreaTop` |
 | `FM_Loading` | `LoadingView` | nền `Loading_level_bg` + ếch Spine `frog2` đánh đàn + "Loading..." |
 | `FM_GameSettings` | `SettingsView` | popup trong game: X / Sound / Music / Haptic / Restart / Quit (về Home) |
 
-**3 scene** (`Assets/_Game/Scenes`, đã có trong Build Settings theo thứ tự này):
+**3 scene** (`Assets/_Project/Scenes`, đã có trong Build Settings theo thứ tự này):
 
 | Scene | Chứa | Script |
 |---|---|---|
@@ -53,11 +53,11 @@ Privacy / Language / Contact Us → "Coming soon!". Music chỉ lưu trạng th�
 
 **Dựng lại từ bản rip** (theo thứ tự):
 1. `python -I Tools/dump_ui_graphics.py "<FrogMatch>/unpacked/assets/bin/Data" --json Tools/frogmatch_ui_dump.json UI_Panel_Lobby UI_Panel_Loading UI_Panel_Shop UI_ShopItemBundle UI_ShopItemBundleType UI_ShopItemCoin UI_ShopItemCoinType UI_Panel_LobbySetting UI_Panel_GameSetting UI_Item_coin UI_Item_tili`
-2. `python -I Tools/collect_rip_assets.py --src "<FrogMatch>/unity_export/ExportedProject/Assets" --dst Assets/_Original/FrogMatch @Tools/frogmatch_ui_seeds.txt` (+ copy `json/png/atlas→.atlas.txt` của Spine `loading/frog2`, `lobby/mogu` vào `_Original/FrogMatch/Spine`)
+2. `python -I Tools/collect_rip_assets.py --src "<FrogMatch>/unity_export/ExportedProject/Assets" --dst ArtSource/OriginalRip/FrogMatch @Tools/frogmatch_ui_seeds.txt` (+ copy `json/png/atlas→.atlas.txt` của Spine `loading/frog2`, `lobby/mogu` vào `_Original/FrogMatch/Spine`)
 2b. `python Tools/prepare_spine_textures.py` — đổi atlas Spine sang straight alpha (project Linear), rồi menu `WTF/Repair/Fix Spine Textures` (sRGB, NPOT = None, không nén, Straight Alpha trên material). **Không** để Unity co atlas về lũy thừa 2: lệch ô cắt, vỡ viền, màu bạc.
-3. `python -I Tools/repair_original_scripts.py --orig Assets/_Original/FrogMatch --export "<FrogMatch>/unity_export/ExportedProject/Assets/Scripts"`
+3. `python -I Tools/repair_original_scripts.py --orig ArtSource/OriginalRip/FrogMatch --export "<FrogMatch>/unity_export/ExportedProject/Assets/_Project/Scripts"`
 4. Menu `WTF/Repair/Apply UI Dump (FrogMatch)` — điền sprite/màu/chữ vào prefab gốc, gỡ script game thiếu. Sprite khớp theo **đường dẫn Resources** (`spritePath` trong dump) vì nhiều sprite trùng tên (vd. `bg` của lobby và gameover).
-5. Menu `WTF/Build/FrogMatch UI` — ghép thành `FM_Home`, `FM_Loading`, `FM_GameSettings`, rồi `FrogMatchSceneSetup` đặt vào 3 scene và nối script (scene có sẵn thì chỉ thay các object `FM_*`). **Dựng lại sẽ ghi đè chỉnh tay trong prefab `FM_*`.**
+5. Menu `WTF/Build/FrogMatch UI` (script đã chuyển sang `Tools/LegacyEditor`, xem `cau-truc-du-an.md`) — ghép thành `FM_Home`, `FM_Loading`, `FM_GameSettings`, rồi `FrogMatchSceneSetup` đặt vào 3 scene và nối script (scene có sẵn thì chỉ thay các object `FM_*`). **Dựng lại sẽ ghi đè chỉnh tay trong prefab `FM_*`.**
 
 Font: font TMP gốc của FrogMatch không gỡ được (chỉ còn atlas) → dùng `Baloo SDF` + material viền `Baloo SDF - FrogMatch Outline`.
 Spine: package `spine-unity` 4.1 (git, Esoteric) — dùng thương mại cần giấy phép Spine.
@@ -70,22 +70,22 @@ Spine: package `spine-unity` 4.1 (git, Esoteric) — dùng thương mại cần 
 
 ## Bong bóng cảm xúc + ếch hất nhau (27/11)
 
-- Hình: 5 tấm `Assets/_Game/Art/IconMeme/emoji_*` (3 × 2 biểu cảm, không đuôi file nên Unity không nhập) được cắt ra `IconMeme/Sliced/` — 6 màu × 6 biểu cảm, khung bong bóng 3 lớp và sao. **Màu cam chưa có tấm riêng**, tạo bằng cách đổi sắc bộ xanh lá.
+- Hình: 5 tấm `Assets/_Project/Sprites/UI/Results/emoji_*` (3 × 2 biểu cảm, không đuôi file nên Unity không nhập) được cắt ra `Sprites/Emotes/` — 6 màu × 6 biểu cảm, khung bong bóng 3 lớp và sao. **Màu cam chưa có tấm riêng**, tạo bằng cách đổi sắc bộ xanh lá.
 - `Data/EmoteSet.asset`: tra hình theo id màu + biểu cảm (đắc ý, hốt hoảng, giận, khóc, nháy mắt, thèm ăn).
-- `Prefabs/UI/EmoteBubble.prefab` + object `EmoteLayer` trong `UI_Canvas` (nằm dưới panel kết quả). Số bong bóng tối đa, thời gian nghỉ, xác suất từng cảm xúc chỉnh trên `EmoteLayer`; nhịp và độ cao trên prefab.
+- `Prefabs/UI/Widgets/EmoteBubble.prefab` + object `EmoteLayer` trong `UI_Canvas` (nằm dưới panel kết quả). Số bong bóng tối đa, thời gian nghỉ, xác suất từng cảm xúc chỉnh trên `EmoteLayer`; nhịp và độ cao trên prefab.
 - Khi nào hiện: nhảy vào nồi ăn → thèm ăn; no nhảy đi → nháy mắt; vào nồi mà chưa có cọc, chưa có hạt → khóc; chạm ếch khi hết cọc → giận; bị hất → hốt hoảng (hoặc con thắng đắc ý / giận); thua → khóc.
-- Va chạm: `PotCrowd` trên object `EventPlayer` — tự đẩy tách ếch trong nồi, đôi khi random một con hất con kia (chùm sao `Prefabs/Objects/DizzyStars.prefab`, tạm ngừng ăn khoảng 1 giây). Chỉ là hiển thị, không đổi luật.
+- Va chạm: `PotCrowd` trên object `EventPlayer` — tự đẩy tách ếch trong nồi, đôi khi random một con hất con kia (chùm sao `Prefabs/Effects/Gameplay/DizzyStars.prefab`, tạm ngừng ăn khoảng 1 giây). Chỉ là hiển thị, không đổi luật.
 - Dựng lại từ đầu: menu `WTF/Build/Frog Emotes`.
 
 ## Theme "Ao sen" (27/11)
 
-- Menu `WTF/Build/Pond Theme` đặt material ở `Art/Theme/Pond` vào scene Game: tường cỏ xanh, đáy nước, cọc và nồi ngả xanh. Asset gốc trong `_Original` không đổi.
+- Menu `WTF/Build/Pond Theme` đặt material ở `Materials/Environment/Pond` vào scene Game: tường cỏ xanh, đáy nước, cọc và nồi ngả xanh. Asset gốc không đổi.
 - Lá sen / hoa sen: component `BoardDecorator` trên object có `BoardBuilder` (số lượng, khoảng cách, cỡ chỉnh trên Inspector; để trống danh sách = tắt). Cùng level luôn rải giống nhau.
 - Quay lại theme xanh dương: gán lại material gốc `Walls`, `Ground`, `Toy`, `BirdSlot` cho các renderer trong scene và `_wallMaterial` của `BoardBuilder`, xoá `BoardDecorator`.
 
 ## Mặt nước và vệt rẽ nước (bản thử, 27/11)
 
-- Menu `WTF/Build/Water Theme (bật)` / `(tắt)`; asset ở `Art/Theme/Water` (ảnh nước và tia nước lấy từ ShipJam — game thương mại, chỉ dùng cho bản thử).
+- Menu `WTF/Build/Water Theme (bật)` / `(tắt)`; asset ở `*/Environment/Water` (ảnh nước và tia nước lấy từ ShipJam — game thương mại, chỉ dùng cho bản thử).
 - `WakeSource` gắn trên prefab `Food` và `Frog`: vòng bọt khi đứng trên nước, vệt rẽ nước khi di chuyển, tắt bụi `FoodDust` khi còn ở trên nước. Cỡ vệt, độ cao mặt nước, vùng nước chỉnh trên Inspector.
 - Vệt dựng theo thông số `Effect_ShipWaves`: prefab `WakeTrail` (3 hệ hạt, sinh theo quãng đường). `WaterDrift` làm đáy nước trôi nhẹ.
 
@@ -99,7 +99,7 @@ Spine: package `spine-unity` 4.1 (git, Esoteric) — dùng thương mại cần 
 
 ## Bãi cỏ kiểu Block Jam 3D (bản thử, 27/11)
 
-- Menu `WTF/Build/Grass Theme (bật)` / `(tắt)` (tắt = về lá sen). Asset ở `Art/Theme/Grass`.
+- Menu `WTF/Build/Grass Theme (bật)` / `(tắt)` (tắt = về lá sen). Asset ở `*/Environment/Grass`.
 - Bờ bàn: shader `WTF/Grass Bank` (mặt cỏ loang bằng ảnh `grass_texture` gốc, mép sáng, thành đậm dần), màu cân theo ảnh mẫu.
 - Hoa trắng và nhúm cỏ: mesh gốc kèm vertex color trong `Tools/blockjam-grass` (trích bằng `extract_mesh.py` từ bundle scenes của APK). Nhúm cỏ dùng `WTF/Grass Tuft` (ngọn sáng, mờ dần xuống gốc).
 - Mật độ, cỡ chỉnh ở `BoardDecorator`; màu chỉnh ở `GrassBank.mat`, `GrassTuft.mat`.
@@ -109,7 +109,7 @@ Spine: package `spine-unity` 4.1 (git, Esoteric) — dùng thương mại cần 
 
 - Menu `WTF/Build/Leaf Pot (bật)` / `(tắt)`. Chỉ thêm object con `LeafPot` / `LeafSeat` và tắt renderer gốc, tắt menu là về bàn cũ.
 - Hình dựng bằng mặt cắt trong `LeafPotBuilder` (toạ độ cục bộ của `Environment/Toy`, nên vật lý hạt và đường băng chuyền giữ nguyên). Mép bàn: bảng `RimAngle` / `RimValue`; mặt cắt: `BowlProfile`. Thân tự thụt vào chỗ nào che đường ray (chiếu theo góc camera 60°; đổi camera thì chạy lại menu và xem lại).
-- Chất liệu `WTF/Soft Toy`, màu chỉnh ở `Art/Pot/*.mat`. Ảnh gân lá: `Tools/leaf-pot/leaf_tex.py` (toạ độ gân trong `veins.json`, đo bằng tia từ camera qua điểm trên ảnh dựng).
+- Chất liệu `WTF/Soft Toy`, màu chỉnh ở `Materials/Pot/*.mat`. Ảnh gân lá: `Tools/leaf-pot/leaf_tex.py` (toạ độ gân trong `veins.json`, đo bằng tia từ camera qua điểm trên ảnh dựng).
 - Bảng đếm được dời ra trước bụng bàn; `ShadowNest` tắt (đáy bàn đã có ảnh loang).
 
 - Ba ghế được lùi ra sau thành bàn (`SeatBack`, `SeatDown` trong `LeafPotBuilder`); điểm ếch ngồi là con của ghế nên đi theo, tắt menu thì ghế về chỗ cũ.
@@ -144,16 +144,30 @@ Next → về Home (qua Loading); bấm PLAY ở Home mới vào level mới. Đ
 
 - Ếch no không bay đi nữa (`FrogCelebration`). Từ 30/11 có hai cỡ:
   - Chưa phải con cuối: bật nhẹ ngay trên bàn, khoe biểu cảm, nổ pháo cỡ nhỏ; ếch vương miện thì xu rơi quanh chỗ đó (`_local*`).
-  - Con cuối của màn thắng: vọt lên sát đỉnh màn, đáp xuống chỗ số đếm của nồi, nổ lớn (chỉ kiểu phép + ngôi sao); có vương miện thì mưa xu khắp bàn.
+  - Con cuối của màn thắng: tiết mục kết màn (mục bên dưới).
 - 5 kiểu pháo của ếch thường (`_bursts`, chọn ngẫu nhiên, mỗi lần một kiểu): phép + ngôi sao, ruy băng, pháo sáng, pháo vòng, pháo dải (`CelebrationBursts.cs`).
 - 6 biểu cảm, chọn ngẫu nhiên, không lặp liền nhau (danh sách `_looks`): nháy mắt lè lưỡi, cười híp mắt, mắt sao, mắt tim, đeo kính ngầu, lác mắt lêu lêu. Mỗi cái có dáng riêng (`Move`). Mảnh mặt ở `Art/Celebrate/Faces/`, dựng bằng `CelebrationFaces.cs`; thêm / bớt biểu cảm ngay trong Inspector.
 
   ![Sáu biểu cảm](ech-bieu-cam.png)
   - Ếch thường: nổ phép + pháo giấy + 4 chùm pháo nhỏ (`MagicBurst`).
   - Ếch vương miện: tiếng nổ `Firework` hai phát (phát sau trầm hơn, trễ `_echoDelay`) + pháo hoa vàng (`CoinBurst`) + mưa xu; xu rơi xuống ô nước thì bắn nước và chìm, rơi lên cỏ / khối / hòm thì nảy keng keng rồi lấp lánh biến mất.
-- Chỉnh trên object `FrogCelebration` (scene Game): chỗ nổ `_apexHeight` / `_apexCentering`, độ vồng `_jumpArc`, thời gian `_jumpTime` / `_poseTime`, cỡ `_apexScale`, mưa xu `_coinCount` / `_rainMin` / `_rainMax` / `_arc` / `_fallTime`.
+- Chỉnh trên object `FrogCelebration` (scene Game): chỗ nổ `_apexHeight` / `_apexCentering`, thời gian `_jumpTime` / `_poseTime`, cỡ `_apexScale`, xu `_coinCount` / `_arc` / `_fallTime`.
 - Vương miện: `GameBootstrap` → `Crowns` (`CrownRule`): cứ mỗi 3 level có một đợt, số con 1 → 4 rồi lặp (level 3, 6, 9, 12 = 1, 2, 3, 4). Ưu tiên ếch đang lộ và xa cửa ra. Mỗi con ăn no thưởng 15 xu, cộng vào màn thắng. Còn trong hòm thì vương miện ẩn cùng thân.
-- Asset ở `Art/Celebrate/`, âm thanh ở `Audio/Celebrate/` (4 âm trong `Audio.prefab`). Menu `WTF/Build/Celebration` chỉ tạo phần còn thiếu; `Celebration (dựng lại hiệu ứng)` dựng đè các prefab hạt theo số trong code.
+- Asset ở `*/Effects/Celebration/`, âm thanh ở `Audio/SFX/Celebration/` (4 âm trong `Audio.prefab`). Menu `WTF/Build/Celebration` chỉ tạo phần còn thiếu; `Celebration (dựng lại hiệu ứng)` dựng đè các prefab hạt theo số trong code.
+
+## Tiết mục kết màn (con ếch cuối, 30/11)
+
+Theo video Block Jam 3D (`D:/GitHub/asset/winAnim.mp4`), thứ tự:
+
+1. HUD và bong bóng cảm xúc dẹp đi (`FrogCelebration.FinaleStarted` → `GameUI.ClearStage`).
+2. Ếch vọt từ chỗ ngồi lên cao, xoay một vòng và to dần (`_jumpArc`, `_jumpTime`, `_apexScale`).
+3. Cùng lúc đó nền phủ đen mờ một lần rồi giữ nguyên (`_dimTime`, `_dimAlpha` 0,62 = lớp tối của bảng thắng, nên lúc bảng hiện không đổi sắc).
+4. Ếch làm duyên, phồng to dần và rung (`_zoom*`, quầng sáng `_glowWidth`).
+5. Nổ: loé trắng (`_flash*`) + `MagicBurst` + tiếng đoàng; ếch vương miện thì `CoinBurst` + xu bắn tung rồi rơi khỏi đáy màn.
+6. Bảng thắng hiện, `FireworkShow` bắn pháo hoa quanh bảng: 8 quả theo lịch (giờ, chỗ, cỡ, màu, cao độ tiếng) rồi 7 quả lai rai. Chỉnh trên object `FireworkShow`.
+
+Tấm nền tối là canvas theo camera đặt giữa bàn chơi và ếch (`_dimDepth` 44, ếch ở `_frogDepth` 32, order `_dimOrder` 8).
+Menu `WTF/Build/Finale` dựng prefab `Prefabs/Effects/Celebration/FireworkShell` và object `FireworkShow` nếu còn thiếu.
 
 ## Màu, bóng đổ, thanh no (30/11)
 
@@ -172,3 +186,9 @@ Next → về Home (qua Loading); bấm PLAY ở Home mới vào level mới. Đ
 - Khối chưa có đường ra (và không nằm trong hòm) bị dây leo quấn: gốc dưới nước, leo mặt trước, uốn trên nóc, ngọn là lá sen (`VineBind`, prefab `Art/Vine/Vine.prefab`, gắn ở `Food.prefab` → `_vinePrefab`). Khối chạm được vẫn nhún lắc như cũ.
 - Có đường ra: ngọn nhấc nhẹ, dây trườn ngược theo đường nó bò, uốn lượn rồi chui xuống nước, để lại một vòng sóng. Bị chặn lại thì mọc lên từ nước. Khối được bấm lúc dây chưa rút hết thì dây ở lại chỗ cũ và rút nốt.
 - Chỉnh trên prefab: `_retractTime`, `_growTime`, `_stagger`, `_writhe`, `_tipLift`, đường đi `_path`. Menu `WTF/Build/Vines (dựng lại)` dựng đè theo số trong `VineBuilder.cs`.
+
+## Điều chỉnh 1/12
+
+- Kết màn nhanh hơn (bảng thắng hiện sau khoảng 1,6 s): `_jumpTime` 0,55, `_poseTime` 0,42, `_zoomTime` 0,4. Bảng thắng chạy anim x1,4 (`ResultView._animationSpeed`), tắt hai chùm pháo bắn muộn trong prefab, `FireworkShow` còn 6 quả trong 1,1 s, không bắn lẻ.
+- Dây leo có **giọt sương** (`WTF/Dew Drop`, `Shaders/Effects/DewDrop.shader`, `Meshes/Gameplay/Vine/DewDrop`) thay viên trắng; khoảng 55% dây có sương, vị trí ngẫu nhiên (`VineBind._dewVines`, `_dewEach`). Menu `WTF/Build/Vines (giọt sương)`.
+- Tim, xu, tua nhanh: xem `tim-xu.md`.

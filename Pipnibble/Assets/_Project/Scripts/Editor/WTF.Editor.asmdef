@@ -1,0 +1,21 @@
+{
+    "name": "WTF.Editor",
+    "rootNamespace": "WTF.Editor",
+    "references": [
+        "WTF.Core",
+        "WTF.Data",
+        "WTF.Presentation",
+        "WTF.App",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "WTF.UI",
+        "spine-unity",
+        "WTF.Cheats",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

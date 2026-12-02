@@ -13,8 +13,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "Assets", "_Original", "WhatTheFlock", "Texture2D", "bg 1.png")
-OUT = os.path.join(ROOT, "Assets", "_Game", "Art", "Background")
+SRC = os.path.join(ROOT, "Assets", "_Project", "Textures", "Environment", "Background", "bg 1.png")
+OUT = os.path.join(ROOT, "Assets", "_Project", "Textures", "Environment", "Background")
 
 
 def main():

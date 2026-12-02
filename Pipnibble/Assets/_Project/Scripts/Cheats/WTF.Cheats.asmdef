@@ -1,0 +1,22 @@
+{
+    "name": "WTF.Cheats",
+    "rootNamespace": "WTF.Cheats",
+    "references": [
+        "WTF.Core",
+        "WTF.Data",
+        "WTF.Presentation",
+        "WTF.UI",
+        "WTF.App",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

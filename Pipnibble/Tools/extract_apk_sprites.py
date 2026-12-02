@@ -1,6 +1,6 @@
 """
 Trích sprite GỐC còn thiếu trong bản rip, đọc thẳng từ dữ liệu build (assets/bin/Data của APK đã giải nén).
-Ghi PNG vào Assets/_Original/WhatTheFlock/Texture2D/<tên>.png (KHÔNG ghi đè file đã có) và in viền 9-slice + PPU
+Ghi PNG vào ArtSource/OriginalRip/WhatTheFlock/Texture2D/<tên>.png (KHÔNG ghi đè file đã có) và in viền 9-slice + PPU
 để bước Editor (menu WTF/Repair/Import Extracted Sprites) đặt importer đúng như bản gốc.
 
 Cách dùng:
@@ -14,7 +14,7 @@ import sys
 import UnityPy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DST = os.path.join(ROOT, "Assets", "_Original", "WhatTheFlock", "Texture2D")
+DST = os.path.join(ROOT, "ArtSource", "OriginalRip", "WhatTheFlock", "Texture2D")
 REPORT = os.path.join(ROOT, "Tools", "extracted_sprites.json")
 
 

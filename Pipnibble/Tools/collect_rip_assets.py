@@ -1,5 +1,5 @@
 """Gom asset gốc (đã rip) cần cho các prefab/scene được chỉ định, kèm toàn bộ phụ thuộc theo GUID,
-chép NGUYÊN VẸN (giữ .meta, giữ GUID) vào Assets/_Original/WhatTheFlock/... của project Unity.
+chép NGUYÊN VẸN (giữ .meta, giữ GUID) vào ArtSource/OriginalRip/WhatTheFlock/... của project Unity.
 
 - Không chép script (game gốc là IL2CPP, script rip chỉ là lớp rỗng) -> component script sẽ là "Missing",
   được dọn ở bước Editor (OriginalAssetsCleaner) chứ không sửa file gốc.
@@ -10,7 +10,7 @@ Dùng: python -I Tools/collect_rip_assets.py [--dry] [--src <ExportedProject/Ass
 """
 import os, re, sys, shutil, json
 SRC = r"D:/GitHub/FeedtheFlock/prototype/assets/what the flock/unity_export/ExportedProject/Assets"
-DST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Assets", "_Original", "WhatTheFlock")
+DST = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ArtSource", "OriginalRip", "WhatTheFlock")
 SKIP_DIRS = ("Scripts/", "VoodooPackages/", "Plugins/")
 GUID_RE = re.compile(rb"guid: ([0-9a-f]{32})")
 TEXT_EXT = (".prefab", ".unity", ".mat", ".asset", ".controller", ".anim", ".overrideController", ".mask", ".playable", ".shadergraph")
@@ -58,7 +58,7 @@ if __name__ == "__main__":
     for rel in files:
         s = os.path.join(SRC, rel); d = os.path.join(DST, rel)
         if os.path.isdir(s): continue
-        # Không ghi đè file đã có: shader trong _Original được sinh lại bằng ShaderRipper (bản rip chỉ là dummy).
+        # Không ghi đè file đã có: shader trong ArtSource/OriginalRip được sinh lại bằng ShaderRipper (bản rip chỉ là dummy).
         if os.path.exists(d): continue
         total += os.path.getsize(s)
         if not dry:
