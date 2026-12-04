@@ -506,9 +506,9 @@ MonoBehaviour:
   _landTime: 0.35
   _hopHz: 6
   _hopSquash: 0.12
-  _biteTime: 0.3
-  _biteDip: 25
-  _shutAt: 0.14
+  _biteTime: 0.33
+  _biteDip: 32
+  _shutAt: 0.21
   _shutHold: 0.1
   _biteSquash: 0.1
   _gapeStretch: 0.08
@@ -516,8 +516,8 @@ MonoBehaviour:
   _dizzyTilt: 20
   _dizzyYaw: 30
   _dizzyHz: 2.4
-  _chewTime: 1.5
-  _cheekPuff: 0.35
+  _chewTime: 0.6
+  _cheekPuff: 0.60
   _bodyPuff: 0.06
   _chewHz: 4
 --- !u!114 &6628558638173428144

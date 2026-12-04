@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using WTF.Core.Grid;
 using WTF.Data.Config;
+using WTF.Presentation.Boards;
 
 namespace WTF.Presentation.Objects
 {
@@ -15,20 +16,27 @@ namespace WTF.Presentation.Objects
         [SerializeField] private ColorPalette _palette;
         [Tooltip("Màu khối thức ăn và hạt (để trống = dùng chung màu ếch)")]
         [SerializeField] private ColorPalette _foodPalette;
+        [Tooltip("Màu hạt trong nồi (để trống = dùng đúng màu ếch, cho hạt và ếch cùng màu khớp nhau)")]
+        [SerializeField] private ColorPalette _seedPalette;
         [SerializeField] private Transform _container;
 
         private readonly Dictionary<int, BoardObjectView> _views = new Dictionary<int, BoardObjectView>();
 
         public ColorPalette Palette => _palette;
         public ColorPalette FoodPalette => _foodPalette != null ? _foodPalette : _palette;
+        public ColorPalette SeedPalette => _seedPalette != null ? _seedPalette : _palette;
         public GameObject CratePrefab => _cratePrefab;
+        public bool UseWaterEffects { get; set; } = true;
 
         public BoardObjectView Create(int id, ObjectSpec spec, Vector3 position, Quaternion rotation)
         {
             var prefab = spec.Kind == ObjectKind.Frog ? _frogPrefab : _foodPrefab;
             var view = Instantiate(prefab, position, rotation, _container);
             var palette = spec.Kind == ObjectKind.Frog ? _palette : FoodPalette;
-            view.Init(id, spec.Kind, spec.Color, palette.Get(spec.Color));
+            view.Init(id, spec.Kind, spec.Color, palette.Get(spec.Color), palette);
+            view.UseWaterVines = UseWaterEffects;
+            if (!UseWaterEffects && view.TryGetComponent<WakeSource>(out var wake)) wake.enabled = false;
+            if (view.TryGetComponent<LilyPadSource>(out var pad)) pad.UseWaterEffects = UseWaterEffects;
             view.SetHidden(spec.Hidden, _cratePrefab);
             _views[id] = view;
             return view;

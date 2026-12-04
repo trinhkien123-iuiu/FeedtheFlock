@@ -93,6 +93,12 @@ namespace WTF.Presentation.Boards
             if (_badge != null) _badgeScale = _badge.transform.localScale;
         }
 
+        /// <summary>Số vật còn trong hàng đợi (đang hiện trên biển số).</summary>
+        public int Remaining => _remaining;
+
+        /// <summary>Tâm biển số (toạ độ thế giới) — để hướng dẫn chỉ vào.</summary>
+        public Vector3 BadgeWorldPoint => _badge != null ? _badge.transform.position : BadgePoint;
+
         public void SetRemaining(int remaining)
         {
             Save();
@@ -135,6 +141,9 @@ namespace WTF.Presentation.Boards
                 view.SetGroundShadow(false);
                 view.enabled = false;
             }
+            // đứng yên trong ống: không thở / ngó nghiêng, nhưng vẫn ngả về camera như ếch ngoài bàn
+            foreach (var m in model.GetComponentsInChildren<FrogMotion>(true)) m.Still = true;
+            foreach (var a in model.GetComponentsInChildren<Animator>(true)) a.enabled = false;
             foreach (var c in model.GetComponentsInChildren<LilyPadSource>(true)) DestroyImmediate(c);
             foreach (var c in model.GetComponentsInChildren<WakeSource>(true)) DestroyImmediate(c);
             foreach (var c in model.GetComponentsInChildren<ParticleSystem>(true)) c.gameObject.SetActive(false);
@@ -186,11 +195,11 @@ namespace WTF.Presentation.Boards
         {
             if (_preview != null)
             {
-                // vật mới trồi lên sau nhịp khạc rồi lơ lửng nhè nhẹ
+                // vật mới trồi lên sau nhịp khạc rồi đứng yên trong ống
                 _previewAge += Time.deltaTime;
                 var grow = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_time * 0.6f, _time * 1.6f, _previewAge));
                 _preview.localScale = Vector3.one * (_previewScale * grow);
-                _preview.position = PreviewPoint + Vector3.up * (Mathf.Sin(Time.time * 2.4f + transform.position.x) * 0.012f);
+                _preview.position = PreviewPoint;
             }
             // biển số luôn quay mặt về camera (giếng quay hướng nào cũng đọc được)
             if (_badge != null)

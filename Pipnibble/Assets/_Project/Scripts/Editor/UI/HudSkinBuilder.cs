@@ -20,7 +20,10 @@ namespace WTF.Editor
         {
             Import("BJ_label_level", new Vector4(44f, 40f, 44f, 36f));
             Import("BJ_label_level_special", Vector4.zero);
+            Import("BJ_label_level_ribbon", Vector4.zero);   // cùng hình nơ với nhãn đặc biệt, tô màu kem
             Import("BJ_settings_bg", Vector4.zero);
+            Import("BJ_settings_bg_cream", Vector4.zero);   // tô lại màu theo nhãn level (kem / đỏ)
+            Import("BJ_settings_bg_red", Vector4.zero);
             Import("BJ_icon_gear", Vector4.zero);
 
             var root = PrefabUtility.LoadPrefabContents(HudPath);
@@ -28,36 +31,32 @@ namespace WTF.Editor
             {
                 var level = root.transform.Find("LvlIndexBG");
                 var back = level.GetComponent<Image>();
-                back.sprite = Load("BJ_label_level");
-                back.type = Image.Type.Sliced;
+                // nhãn level thống nhất hình nơ: màn thường bản kem, màn đặc biệt bản đỏ (HudView chỉ đổi sprite)
+                back.sprite = Load("BJ_label_level_ribbon");
+                back.type = Image.Type.Simple;
                 back.color = Color.white;
-                var rect = (RectTransform)level;
-                rect.sizeDelta = new Vector2(170f, 88f);
-                rect.anchoredPosition = new Vector2(112f, -104f);
+                // vị trí / kích thước / scale chỉnh tay trên prefab (vùng an toàn) — builder chỉ đổi skin
 
+                // chữ: chỉ đổi chất liệu / màu; cỡ chữ, vị trí chỉnh tay trên prefab
                 var text = level.Find("LevelIndexText").GetComponent<TMP_Text>();
                 text.fontSharedMaterial = NoOutlineMaterial(text.fontSharedMaterial);
                 text.color = new Color(0.2f, 0.14f, 0.38f);
-                text.fontSize = 40f;
-                text.alignment = TextAlignmentOptions.Center;
-                ((RectTransform)text.transform).anchoredPosition = new Vector2(0f, 4f);
 
                 var settings = root.transform.Find("SettingsButtonBG");
                 var settingsBack = settings.GetComponent<Image>();
-                settingsBack.sprite = Load("BJ_settings_bg");
+                settingsBack.sprite = Load("BJ_settings_bg_cream");
                 settingsBack.type = Image.Type.Simple;
                 settingsBack.preserveAspect = true;
                 settingsBack.color = Color.white;
-                var srect = (RectTransform)settings;
-                srect.sizeDelta = new Vector2(92f, 94f);
-                srect.anchoredPosition = new Vector2(-66f, -104f);
                 var icon = settings.Find("SettingsIcon").GetComponent<Image>();
                 icon.sprite = Load("BJ_icon_gear");
                 icon.preserveAspect = true;
-                ((RectTransform)icon.transform).sizeDelta = new Vector2(54f, 54f);
+                // cỡ icon chỉnh tay trên prefab
 
                 var so = new SerializedObject(root.GetComponent<HudView>());
                 so.FindProperty("_specialBack").objectReferenceValue = Load("BJ_label_level_special");
+                so.FindProperty("_settingsBack").objectReferenceValue = settingsBack;
+                so.FindProperty("_specialSettingsBack").objectReferenceValue = Load("BJ_settings_bg_red");
                 so.FindProperty("_normalTextColor").colorValue = new Color(0.2f, 0.14f, 0.38f);
                 so.FindProperty("_specialTextColor").colorValue = Color.white;
                 so.ApplyModifiedPropertiesWithoutUndo();

@@ -31,6 +31,9 @@ namespace WTF.UI
 
         private Action _onBreak;
         private Coroutine _play;
+        // cỡ đặt trên prefab (chỉnh tay) — anim chỉ nhân lên quanh cỡ này
+        private Vector3 _heartBase, _crackBase, _minusBase;
+        private bool _captured;
 
         public event Action RetryClicked;
         public event Action CloseClicked;
@@ -53,6 +56,13 @@ namespace WTF.UI
 
         private IEnumerator Run(bool lostHeart)
         {
+            if (!_captured)
+            {
+                _captured = true;
+                _heartBase = _heart.localScale;
+                _crackBase = _crack.localScale;
+                _minusBase = _minus.rectTransform.localScale;
+            }
             _crack.gameObject.SetActive(false);
             _minus.alpha = 0f;
             _heart.localScale = Vector3.zero;
@@ -62,10 +72,10 @@ namespace WTF.UI
             for (var t = 0f; t < _popTime; t += Time.unscaledDeltaTime)
             {
                 var k = t / _popTime;
-                _heart.localScale = Vector3.one * (k < 0.7f ? Mathf.Lerp(0f, 1.15f, k / 0.7f) : Mathf.Lerp(1.15f, 1f, (k - 0.7f) / 0.3f));
+                _heart.localScale = _heartBase * (k < 0.7f ? Mathf.Lerp(0f, 1.15f, k / 0.7f) : Mathf.Lerp(1.15f, 1f, (k - 0.7f) / 0.3f));
                 yield return null;
             }
-            _heart.localScale = Vector3.one;
+            _heart.localScale = _heartBase;
 
             if (lostHeart)
             {
@@ -75,7 +85,7 @@ namespace WTF.UI
                 {
                     var k = t / _shakeTime;
                     _heart.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 62f) * 9f * k);
-                    _heart.localScale = Vector3.one * (1f + 0.09f * k);
+                    _heart.localScale = _heartBase * (1f + 0.09f * k);
                     yield return null;
                 }
                 _heart.localEulerAngles = Vector3.zero;
@@ -88,16 +98,16 @@ namespace WTF.UI
                 {
                     var k = t / slam;
                     var ease = 1f - (1f - k) * (1f - k);
-                    _heart.localScale = Vector3.one * Mathf.Lerp(1.09f, 0.96f, Mathf.Sin(k * Mathf.PI * 0.5f)) ;
-                    _crack.localScale = Vector3.one * Mathf.Lerp(1.6f, 1f, ease);
+                    _heart.localScale = _heartBase * Mathf.Lerp(1.09f, 0.96f, Mathf.Sin(k * Mathf.PI * 0.5f)) ;
+                    _crack.localScale = _crackBase * Mathf.Lerp(1.6f, 1f, ease);
                     _crack.GetComponent<Graphic>().color = new Color(1f, 1f, 1f, Mathf.Clamp01(k * 6f));
                     _minus.alpha = Mathf.Clamp01(k * 4f);
-                    _minus.rectTransform.localScale = Vector3.one * (k < 0.6f ? Mathf.Lerp(0.3f, 1.3f, k / 0.6f) : Mathf.Lerp(1.3f, 1f, (k - 0.6f) / 0.4f));
+                    _minus.rectTransform.localScale = _minusBase * (k < 0.6f ? Mathf.Lerp(0.3f, 1.3f, k / 0.6f) : Mathf.Lerp(1.3f, 1f, (k - 0.6f) / 0.4f));
                     yield return null;
                 }
-                _crack.localScale = Vector3.one;
+                _crack.localScale = _crackBase;
                 _minus.alpha = 1f;
-                _minus.rectTransform.localScale = Vector3.one;
+                _minus.rectTransform.localScale = _minusBase;
             }
 
             // 4) tim đập nhẹ liên tục
@@ -106,7 +116,7 @@ namespace WTF.UI
             {
                 beat += Time.unscaledDeltaTime;
                 var phase = beat / _beatPeriod * Mathf.PI * 2f;
-                _heart.localScale = Vector3.one * (1f + _beatAmount * Mathf.Sin(phase));
+                _heart.localScale = _heartBase * (1f + _beatAmount * Mathf.Sin(phase));
                 yield return null;
             }
         }

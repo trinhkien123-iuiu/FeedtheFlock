@@ -344,7 +344,7 @@ namespace WTF.Presentation.Flow
 
         public event Action<IGameEvent> Played;
 
-        public void ResetLevel(IGameSessionReadOnly session)
+        public void ResetLevel(IGameSessionReadOnly session, bool useWaterEffects = true)
         {
             StopAllCoroutines();
             _shakes.Clear();
@@ -371,7 +371,8 @@ namespace WTF.Presentation.Flow
             _dropsStarted = 0;
             if (_marker != null) _marker.Hide();
             _factory.ClearAll();
-            _pot.ResetPot(session.Rules.PotCapacity);
+            _factory.UseWaterEffects = useWaterEffects;
+            _pot.ResetPot(session.Rules.PotCapacity, session.Rules.UnitsPerFood);
             _session = session;
             foreach (var o in session.Board.Objects)
             {
@@ -398,7 +399,7 @@ namespace WTF.Presentation.Flow
                 if (v.Kind == ObjectKind.Food)
                 {
                     v.SetWobble(free);                                      // khối chạm được thì nhún lắc nhẹ
-                    v.SetBound(!free && !o.Hidden && !v.Hidden, instant);   // chưa có đường thì dây leo quấn
+                    v.SetBound(!free && !o.Hidden && !v.Hidden, instant);
                     continue;
                 }
                 v.SetAsleep(!free, instant, _frogStates.sleep, _frogStates.toSleep, _frogStates.wake, _frogStates.idle);
@@ -435,8 +436,9 @@ namespace WTF.Presentation.Flow
         {
             var cell = _layout.WorldToCell(p);
             // ô trống và dải nước phía trên bàn là nước; ô có khối / hòm / ống thì xu nảy trên nóc; còn lại là bãi cỏ
-            water = _session == null || cell.Y >= _session.Board.Height || _session.Board.IsFree(cell);
-            if (water) return 0.03f;
+            var atGroundLevel = _session == null || cell.Y >= _session.Board.Height || _session.Board.IsFree(cell);
+            water = atGroundLevel && _factory.UseWaterEffects;
+            if (atGroundLevel) return 0.03f;
             return _session.Board.IsBlocked(cell) ? _grassHeight : _objectHeight;
         }
 
@@ -510,6 +512,18 @@ namespace WTF.Presentation.Flow
             if (!winner.Busy) winner.PlayAnim(_frogStates.land);
             if (UnityEngine.Random.value < 0.6f) Feel(loser, FrogMood.Shock);
             else Feel(winner, UnityEngine.Random.value < 0.5f ? FrogMood.Smug : FrogMood.Angry);
+        }
+
+        public event Action GrindStarted
+        {
+            add => _pot.GrindStarted += value;
+            remove => _pot.GrindStarted -= value;
+        }
+
+        public event Action GrindTick
+        {
+            add => _pot.GrindTick += value;
+            remove => _pot.GrindTick -= value;
         }
 
         private void Awake()
@@ -620,7 +634,9 @@ namespace WTF.Presentation.Flow
                 {
                     case SeedsAdded s:
                         // phun chạy song song: ếch cùng màu bắt đầu chờ hạt ngay, ngoạm khi hạt đầu tiên chạm đáy (máy nghiền tự xếp hàng qua AcquireGrinder)
-                        Track(_pot.Spray(s.Color, _factory.FoodPalette.Get(s.Color), s.Units, AimFor(s.Color), food != null ? food.transform : null));
+                        var seedPalette = _factory.SeedPalette;
+                        Track(_pot.Spray(s.Color, seedPalette.Get(s.Color), s.Units, AimFor(s.Color),
+                            food != null ? food.transform : null, seedPalette));
                         break;
                     case FrogAte a:
                         Track(FrogEats(a));
@@ -910,9 +926,8 @@ namespace WTF.Presentation.Flow
                 // hút cả cụm quanh chỗ hạt dày đã nhắm (miệng đang chúi vào đó)
                 var center = target ? target.transform.position : tr.position + tr.forward * _bites.mouthOffset;
                 var want = UnityEngine.Random.Range(_bites.seedsPerBiteMin, _bites.seedsPerBiteMax + 1);
-                var got = _pot.Bite(a.Color, center, _bites.gatherRadius, want, v.Mouth, total - eaten, v.HasMouthPoint);
+                var got = _pot.Bite(a.Color, center, _bites.gatherRadius, want, v.Mouth, total - eaten, v.HasMouthPoint, () => Sfx(SoundId.Bite));
                 eaten += got;
-                if (got > 0) Sfx(SoundId.Bite);
                 v.SetHunger(startFill + eaten / (float)(ppu * a.Appetite), true);
                 while (unitsCounted < a.Units && (unitsCounted + 1) * ppu <= eaten) { unitsCounted++; _pot.CountEaten(1); }
                 yield return new WaitForSeconds(_bites.biteTime - _bites.headDownTime);

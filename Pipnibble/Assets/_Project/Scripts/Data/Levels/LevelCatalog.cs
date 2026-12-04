@@ -58,6 +58,42 @@ namespace WTF.Data.Levels
             return DisplayNumber(loop * _levels.Count + _specials[index].afterLevel) + 1;
         }
 
+        /// <summary>Tổng số màn (thường + đặc biệt) trong một vòng danh sách — số Lv hiển thị lớn nhất của vòng đầu.</summary>
+        public int DisplayCount
+        {
+            get
+            {
+                var n = _levels.Count;
+                foreach (var s in _specials) if (s.level != null) n++;
+                return n;
+            }
+        }
+
+        /// <summary>
+        /// Số Lv người chơi thấy → màn tương ứng (vòng đầu): level thường (<paramref name="levelIndex"/>, special = -1)
+        /// hoặc màn đặc biệt (<paramref name="special"/>, levelIndex = chỉ số level thường kế tiếp).
+        /// </summary>
+        public bool ResolveDisplay(int display, out int levelIndex, out int special)
+        {
+            for (var i = 0; i < _specials.Count; i++)
+            {
+                if (_specials[i].level == null || SpecialDisplayNumber(i, _specials[i].afterLevel + 1) != display) continue;
+                levelIndex = _specials[i].afterLevel;
+                special = i;
+                return true;
+            }
+            for (var n = 1; n <= _levels.Count; n++)
+            {
+                if (DisplayNumber(n) != display) continue;
+                levelIndex = n - 1;
+                special = -1;
+                return true;
+            }
+            levelIndex = 0;
+            special = -1;
+            return false;
+        }
+
         public LevelAsset GetSpecial(int index) =>
             index >= 0 && index < _specials.Count ? _specials[index].level : null;
 

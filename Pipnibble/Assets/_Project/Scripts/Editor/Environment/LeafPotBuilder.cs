@@ -92,6 +92,21 @@ namespace WTF.Editor
             Debug.Log("[WTF] Bật bàn lá.");
         }
 
+        /// <summary>Chỉ dựng lại lưới thân nồi (PotBowl) theo độ phân giải hiện tại — không dời / thay gì khác trong scene.</summary>
+        [MenuItem("WTF/Build/Leaf Pot - rebuild bowl mesh only")]
+        public static void RebuildBowl()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[WTF] Dừng Play trước."); return; }
+            var toy = OpenToy();
+            var source = toy.GetComponent<MeshFilter>().sharedMesh;
+            var mask = new BeltMask();
+            mask.Add(Extract(source, 2, c => !IsHousing(c)));
+            mask.Add(Extract(source, 5, null));
+            var mesh = Save(Bowl(mask), "PotBowl");
+            AssetDatabase.SaveAssets();
+            Debug.Log("[WTF] PotBowl: " + mesh.triangles.Length / 3 + " tam giác");
+        }
+
         [MenuItem("WTF/Build/Leaf Pot (tắt)")]
         public static void Disable()
         {
@@ -400,7 +415,7 @@ namespace WTF.Editor
 
         private static Mesh Bowl(BeltMask belt)
         {
-            const int seg = 360, sub = 6;
+            const int seg = 180, sub = 4; // 360×6 cho ~78k tam giác — quá nặng cho điện thoại; 180×4 vẫn tròn mịn ở khoảng nhìn của game
             var pts = new List<Vector2>();
             for (var i = 0; i < BowlProfile.Length - 1; i++)
                 for (var k = 0; k < sub; k++) pts.Add(Catmull(BowlProfile, i, k / (float)sub));

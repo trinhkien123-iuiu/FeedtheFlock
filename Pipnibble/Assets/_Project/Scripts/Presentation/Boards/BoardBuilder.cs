@@ -35,7 +35,7 @@ namespace WTF.Presentation.Boards
         [Tooltip("Hoạ tiết rải trên mặt tường theo theme (để trống = không trang trí)")]
         [SerializeField] private BoardDecorator _decorator;
 
-        [Tooltip("Gộp tường thành 1 mesh lúc chạy (giảm ~600 draw call). ĐANG TẮT: bản thử làm mất khối trên bàn, cần điều tra thêm")]
+        [Tooltip("Gộp tường thành 1 mesh lúc chạy (giảm ~670 renderer/draw call + vật đổ bóng). Shader Grass Bank tính theo world space nên gộp không đổi hình")]
         [SerializeField] private bool _combineWalls;
 
         private readonly Dictionary<int, GameObject> _wells = new Dictionary<int, GameObject>();
@@ -78,7 +78,8 @@ namespace WTF.Presentation.Boards
                 {
                     var tile = WallAutoTiler.Resolve(board, cell, qx, qy);
                     var pos = center + _layout.Rotation * new Vector3((qx * 2 - 1) * quarter, 0f, (qy * 2 - 1) * quarter);
-                    Spawn(PrefabFor(tile.Piece), pos, Quaternion.Euler(0f, tile.YRotation, 0f), _wallMaterial, $"Wall_{x}_{y}_{qx}{qy}_{tile}");
+                    var wall = Spawn(PrefabFor(tile.Piece), pos, Quaternion.Euler(0f, tile.YRotation, 0f), _wallMaterial, $"Wall_{x}_{y}_{qx}{qy}_{tile}");
+                    if (wall != null) _walls.Add(wall);
                 }
             }
 
@@ -109,9 +110,12 @@ namespace WTF.Presentation.Boards
             var walls = new List<GameObject>();
             var toContainer = _container.worldToLocalMatrix;
             ShadowCastingMode shadow = ShadowCastingMode.On;
-            foreach (Transform child in _container)
+            // CHỈ gộp tường vừa dựng cho level này. Không duyệt con của _container: tường level trước bị Destroy
+            // nhưng tới cuối khung hình mới mất → bị gộp lẫn vào, đè lên khối của level mới (lỗi "mất khối").
+            foreach (var wallGo in _walls)
             {
-                if (!child.name.StartsWith("Wall_")) continue;
+                if (wallGo == null) continue;
+                var child = wallGo.transform;
                 var any = false;
                 foreach (var filter in child.GetComponentsInChildren<MeshFilter>())
                 {
@@ -147,11 +151,13 @@ namespace WTF.Presentation.Boards
         }
 
         private readonly List<Mesh> _combined = new List<Mesh>();
+        private readonly List<GameObject> _walls = new List<GameObject>();
 
         public void Clear()
         {
             _wells.Clear();
             _lifts.Clear();
+            _walls.Clear();
             foreach (var mesh in _combined) if (mesh != null) Destroy(mesh);
             _combined.Clear();
             for (var i = _container.childCount - 1; i >= 0; i--)

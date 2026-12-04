@@ -21,6 +21,12 @@ namespace WTF.UI
         [SerializeField] private SettingsView _settings;
         [SerializeField] private FeatureView _feature;
         [SerializeField] private TutorialView _tutorial;
+        [Tooltip("Bàn tay + lời nhắc dạy chơi (App điều khiển)")]
+        [SerializeField] private OnboardingView _onboarding;
+        public OnboardingView Onboarding => _onboarding;
+        [Tooltip("Mây chuyển cảnh (nằm trên cùng)")]
+        [SerializeField] private CloudCurtainView _curtain;
+        public CloudCurtainView Curtain => _curtain;
         [SerializeField] private ComboView _combo;
         [Tooltip("Bong bóng cảm xúc trên đầu ếch (nằm dưới các panel kết quả)")]
         [SerializeField] private EmoteLayer _emotes;
@@ -64,7 +70,7 @@ namespace WTF.UI
 
         private void Awake()
         {
-            foreach (var p in new PanelView[] { _hud, _win, _lose, _settings, _feature, _tutorial, _dialog, _defeat })
+            foreach (var p in new PanelView[] { _hud, _win, _lose, _settings, _feature, _tutorial, _dialog, _defeat, _onboarding })
             {
                 if (p == null) continue;
                 p.ButtonClicked += () => SoundRequested?.Invoke(UiSound.Click);

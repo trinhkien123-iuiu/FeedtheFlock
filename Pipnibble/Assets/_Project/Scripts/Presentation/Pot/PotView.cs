@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using WTF.Data.Config;
 using WTF.Presentation.Util;
 
 namespace WTF.Presentation.Pot
@@ -13,7 +14,6 @@ namespace WTF.Presentation.Pot
     /// </summary>
     public sealed class PotView : MonoBehaviour
     {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [Header("Mốc trong Scene")]
         [Tooltip("Chỗ ếch đứng trên từng cọc (SeatA/B/C → Transform)")]
@@ -126,7 +126,7 @@ namespace WTF.Presentation.Pot
         [SerializeField, Range(0f, 1f)] private float _landingKeep = 0.22f;
         [SerializeField] private Transform _seedContainer;
 
-        [Header("Bộ đếm n/12")]
+        [Header("Bộ đếm n/6 (đếm theo khối: 1 khối = 1, dù bên trong một khối là 2 phần hạt)")]
         [SerializeField] private TMP_Text _counter;
 
         [Header("Bộ đếm chỗ ếch (đang dùng / tổng)")]
@@ -145,9 +145,10 @@ namespace WTF.Presentation.Pot
         private Coroutine _seatFlash;
 
         private readonly List<SeedBody> _seeds = new List<SeedBody>();
-        private MaterialPropertyBlock _mpb;
+        [SerializeField] private Material _tongueMaterial;
         private int _capacity = 12;
         private int _shownUnits;
+        private int _unitsPerBlock = 1;
 
         public int SeatCount => _seatPoints.Length;
         public int WaitSpotCount => _waitSpots.Length;
@@ -157,6 +158,18 @@ namespace WTF.Presentation.Pot
         public Transform SeatPoint(int i) => _seatPoints[Mathf.Clamp(i, 0, _seatPoints.Length - 1)];
         public IReadOnlyList<Transform> Chute => _chute;
         public Vector3 Center => _potCenter.position;
+
+        /// <summary>Điểm màn hình của bộ đếm n/6 (hướng dẫn chỉ vào); false = chưa có bộ đếm.</summary>
+        public bool CounterScreenPoint(Camera cam, out Vector2 screen)
+        {
+            screen = default;
+            if (_counter == null) return false;
+            var canvas = _counter.canvas;
+            var overlay = canvas != null && canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay;
+            var c = overlay ? null : (canvas != null && canvas.rootCanvas.worldCamera != null ? canvas.rootCanvas.worldCamera : cam);
+            screen = RectTransformUtility.WorldToScreenPoint(c, _counter.transform.position);
+            return true;
+        }
         public Vector3 Up => _physicsRoot != null ? _physicsRoot.up : Vector3.up;
         public Vector3 LeavePoint => _leaveTarget.position;
         public Vector3 GrinderWindow => (_grinderWindow != null ? _grinderWindow : _chute[_chute.Length - 1]).position;
@@ -164,8 +177,11 @@ namespace WTF.Presentation.Pot
         private Transform SeedParent => _seedContainer != null ? _seedContainer : transform;
 
         // ---------------------------------------------------------------- bộ đếm (theo hình ảnh)
-        public void ResetPot(int capacity)
+        /// <param name="capacity">sức chứa tính theo phần hạt (luật Core)</param>
+        /// <param name="unitsPerBlock">số phần hạt của một khối — bộ đếm hiện theo khối</param>
+        public void ResetPot(int capacity, int unitsPerBlock = 1)
         {
+            _unitsPerBlock = Mathf.Max(1, unitsPerBlock);
             StopAllCoroutines();
             foreach (var s in _seeds) if (s) Destroy(s.gameObject);
             _seeds.Clear();
@@ -203,7 +219,8 @@ namespace WTF.Presentation.Pot
 
         private void RefreshCounter()
         {
-            if (_counter != null) _counter.text = $"{_shownUnits}/{_capacity}";
+            // khối ếch mới ăn dở vẫn tính là 1 khối cho tới khi hết hẳn
+            if (_counter != null) _counter.text = $"{(_shownUnits + _unitsPerBlock - 1) / _unitsPerBlock}/{_capacity / _unitsPerBlock}";
         }
 
         // ---------------------------------------------------------------- bộ đếm chỗ ếch
@@ -718,9 +735,8 @@ namespace WTF.Presentation.Pot
         /// bay gần như thẳng lên rồi uốn về phía <paramref name="aim"/> (chỗ con ếch cùng màu).
         /// Mỗi hạt bay theo quỹ đạo tính sẵn, chạm đáy thì giao cho vật lý (nảy/lăn/lan).
         /// </summary>
-        public IEnumerator Spray(int colorId, Color tint, int units, Vector3 aim, Transform block = null)
+        public IEnumerator Spray(int colorId, Color tint, int units, Vector3 aim, Transform block = null, ColorPalette palette = null)
         {
-            _mpb ??= new MaterialPropertyBlock();
             var up = Up;
             var g = -up * _gravity;
             var center = OnFloor(aim, _aimRadius);
@@ -764,12 +780,9 @@ namespace WTF.Presentation.Pot
                 seed.ColorId = colorId;
                 seed.OnLanded = RaiseSeedLanded;
                 seed.Gravity = g;
-                foreach (var r in seed.GetComponentsInChildren<Renderer>())
-                {
-                    r.GetPropertyBlock(_mpb);
-                    _mpb.SetColor(BaseColorId, tint);
-                    r.SetPropertyBlock(_mpb);
-                }
+                // vật liệu nhuộm dùng chung theo màu: hàng trăm hạt cùng màu vẫn gộp chung SRP Batcher
+                foreach (var r in seed.TintRenderers)
+                    Util.TintMaterials.Apply(r, tint, palette: palette, colorId: colorId);
                 StartCoroutine(seed.Fly(start, v0, t, _landingKeep));
                 _seeds.Add(seed);
             }
@@ -888,7 +901,7 @@ namespace WTF.Presentation.Pot
         /// Một nhát ngoạm: hút tối đa <paramref name="max"/> hạt màu này nằm trong bán kính <paramref name="radius"/> quanh miệng
         /// (gần nhất trước, không vượt <paramref name="limit"/>). Trả về số hạt đã lấy.
         /// </summary>
-        public int Bite(int colorId, Vector3 mouthPos, float radius, int max, Transform mouth, int limit, bool exactMouth = false)
+        public int Bite(int colorId, Vector3 mouthPos, float radius, int max, Transform mouth, int limit, bool exactMouth = false, System.Action onImpact = null)
         {
             var list = Available(colorId);
             list.Sort((x, y) => (x.transform.position - mouthPos).sqrMagnitude.CompareTo((y.transform.position - mouthPos).sqrMagnitude));
@@ -902,10 +915,12 @@ namespace WTF.Presentation.Pot
                 if (got > 0 && d.sqrMagnitude > r2) break; // hạt đầu tiên luôn lấy (mục tiêu đã nhắm)
                 s.Take();
                 // hút nối đuôi như qua ống hút: hạt gần miệng vào trước, hạt xa trễ theo khoảng cách (như bản gốc)
-                StartCoroutine(Swallow(s.transform, mouth, Mathf.Sqrt(d.sqrMagnitude) * _suckDelayPerUnit + Random.Range(0f, _suckStagger), exactMouth));
+                bool lead = got == 0;
+                float delay = lead ? 0f : Mathf.Min(0.07f, got * _suckStagger + d.magnitude * _suckDelayPerUnit);
+                StartCoroutine(Swallow(s.transform, mouth, delay, exactMouth, lead, lead ? onImpact : null));
                 got++;
             }
-            PullTowards(colorId, mouthPos);
+            if (got > 0 && mouth) PullTowards(colorId, mouth.position);
             return got;
         }
 
@@ -927,34 +942,63 @@ namespace WTF.Presentation.Pot
             }
         }
 
-        /// <summary>Bộ đếm n/12 giảm khi ếch ăn hết 1 đơn vị hạt.</summary>
+        /// <summary>Bộ đếm giảm khi ếch ăn hết 1 đơn vị hạt (hiện theo khối, nên 2 đơn vị mới giảm 1).</summary>
         public void CountEaten(int units) => ChangeShown(-units);
 
         /// <summary>
         /// Hạt bị hút vào miệng: nhích nhẹ lên, rồi lao nhanh dần về miệng (tăng tốc), giữ nguyên cỡ phần lớn quãng đường,
         /// tới gần miệng thì bị kéo dài theo hướng hút và teo nhanh mất hút — như bị "húp" vào thật.
         /// </summary>
-        private IEnumerator Swallow(Transform piece, Transform mouth, float delay, bool exactMouth = false)
+        private LineRenderer Tongue(Transform mouth)
+        {
+            if (!_tongueMaterial || !mouth) return null;
+            var existing = mouth.Find("BiteTongue");
+            if (existing) return existing.GetComponent<LineRenderer>();
+            var root = new GameObject("BiteTongue");
+            root.transform.SetParent(mouth, false);
+            var line = root.AddComponent<LineRenderer>();
+            line.sharedMaterial = _tongueMaterial;
+            line.positionCount = 2;
+            line.startWidth = 0.075f;
+            line.endWidth = 0.045f;
+            line.numCapVertices = 3;
+            return line;
+        }
+
+        private IEnumerator Swallow(Transform piece, Transform mouth, float delay, bool exactMouth, bool lead, System.Action onImpact)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
             if (!piece) yield break;
             var from = piece.position;
             var s0 = piece.localScale;
             var dur = Random.Range(_suckTime.x, _suckTime.y);
+            var tongue = lead && exactMouth ? Tongue(mouth) : null;
+            if (tongue) tongue.enabled = true;
             var lift = Up * Random.Range(0f, 0.04f);              // trượt sát mặt đáy, gần như không nhấc lên
+            var swirl = Random.Range(0.12f, 0.28f) * (Random.value < 0.5f ? -1f : 1f);   // lượn cong xoáy vào miệng
             yield return Tween.Run(dur, k =>
             {
                 if (!piece || !mouth) return;
                 var target = exactMouth ? mouth.position : mouth.position + mouth.forward * _mouthForward + Up * _mouthHeight;
-                var e = k * k;                                       // tăng tốc dần về miệng
+                var pull = Mathf.Clamp01((k - 0.30f) / 0.70f);
+                var e = pull * pull;                                       // tăng tốc dần về miệng
                 var p = Vector3.Lerp(from, target, e) + lift * Mathf.Sin(k * Mathf.PI);
+                var side = Vector3.Cross(Up, target - from);
+                if (side.sqrMagnitude > 1e-6f) p += side.normalized * (swirl * Mathf.Sin(e * Mathf.PI) * (1f - e));
                 piece.position = p;
-                var shrink = k < 0.55f ? 1f : Mathf.Lerp(1f, 0.05f, (k - 0.55f) / 0.45f); // giữ cỡ, tới miệng mới teo nhanh
-                var stretch = 1f + 0.35f * k;                          // hơi kéo dài theo hướng hút
+                if (tongue)
+                {
+                    tongue.SetPosition(0, target);
+                    tongue.SetPosition(1, Vector3.Lerp(target, p, Mathf.Clamp01(k / 0.19f)));
+                }
+                var shrink = Mathf.Lerp(1f, 0.08f, Mathf.InverseLerp(0.80f, 1f, k)); // giữ cỡ, tới miệng mới teo nhanh
+                var stretch = 1f + 0.85f * e;                          // hơi kéo dài theo hướng hút
                 var dir = target - p;
                 if (dir.sqrMagnitude > 1e-6f) piece.rotation = Quaternion.LookRotation(dir);
                 piece.localScale = new Vector3(s0.x * shrink / Mathf.Sqrt(stretch), s0.y * shrink / Mathf.Sqrt(stretch), s0.z * shrink * stretch);
             }, t => t);
+            if (tongue) tongue.enabled = false;
+            if (piece && mouth) onImpact?.Invoke();
             if (piece)
             {
                 _seeds.Remove(piece.GetComponent<SeedBody>());

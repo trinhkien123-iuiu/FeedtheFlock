@@ -11,8 +11,24 @@ namespace WTF.Presentation.Pot
     [RequireComponent(typeof(Rigidbody))]
     public sealed class SeedBody : MonoBehaviour
     {
+        [Tooltip("Phần được nhuộm theo màu ếch (lõi hạt). Để trống = nhuộm mọi Renderer (hạt cũ)")]
+        [SerializeField] private Renderer[] _tinted = new Renderer[0];
+        [Tooltip("Chạm đáy thì dựng đứng theo trục nồi (vỏ lá hướng lên) và không lăn xoay nữa")]
+        [SerializeField] private bool _uprightOnLand;
+        [Tooltip("Thời gian dựng đứng sau khi chạm đáy (giây)")]
+        [SerializeField, Min(0.01f)] private float _uprightTime = 0.18f;
+        [Tooltip("Dựng đứng xong thì quay mặt trước (+Z của model) về phía camera — hạt có mặt (kẹo ếch)")]
+        [SerializeField] private bool _faceCamera;
+        [Tooltip("Lệch hướng ngẫu nhiên ± ngần này độ khi quay về camera, cho đống hạt đỡ đều tăm tắp")]
+        [SerializeField, Range(0f, 180f)] private float _faceJitter = 35f;
+
         private Rigidbody _body;
         private Collider _collider;
+        private Quaternion _uprightFrom, _uprightTo;
+        private float _uprightT = -1f;
+
+        /// <summary>Renderer cần nhuộm màu ếch.</summary>
+        public Renderer[] TintRenderers => _tinted != null && _tinted.Length > 0 ? _tinted : GetComponentsInChildren<Renderer>();
 
         public Rigidbody Body => _body != null ? _body : _body = GetComponent<Rigidbody>();
         public Vector3 Gravity { get; set; }
@@ -34,6 +50,30 @@ namespace WTF.Presentation.Pot
         private void FixedUpdate()
         {
             if (!Body.isKinematic) Body.AddForce(Gravity, ForceMode.Acceleration);
+            if (_uprightT >= 0f && !Taken)
+            {
+                _uprightT += Time.fixedDeltaTime / _uprightTime;
+                var k = Mathf.Clamp01(_uprightT);
+                Body.MoveRotation(Quaternion.Slerp(_uprightFrom, _uprightTo, 1f - (1f - k) * (1f - k)));
+                if (k >= 1f) _uprightT = -1f;
+            }
+        }
+
+        private void StandUp()
+        {
+            if (!_uprightOnLand || Gravity == Vector3.zero) return;
+            var up = -Gravity.normalized;
+            _uprightFrom = transform.rotation;
+            _uprightTo = Quaternion.AngleAxis(Random.Range(0f, 360f), up) * Quaternion.FromToRotation(Vector3.up, up);
+            var cam = _faceCamera ? Camera.main : null;
+            if (cam != null)
+            {
+                var toCam = Vector3.ProjectOnPlane(cam.transform.position - transform.position, up);
+                if (toCam.sqrMagnitude > 1e-6f)
+                    _uprightTo = Quaternion.AngleAxis(Random.Range(-_faceJitter, _faceJitter), up) * Quaternion.LookRotation(toCam, up);
+            }
+            Body.constraints = RigidbodyConstraints.FreezeRotation;
+            _uprightT = 0f;
         }
 
         /// <summary>Bay theo quỹ đạo p(t) = start + v0·t + ½·g·t² trong <paramref name="duration"/> giây rồi thả cho vật lý.</summary>
@@ -56,6 +96,7 @@ namespace WTF.Presentation.Pot
             // giữ một phần vận tốc lúc chạm để hạt lăn/lan ra theo hướng bay
             Body.velocity = (v0 + Gravity * duration) * landingKeep;
             Landed = true;
+            StandUp();
             OnLanded?.Invoke();
         }
 

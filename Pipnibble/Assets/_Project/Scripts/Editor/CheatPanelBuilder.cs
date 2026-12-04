@@ -18,7 +18,8 @@ namespace WTF.Editor
         [MenuItem("WTF/Cheat/Setup all (prefab + 3-tap + scene)")]
         public static void SetupAll()
         {
-            BuildPrefab();
+            // đã có prefab thì giữ nguyên (chỉnh tay); dựng lại hẳn dùng menu "Build panel prefab"
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null) BuildPrefab();
 
             var hud = PrefabUtility.LoadPrefabContents(AssetPaths.Prefabs + "UI/Screens/HudPanel.prefab");
             try
@@ -39,7 +40,7 @@ namespace WTF.Editor
         }
 
         /// <summary>Dựng prefab bảng cheat</summary>
-        [MenuItem("WTF/Cheat/Build panel prefab")]
+        [MenuItem("WTF/Cheat/Build panel prefab (dựng lại — mất chỉnh tay)")]
         public static void BuildPrefab()
         {
             var root = new GameObject("CheatPanel", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));

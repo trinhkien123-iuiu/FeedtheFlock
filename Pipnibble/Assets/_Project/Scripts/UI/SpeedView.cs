@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WTF.UI
 {
-    /// <summary>Nhãn "x1.4" kèm hai mũi tên chạy khi người chơi giữ tay trên bàn để tua nhanh. Không chặn chạm.</summary>
+    /// <summary>Nhãn "x1.6" kèm hai mũi tên chạy khi người chơi giữ tay trên bàn để tua nhanh. Không chặn chạm.</summary>
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class SpeedView : MonoBehaviour
     {
@@ -15,6 +15,7 @@ namespace WTF.UI
         private CanvasGroup _group;
         private float _target;
         private Vector2[] _home;
+        private Vector3[] _homeScale;
 
         private void Awake()
         {
@@ -23,7 +24,12 @@ namespace WTF.UI
             _group.interactable = false;
             _group.alpha = 0f;
             _home = new Vector2[_arrows.Length];
-            for (var i = 0; i < _arrows.Length; i++) _home[i] = _arrows[i].anchoredPosition;
+            _homeScale = new Vector3[_arrows.Length];
+            for (var i = 0; i < _arrows.Length; i++)
+            {
+                _home[i] = _arrows[i].anchoredPosition;
+                _homeScale[i] = _arrows[i].localScale;
+            }
         }
 
         public void Set(bool on, float speed)
@@ -40,7 +46,7 @@ namespace WTF.UI
             {
                 var k = Mathf.Repeat(Time.unscaledTime * 2.4f - i * 0.28f, 1f);
                 _arrows[i].anchoredPosition = _home[i] + Vector2.right * (14f * Mathf.Sin(k * Mathf.PI));
-                _arrows[i].localScale = Vector3.one * (0.9f + 0.2f * Mathf.Sin(k * Mathf.PI));
+                _arrows[i].localScale = _homeScale[i] * (0.9f + 0.2f * Mathf.Sin(k * Mathf.PI));
             }
         }
     }

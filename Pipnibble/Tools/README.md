@@ -15,3 +15,8 @@ Công cụ ngoài Unity (Python, Blender, dữ liệu nguồn). Không nằm tro
 
 ## fix_baloo_vietnamese.py
 Font Baloo Bhai (bản rip) vẽ sai "ạ/Ạ" (dấu chấm nằm trên chữ, đọc thành "ả"). Script dời dấu chấm xuống dưới, ghi đè `Assets/_Project/Fonts/BalooBhai-Regular.ttf` (bản gốc ở `Tools/fonts/BalooBhai-Regular.original.ttf`). Sau khi chạy: refresh Unity và `ClearFontAssetData` trên `Baloo SDF.asset`.
+
+## meshy/ — ếch từ Meshy
+- `make_tint_texture.py <map.png> <out.png> [size]`: texture Meshy → texture tô màu (thân xanh thành xám sáng, alpha = vùng nhận màu ếch; mắt/miệng/má/bụng giữ màu). Shader `WTF/Soft Toy` bật `_TintMask`.
+- `build_meshy_frog.py` (chạy bằng Blender): chuẩn hoá cỡ/hướng, tạo Gape (miệng giãn khi ăn), EyeLid + SleepLine (ngủ), MouthPoint, Tongue (đặt biến môi trường `FROG_TONGUE=<lưỡi.fbx>`; gốc ở miệng, dài theo Z — FrogMotion kéo dài lưỡi tới hạt mỗi nhát ngoạm); xuất `Assets/_Project/Models/Characters/Frog/Frog.fbx`.
+- Nguồn: `D:\GitHub\asset\model` (chubby_frog_optimized.fbx + textures).

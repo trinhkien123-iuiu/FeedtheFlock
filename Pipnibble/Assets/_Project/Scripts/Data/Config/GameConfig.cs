@@ -8,7 +8,7 @@ namespace WTF.Data.Config
     public sealed class GameConfig : ScriptableObject
     {
         [Header("Nồi")]
-        [Tooltip("Sức chứa nồi (đơn vị hạt), HUD hiện n/12")]
+        [Tooltip("Sức chứa nồi (đơn vị hạt); HUD hiện theo khối = sức chứa / số đơn vị mỗi khối (12/2 → n/6)")]
         [SerializeField, Min(1)] private int _potCapacity = 12;
         [Tooltip("Một khối thức ăn đổ vào nồi được bao nhiêu đơn vị hạt")]
         [SerializeField, Min(1)] private int _unitsPerFood = 2;

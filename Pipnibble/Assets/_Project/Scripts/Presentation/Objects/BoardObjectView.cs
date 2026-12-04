@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using WTF.Core.Grid;
+using WTF.Data.Config;
 
 namespace WTF.Presentation.Objects
 {
@@ -10,7 +11,6 @@ namespace WTF.Presentation.Objects
     /// </summary>
     public sealed class BoardObjectView : MonoBehaviour
     {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [Tooltip("Renderer nhuộm theo màu level (thân ếch / khối bánh)")]
         [SerializeField] private Renderer[] _tintRenderers;
@@ -60,7 +60,9 @@ namespace WTF.Presentation.Objects
         [Header("Dây leo (khối chưa có đường ra)")]
         [Tooltip("Dây leo quấn khối bị chặn; có đường thì rút xuống nước (để trống = không dùng)")]
         [SerializeField] private VineBind _vinePrefab;
+        [SerializeField] private GameObject _vineFlowerPrefab;
         private VineBind _vine;
+        internal bool UseWaterVines { private get; set; } = true;
 
         /// <summary>Khối chưa có đường ra thì bị dây leo quấn. <paramref name="instant"/>: lúc dựng level.</summary>
         public void SetBound(bool bound, bool instant)
@@ -70,6 +72,7 @@ namespace WTF.Presentation.Objects
             {
                 if (!bound) return;
                 _vine = Instantiate(_vinePrefab, transform.position, transform.rotation, transform);
+                _vine.SetTipDecoration(UseWaterVines, _vineFlowerPrefab);
                 if (instant) _vine.SetBound(true, true);
                 else _vine.GrowFromWater();
                 return;
@@ -133,7 +136,6 @@ namespace WTF.Presentation.Objects
         }
 
         private GameObject _crate;
-        private MaterialPropertyBlock _mpb;
         private float _fillFullWidth = -1f;
 
         public int Id { get; private set; }
@@ -143,28 +145,31 @@ namespace WTF.Presentation.Objects
         /// <summary>Đang diễn một chuỗi hành động; hành động kế tiếp của cùng vật phải chờ.</summary>
         public bool Busy { get; set; }
 
-        public void Init(int id, ObjectKind kind, int colorId, Color tint)
+        public void Init(int id, ObjectKind kind, int colorId, Color tint, ColorPalette palette = null)
         {
             Id = id;
             Kind = kind;
             ColorId = colorId;
             Tint = tint;
             name = $"{kind}{colorId}_#{id}";
-            _mpb ??= new MaterialPropertyBlock();
+            // vật liệu "thân" = vật liệu của các phần một-material (tay, chân, gò mắt…); dùng để tìm đúng slot ở mesh nhiều material
+            Material body = null;
+            foreach (var r in _tintRenderers)
+                if (r != null && r.sharedMaterials.Length == 1) { body = r.sharedMaterial; break; }
             foreach (var r in _tintRenderers)
             {
                 if (r == null) continue;
-                // renderer nhiều material (vd. thân ếch: thân + bụng): chỉ tô material đầu tiên, bụng giữ màu
-                if (r.sharedMaterials.Length > 1)
+                // renderer nhiều material (thân: thân + bụng; dáng há miệng: lòng miệng + thân + lưỡi): chỉ tô slot là vật liệu thân
+                var mats = r.sharedMaterials;
+                if (mats.Length > 1)
                 {
-                    r.GetPropertyBlock(_mpb, 0);
-                    _mpb.SetColor(BaseColorId, tint);
-                    r.SetPropertyBlock(_mpb, 0);
+                    var slot = body != null ? System.Array.IndexOf(mats, body) : -1;
+                    if (slot < 0) slot = 0;
+                    Util.TintMaterials.Apply(r, tint, slot, palette, colorId);
                     continue;
                 }
-                r.GetPropertyBlock(_mpb);
-                _mpb.SetColor(BaseColorId, tint);
-                r.SetPropertyBlock(_mpb);
+                // vật liệu nhuộm dùng chung theo màu (không dùng property block → giữ SRP Batcher)
+                Util.TintMaterials.Apply(r, tint, palette: palette, colorId: colorId);
             }
             if (_hungerFill != null) _hungerFill.color = tint;
             SetHunger(0f, false);

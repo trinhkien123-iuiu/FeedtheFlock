@@ -27,10 +27,15 @@ namespace WTF.UI
         }
 
         private int _landed;
+        // cỡ đặt trên prefab / scene của đích (chỉnh tay) — nhịp nảy nhân quanh cỡ này
+        private readonly System.Collections.Generic.Dictionary<RectTransform, Vector3> _toBase = new System.Collections.Generic.Dictionary<RectTransform, Vector3>();
 
         private IEnumerator Fly(Sprite sprite, RectTransform from, RectTransform to, int index, int count, Action<int, int> arrived)
         {
             if (index == 0) _landed = 0;
+            if (!_toBase.ContainsKey(to)) _toBase[to] = to.localScale;
+            var toBase = _toBase[to];
+            var itemBase = _template.rectTransform.localScale;
             var item = Instantiate(_template, transform);
             item.sprite = sprite;
             item.gameObject.SetActive(true);
@@ -43,7 +48,7 @@ namespace WTF.UI
             {
                 var k = t / _burstTime;
                 rect.position = Vector3.Lerp(start, out_, 1f - (1f - k) * (1f - k));
-                rect.localScale = Vector3.one * Mathf.Min(1f, k * 2f);
+                rect.localScale = itemBase * Mathf.Min(1f, k * 2f);
                 yield return null;
             }
             yield return new WaitForSecondsRealtime(index * _stagger);
@@ -52,7 +57,7 @@ namespace WTF.UI
             {
                 var k = t / _flyTime;
                 rect.position = Vector3.Lerp(out_, to.position, k * k);
-                rect.localScale = Vector3.one * Mathf.Lerp(1f, 0.65f, k);
+                rect.localScale = itemBase * Mathf.Lerp(1f, 0.65f, k);
                 rect.localEulerAngles = new Vector3(0f, 0f, spin * k);
                 yield return null;
             }
@@ -62,10 +67,10 @@ namespace WTF.UI
             for (var t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)
             {
                 if (to == null) yield break;
-                to.localScale = Vector3.one * (1f + 0.22f * Mathf.Sin(t / 0.15f * Mathf.PI));
+                to.localScale = toBase * (1f + 0.22f * Mathf.Sin(t / 0.15f * Mathf.PI));
                 yield return null;
             }
-            if (to != null) to.localScale = Vector3.one;
+            if (to != null) to.localScale = toBase;
         }
     }
 }

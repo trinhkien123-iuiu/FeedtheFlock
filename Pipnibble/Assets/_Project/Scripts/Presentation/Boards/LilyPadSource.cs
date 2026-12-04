@@ -26,6 +26,7 @@ namespace WTF.Presentation.Boards
         private Vector3 _last;
         private float _still;
         private bool _used;
+        internal bool UseWaterEffects { private get; set; } = true;
 
         private void OnEnable()
         {
@@ -50,7 +51,7 @@ namespace WTF.Presentation.Boards
                 var away = p - _live.transform.position;
                 if (new Vector2(away.x, away.z).magnitude > _leaveDistance || away.y > _leaveDistance)
                 {
-                    _live.Sink(away);
+                    _live.Sink(away, UseWaterEffects);
                     _live = null;
                 }
             }

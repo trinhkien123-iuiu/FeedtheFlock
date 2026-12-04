@@ -29,6 +29,9 @@ namespace WTF.UI
 
         private Action _onPrimary, _onSecondary, _onClose;
         private float _opened;
+        // cỡ đặt trên prefab (chỉnh tay) — anim nảy / đập nhân quanh cỡ này
+        private Vector3 _cardBase = Vector3.one, _heartBase = Vector3.one;
+        private bool _captured;
 
         public sealed class Request
         {
@@ -40,6 +43,7 @@ namespace WTF.UI
 
         private void Awake()
         {
+            Capture();
             Bind(_primary, () => Finish(_onPrimary));
             Bind(_secondary, () => Finish(_onSecondary));
             Bind(_close, () => Finish(_onClose));
@@ -72,11 +76,20 @@ namespace WTF.UI
             if (_heartCount != null) _heartCount.text = unlimited ? string.Empty : count.ToString();
         }
 
+        private void Capture()
+        {
+            if (_captured) return;
+            _captured = true;
+            if (_card != null) _cardBase = _card.localScale;
+            if (_heart != null) _heartBase = _heart.rectTransform.localScale;
+        }
+
         private void LateUpdate()
         {
+            Capture();
             var t = Time.unscaledTime - _opened;
-            if (_card != null) _card.localScale = Vector3.one * (1f - 0.35f * Mathf.Exp(-14f * t) * Mathf.Cos(t * 18f));
-            if (_heart != null) _heart.rectTransform.localScale = Vector3.one * (1f + 0.05f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 3.2f)), 6f));
+            if (_card != null) _card.localScale = _cardBase * (1f - 0.35f * Mathf.Exp(-14f * t) * Mathf.Cos(t * 18f));
+            if (_heart != null) _heart.rectTransform.localScale = _heartBase * (1f + 0.05f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 3.2f)), 6f));
         }
 
         private void Finish(Action action)

@@ -19,6 +19,26 @@ namespace WTF.Data.Config
             new Color32(0x8C, 0x58, 0x34, 0xFF), // 8 nâu
         };
 
+        [SerializeField] private Material _surfaceMaterial;
+        [SerializeField] private Color[] _rimColors;
+        [SerializeField] private Color[] _shadowTints;
+        [SerializeField, Range(0f, 1f)] private float _rimStrength;
+
+        public Material SurfaceMaterial => _surfaceMaterial;
+        public float RimStrength => _rimStrength;
+
+        public bool TryGetSurfaceColors(int colorId, out Color rim, out Color shadow)
+        {
+            rim = shadow = default;
+            if (_rimColors == null || _shadowTints == null ||
+                colorId < 0 || colorId >= _rimColors.Length || colorId >= _shadowTints.Length)
+                return false;
+
+            rim = _rimColors[colorId];
+            shadow = _shadowTints[colorId];
+            return true;
+        }
+
         public Color Get(int colorId) =>
             _colors.Length == 0 ? Color.magenta : _colors[Mathf.Clamp(colorId, 0, _colors.Length - 1)];
     }

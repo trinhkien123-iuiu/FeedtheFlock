@@ -27,6 +27,8 @@ namespace WTF.App
         [Header("Hiển thị")]
         [SerializeField] private BoardLayout _layout;
         [SerializeField] private BoardBuilder _board;
+        [SerializeField] private MeshRenderer _boardGround;
+        [SerializeField] private Material _specialGround;
         [SerializeField] private EventPlayer _player;
         [SerializeField] private TapInput _input;
         [SerializeField] private GameUI _ui;
@@ -64,12 +66,19 @@ namespace WTF.App
         [SerializeField] private int _rejectPulseMs = 40;
         [SerializeField] private int _rejectPulseAmp = 140;
 
+        [Header("Rung máy nghiền")]
+        [SerializeField, Min(1)] private int _grindContactMs = 28;
+        [SerializeField, Range(1, 255)] private int _grindContactAmp = 158;
+        [SerializeField, Min(1)] private int _grindTickMs = 14;
+        [SerializeField, Range(1, 255)] private int _grindTickAmp = 86;
+        private float _nextGrindHapticAt;
+
         [Header("Màn đặc biệt (ếch rơi)")]
         [Tooltip("Xu thưởng thêm khi thắng màn đặc biệt")]
         [SerializeField, Min(0)] private int _specialBonus = 30;
 
         [Header("Giữ tay trên bàn để tua nhanh")]
-        [SerializeField, Min(1f)] private float _fastScale = 1.4f;
+        [SerializeField, Min(1f)] private float _fastScale = 1.6f;
 
         [Header("Chờ trước khi hiện bảng kết quả (giây)")]
         [SerializeField, Min(0f)] private float _winDelay = 0.05f;
@@ -79,6 +88,15 @@ namespace WTF.App
         private bool _modal, _holding, _finale, _panelUp;
 
         private int _special = -1;
+        private Material _normalGround;
+        private WaterDrift _groundDrift;
+        private bool _normalGroundDrifts;
+        private Texture2D _specialGroundEdges;
+        private MaterialPropertyBlock _specialGroundProperties;
+        private static readonly int BoardEdgesId = Shader.PropertyToID("_BoardEdges");
+        private static readonly int GridXId = Shader.PropertyToID("_GridX");
+        private static readonly int GridYId = Shader.PropertyToID("_GridY");
+        private static readonly int GridSizeId = Shader.PropertyToID("_GridSize");
         public bool PlayingSpecial => _special >= 0;
 
         [Header("Ếch đội vương miện")]
@@ -97,6 +115,39 @@ namespace WTF.App
         public GameSession Session => _session;
         public int LevelIndex => _levelIndex;
         public int LevelCount => _levels != null ? _levels.Count : 0;
+
+        // ---- cho hướng dẫn (Onboarding)
+        /// <summary>Vừa nạp xong một ván (thường hoặc đặc biệt).</summary>
+        public event System.Action LevelStarted;
+        /// <summary>Thắng màn thường: trả true để bỏ bảng thắng (dạy chơi nối thẳng sang màn kế) — xong thì phát <see cref="WinChained"/>.</summary>
+        public System.Func<bool> WinChain;
+        public event System.Action WinChained;
+        /// <summary>Người chơi chạm hợp lệ một ô (đã vào luật).</summary>
+        public event System.Action<GridPos> PlayerTapped;
+        /// <summary>Lọc chạm (đang dắt tay thì chỉ cho chạm đúng ô); null = không lọc.</summary>
+        public System.Func<GridPos, bool> TapFilter { get; set; }
+        /// <summary>Người chơi bắt đầu (true) / thôi (false) giữ tay trên nền đất để tua nhanh.</summary>
+        public event System.Action<bool> HoldChanged;
+        public bool IsHoldingGround => _holding;
+        /// <summary>Ô này giữ được để tua không (nền đất ngoài bàn chơi).</summary>
+        public bool CanHoldAt(GridPos cell) => _session != null && _session.Board.IsBlocked(cell);
+        /// <summary>Số level hiển thị của ván đang chơi.</summary>
+        public int DisplayLevelNumber => _levels == null ? _levelIndex + 1
+            : _special >= 0 ? SpecialNumber() : _levels.DisplayNumber(_levelIndex + 1);
+
+        private int SpecialNumber() => _levels.SpecialDisplayNumber(_special, _levelIndex + 1);
+
+        /// <summary>Số màn (thường + đặc biệt) theo số Lv hiển thị — cho module Cheats.</summary>
+        public int DisplayCount => _levels != null ? _levels.DisplayCount : 0;
+
+        /// <summary>Nạp màn theo số Lv người chơi thấy (thường hoặc đặc biệt) — cho module Cheats.</summary>
+        public void LoadDisplay(int display)
+        {
+            if (_levels == null || !_levels.ResolveDisplay(display, out var levelIndex, out var special)) return;
+            if (special < 0) { LoadLevel(levelIndex); return; }
+            _progress.CurrentLevelIndex = levelIndex; // thắng màn đặc biệt xong là tới đúng level thường kế tiếp
+            LoadSpecial(special);
+        }
 
         // ---- cho module Cheats (WTF.Cheats)
         public GameConfig Config => _config;
@@ -123,11 +174,17 @@ namespace WTF.App
 
         private void Awake()
         {
+            if (_boardGround != null)
+            {
+                _normalGround = _boardGround.sharedMaterial;
+                _groundDrift = _boardGround.GetComponent<WaterDrift>();
+                _normalGroundDrifts = _groundDrift != null && _groundDrift.enabled;
+            }
             _lives = new LivesStore(_config);
             _input.Tapped += Tap;
             // chỉ đất thừa ngoài bàn chơi (ô bị chặn / ngoài lưới, tuỳ level) mới giữ để tua; ô trong bàn thì không
             _input.CanHold = cell => _session != null && _session.Board.IsBlocked(cell);
-            _input.HoldChanged += on => { _holding = on; ApplyTimeScale(); };
+            _input.HoldChanged += on => { _holding = on; ApplyTimeScale(); HoldChanged?.Invoke(on); };
             // thắng: về Home; chơi lại level: đi qua scene Loading rồi vào lại scene Game (level lưu trong ProgressStore)
             _ui.NextRequested += LeaveAfterWin;
             _ui.RetryRequested += Retry;
@@ -136,6 +193,8 @@ namespace WTF.App
             _ui.DefeatClosed += () => SceneFlow.Go(SceneFlow.Home);
             _combo = new ComboCounter(_comboWindow);
             _player.FrogFinished += OnFrogFinished;
+            _player.GrindStarted += OnGrindStarted;
+            _player.GrindTick += OnGrindTick;
             _player.CrownCollected += () => _crownBonus += _crowns.coins;
             if (_player.Celebration != null) _player.Celebration.FinaleStarted += () => { _finale = true; ApplyTimeScale(); _ui.ClearStage(); };
             _player.Mood += (frog, mood, important) => _ui.ShowEmote(frog.transform, frog.ColorId, frog.Tint, (int)mood, important);
@@ -151,6 +210,30 @@ namespace WTF.App
             _ui.MusicChanged += on => { _settings.MusicOn = on; ApplySettings(); };
             _ui.QuitRequested += () => ConfirmLeave("Quit level?", "Quit", () => SceneFlow.Go(SceneFlow.Home));
             ApplySettings();
+        }
+
+        private void OnDestroy()
+        {
+            if (_specialGroundEdges != null) Destroy(_specialGroundEdges);
+            if (_player == null) return;
+            _player.GrindStarted -= OnGrindStarted;
+            _player.GrindTick -= OnGrindTick;
+        }
+
+        private void OnGrindStarted()
+        {
+            if (!isActiveAndEnabled) return;
+            _haptics.Pulse(_grindContactMs, _grindContactAmp);
+            // The first grind tick can arrive in the same frame as contact.
+            _nextGrindHapticAt = Time.unscaledTime + Mathf.Max(0.06f, _grindContactMs / 1000f);
+        }
+
+        private void OnGrindTick()
+        {
+            if (!isActiveAndEnabled || Time.unscaledTime < _nextGrindHapticAt) return;
+            _haptics.Pulse(_grindTickMs, _grindTickAmp);
+            // Keep individual pulses distinct when hold-to-speed-up is active.
+            _nextGrindHapticAt = Time.unscaledTime + Mathf.Max(0.06f, _grindTickMs / 1000f);
         }
 
         private void ApplySettings()
@@ -170,10 +253,15 @@ namespace WTF.App
         }
 
         /// <summary>Popup mở thì dừng; đang giữ tay (và chưa tới đoạn kết màn / bảng kết quả) thì tua nhanh.</summary>
+        private static float _baseFixedDelta;
+
         private void ApplyTimeScale()
         {
             var fast = _holding && !_modal && !_finale && !_panelUp;
             Time.timeScale = _modal ? 0f : (fast ? _fastScale : 1f) * _cheatSpeed;
+            // tua nhanh: giãn bước vật lý theo tốc độ → số bước vật lý mỗi khung hình không tăng (hạt trong nồi là Rigidbody)
+            if (_baseFixedDelta <= 0f) _baseFixedDelta = Time.fixedDeltaTime;
+            Time.fixedDeltaTime = _baseFixedDelta * Mathf.Max(1f, Time.timeScale);
             _ui.ShowSpeed(fast, _fastScale);
         }
 
@@ -347,10 +435,14 @@ namespace WTF.App
 
         private void Begin(LevelAsset asset)
         {
+            var dryGround = PlayingSpecial && _boardGround != null && _specialGround != null;
+            if (_boardGround != null) _boardGround.sharedMaterial = dryGround ? _specialGround : _normalGround;
+            if (_groundDrift != null) _groundDrift.enabled = !dryGround && _normalGroundDrifts;
             _layout.SetLevelOffset(asset.Data.gridOffsetX);
             _session = new GameSession(asset.ToModel(), _config.ToRules());
+            if (dryGround) ApplySpecialGroundGrid(_session.Board);
             _board.Build(_session.Board);
-            _player.ResetLevel(_session);
+            _player.ResetLevel(_session, !dryGround);
             _crownBonus = 0;
             _player.Crown(_crowns.Pick(_session.Board, _levelIndex + 1));
             _resultShown = false;
@@ -366,16 +458,65 @@ namespace WTF.App
             if (_music != null) _music.Hold(false);
             if (_special >= 0)
             {
-                _ui.ShowPlaying(_levels.SpecialDisplayNumber(_special, _levelIndex + 1), true);
+                _ui.ShowPlaying(SpecialNumber(), true);
             }
             else
             {
                 _ui.ShowPlaying(_levels.DisplayNumber(_levelIndex + 1));
-                _ui.BeginTutorial(_levelIndex + 1);
                 var number = _levelIndex + 1;
                 if (!_settings.FeatureSeen(number) && _ui.TryShowFeature(number)) _settings.MarkFeatureSeen(number);
             }
             _player.Play(_session.Start());
+            LevelStarted?.Invoke();
+        }
+
+        private void ApplySpecialGroundGrid(Board board)
+        {
+            var width = board.Width;
+            var height = board.Height;
+            if (_specialGroundEdges == null || _specialGroundEdges.width != width || _specialGroundEdges.height != height)
+            {
+                if (_specialGroundEdges != null) Destroy(_specialGroundEdges);
+                _specialGroundEdges = new Texture2D(width, height, TextureFormat.RGBA32, false, true)
+                {
+                    name = "Special ground bank edges",
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp,
+                };
+            }
+
+            var edges = new Color32[width * height];
+            for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                if (board.IsBlocked(new GridPos(x, y))) continue;
+                edges[y * width + x] = new Color32(
+                    BankAt(x - 1, y), BankAt(x + 1, y),
+                    BankAt(x, y - 1), BankAt(x, y + 1));
+            }
+            _specialGroundEdges.SetPixels32(edges);
+            _specialGroundEdges.Apply(false);
+
+            var origin = _layout.Origin.worldToLocalMatrix;
+            var cellZero = _layout.Origin.InverseTransformPoint(_layout.CellToWorld(new GridPos(0, 0)));
+            var gridX = origin.GetRow(0) / _layout.CellSize;
+            var gridY = origin.GetRow(2) / _layout.CellSize;
+            gridX.w += 0.5f - cellZero.x / _layout.CellSize;
+            gridY.w += 0.5f - cellZero.z / _layout.CellSize;
+
+            _specialGroundProperties ??= new MaterialPropertyBlock();
+            _boardGround.GetPropertyBlock(_specialGroundProperties);
+            _specialGroundProperties.SetTexture(BoardEdgesId, _specialGroundEdges);
+            _specialGroundProperties.SetVector(GridXId, gridX);
+            _specialGroundProperties.SetVector(GridYId, gridY);
+            _specialGroundProperties.SetVector(GridSizeId, new Vector4(width, height, 1f / width, 1f / height));
+            _boardGround.SetPropertyBlock(_specialGroundProperties);
+
+            byte BankAt(int x, int y)
+            {
+                var cell = new GridPos(x, y);
+                return board.IsInside(cell) && board.IsBlocked(cell) ? (byte)255 : (byte)0;
+            }
         }
 
         /// <summary>Chạm một ô (từ input người chơi hoặc bot/test).</summary>
@@ -384,6 +525,7 @@ namespace WTF.App
             if (_session == null || _session.State != GameState.Playing || _ui.IsModalOpen) return;
             var target = _session.Board.GetAt(cell);
             if (target == null) return; // chạm ô trống: bỏ qua, không rung
+            if (TapFilter != null && !TapFilter(cell)) { _player.RejectTap(target.Id); return; } // đang dắt tay: chỉ chạm đúng vật được chỉ
             if (target.Kind == ObjectKind.Food && !target.Hidden && _player.FoodsWaiting >= _maxWaitingFood)
             {
                 // băng chuyền đã đủ khối chờ: đợi bớt một khối vào máy nghiền mới cho chạm tiếp
@@ -409,11 +551,13 @@ namespace WTF.App
             else
             {
                 _haptics.Pulse(_tapPulseMs, _tapPulseAmp);
-                _ui.AdvanceTutorial();
                 if (!_progress.MatchOpen) _progress.MatchOpen = true;
             }
             foreach (var e in events) if (e is GameLost lost) _loseReason = (int)lost.Reason;
+            // thắng là xong màn ngay (khỏi chờ diễn kết màn): tắt app lúc pháo hoa không bị tính bỏ dở → không mất tim
+            if (_session.State == GameState.Won) _progress.MatchOpen = false;
             _player.Play(events);
+            if (!rejected) PlayerTapped?.Invoke(cell);
             if (_session.State != GameState.Playing && !_resultShown) _result = StartCoroutine(ShowResultWhenIdle());
         }
 
@@ -441,6 +585,17 @@ namespace WTF.App
             if (_session.State == GameState.Won)
             {
                 var reward = _winCoins + _crownBonus;
+                if (_special < 0 && WinChain != null && WinChain())
+                {
+                    // dạy chơi nối màn: không hiện bảng thắng, App chuyển thẳng sang màn kế (mây chuyển cảnh)
+                    _progress.CurrentLevelIndex = _levelIndex + 1;
+                    _progress.AddCoins(reward);
+                    PlaySound(SoundId.Finish);
+                    if (_fireworkShow != null) _fireworkShow.Play();
+                    if (_player.Celebration != null) _player.Celebration.EndFinale(_stageFadeTime);
+                    WinChained?.Invoke();
+                    yield break;
+                }
                 if (_special >= 0)
                 {
                     reward += _specialBonus;

@@ -44,7 +44,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 40434db4a9116d34e9bc76eb561dca9d, type: 2}
   - {fileID: 11400000, guid: ebbea2c5ec1e3b5458b63938ff658b12, type: 2}
   _specials:
-  - afterLevel: 3
+  - afterLevel: 1
     level: {fileID: 11400000, guid: cfe8e6a8ad0614b44a782a4697fa8778, type: 2}
   - afterLevel: 6
     level: {fileID: 11400000, guid: 049e720623b332340ab8b10dc55d930a, type: 2}

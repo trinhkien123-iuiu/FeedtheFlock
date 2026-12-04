@@ -19,10 +19,29 @@ namespace WTF.UI
         [SerializeField] private Sprite[] _bannerSpritesByColor = Array.Empty<Sprite>();
         [SerializeField] private RectTransform _heading;
         [SerializeField] private RectTransform _headingParent;
+        [Tooltip("Vị trí dọc của banner (Well Done / thua) lúc đã bật xong — anim gốc chỉ cộng thêm quãng nảy quanh mốc này")]
+        [SerializeField] private float _headingY = -17f;
         [SerializeField] private RectTransform _reward;
         [SerializeField] private TMP_Text _rewardCount;
+        [Tooltip("Chồng xu thưởng — lớn dần mỗi khi một xu bay vào")]
         [SerializeField] private Image _rewardCoin;
         [SerializeField] private Image[] _flyingCoins = Array.Empty<Image>();
+        [Tooltip("Cỡ chồng xu lúc mới hiện (so với cỡ đặt trên prefab); đủ xu bay vào thì về 1")]
+        [SerializeField, Range(0.2f, 1f)] private float _pileStartScale = 0.6f;
+        [Tooltip("Độ nảy mỗi lần một xu rơi vào chồng")]
+        [SerializeField, Range(0f, 0.5f)] private float _pileBounce = 0.16f;
+        [Tooltip("Xu bay bắt đầu cách tâm chồng xu ngần này (đơn vị canvas)")]
+        [SerializeField, Min(0f)] private float _flyRadius = 200f;
+
+        [Header("Hào quang sau chồng xu")]
+        [Tooltip("Tia sáng toả tròn — xoay chậm")]
+        [SerializeField] private RectTransform _rays;
+        [SerializeField] private float _raysSpin = -18f;
+        [Tooltip("Quầng sáng — phập phồng nhẹ")]
+        [SerializeField] private RectTransform _glow;
+        [Tooltip("Lấp lánh quanh chồng xu — nhấp nháy lệch nhịp nhau")]
+        [SerializeField] private RectTransform[] _sparkles = Array.Empty<RectTransform>();
+        [SerializeField, Min(0.05f)] private float _auraFadeIn = 0.35f;
         [Tooltip("Dòng lý do (chỉ panel thua) — để trống nếu panel không cần")]
         [SerializeField] private TMP_Text _reasonLabel;
         [Tooltip("Chữ lý do theo thứ tự LoseReason: NoMoves, PotFull, SeatsFull (dòng đầu là lý do, dòng sau là lời nhắc nhẹ)")]
@@ -49,6 +68,10 @@ namespace WTF.UI
         private int _displayedCoins;
         private float _rewardElapsed;
         private Material _bannerMaterial;
+        private float _auraTime;
+        private Vector3 _raysBase = Vector3.one, _glowBase = Vector3.one;
+        private Vector3[] _sparkleBase;
+        private Vector3 _pileBase = Vector3.one, _flyBase = Vector3.one;
 
         private static readonly int SourceHue = Shader.PropertyToID("_SourceHue");
         private static readonly int HueShift = Shader.PropertyToID("_HueShift");
@@ -82,6 +105,10 @@ namespace WTF.UI
             if (_reward != null) _reward.gameObject.SetActive(false);
             _displayedCoins = -1;
             _rewardElapsed = 0f;
+            _auraTime = 0f;
+            CaptureAura();
+            ApplyAura(0f);
+            if (_rewardCoin != null) _rewardCoin.rectTransform.localScale = _pileBase * _pileStartScale;
             base.Show();
             foreach (var animator in GetComponentsInChildren<Animator>(true)) animator.speed = _animationSpeed;
         }
@@ -94,7 +121,7 @@ namespace WTF.UI
                 // Fit the inherited animation's travel into the glass card.
                 var position = _headingParent.anchoredPosition;
                 var travel = _heading.anchoredPosition.y;
-                position.y = -17f + travel * (0.12f - _headingParent.localScale.y);
+                position.y = _headingY + travel * (0.12f - _headingParent.localScale.y);
                 _headingParent.anchoredPosition = position;
             }
 
@@ -103,14 +130,64 @@ namespace WTF.UI
 
             if (_coins > 0 && _reward != null && (_rewardElapsed > 0f || headingScale >= .84f))
                 AnimateCoins();
+            if (_reward != null && _reward.gameObject.activeInHierarchy)
+            {
+                _auraTime += Time.unscaledDeltaTime;
+                ApplyAura(_auraTime);
+            }
+        }
+
+        /// <summary>Nhớ cỡ hào quang đặt trên prefab (chỉnh tay) trước khi diễn.</summary>
+        private void CaptureAura()
+        {
+            if (_sparkleBase != null) return;
+            if (_rewardCoin != null) _pileBase = _rewardCoin.rectTransform.localScale;
+            if (_flyingCoins.Length > 0 && _flyingCoins[0] != null) _flyBase = _flyingCoins[0].rectTransform.localScale;
+            if (_rays != null) _raysBase = _rays.localScale;
+            if (_glow != null) _glowBase = _glow.localScale;
+            _sparkleBase = new Vector3[_sparkles.Length];
+            for (var i = 0; i < _sparkles.Length; i++) _sparkleBase[i] = _sparkles[i] != null ? _sparkles[i].localScale : Vector3.one;
+        }
+
+        /// <summary>Hào quang: hiện dần + phóng ra khi chồng xu xuất hiện, tia sáng xoay chậm, quầng phập phồng, lấp lánh nhấp nháy.</summary>
+        private void ApplyAura(float time)
+        {
+            var k = Mathf.SmoothStep(0f, 1f, time / _auraFadeIn);
+            if (_rays != null)
+            {
+                _rays.localScale = _raysBase * Mathf.Lerp(.4f, 1f, k);
+                _rays.localEulerAngles = new Vector3(0f, 0f, time * _raysSpin);
+                SetAlpha(_rays, k);
+            }
+            if (_glow != null)
+            {
+                _glow.localScale = _glowBase * (Mathf.Lerp(.5f, 1f, k) * (1f + .06f * Mathf.Sin(time * 3f)));
+                SetAlpha(_glow, k);
+            }
+            for (var i = 0; i < _sparkles.Length; i++)
+            {
+                var sparkle = _sparkles[i];
+                if (sparkle == null) continue;
+                var phase = Mathf.Repeat(time * .8f + i * .37f, 1f);          // mỗi hạt một nhịp
+                var twinkle = Mathf.Sin(Mathf.PI * Mathf.Clamp01(phase / .5f));   // lóe lên rồi tắt, nghỉ nửa nhịp
+                sparkle.localScale = _sparkleBase[i] * (twinkle * k);
+                sparkle.localEulerAngles = new Vector3(0f, 0f, 45f * phase);
+            }
+        }
+
+        private static void SetAlpha(RectTransform target, float alpha)
+        {
+            var graphic = target.GetComponent<Graphic>();
+            if (graphic != null) graphic.canvasRenderer.SetAlpha(alpha);
         }
 
         private void AnimateCoins()
         {
-            const float duration = .8f;
-            if (_rewardElapsed >= duration) return;
-            _rewardElapsed = Mathf.Min(duration, _rewardElapsed + Time.unscaledDeltaTime);
-            var t = _rewardElapsed / duration;
+            const float duration = .8f;            // xu bay + số đếm
+            const float settle = duration + .2f;   // chờ nhịp nảy của xu cuối cùng xong
+            if (_rewardElapsed >= settle) return;
+            _rewardElapsed = Mathf.Min(settle, _rewardElapsed + Time.unscaledDeltaTime);
+            var t = Mathf.Min(1f, _rewardElapsed / duration);
             _reward.gameObject.SetActive(true);
             var count = t >= 1f ? _coins : Mathf.FloorToInt(_coins * t);
             if (_displayedCoins != count)
@@ -118,19 +195,29 @@ namespace WTF.UI
                 _displayedCoins = count;
                 _rewardCount.SetText("+{0:0}", (float)count);
             }
-            _rewardCoin.rectTransform.localScale = Vector3.one * (1f + .18f * Mathf.Sin(Mathf.PI * t));
+            var pile = _rewardCoin.rectTransform;
+            var landed = 0f;
+            var bounce = 0f;
             for (int i = 0; i < _flyingCoins.Length; i++)
             {
                 var fly = _flyingCoins[i];
                 var fraction = Mathf.Clamp01((t - i * .09f) / .57f);
                 fly.enabled = fraction > 0f && fraction < 1f;
                 var angle = (i + .7f) * Mathf.PI / _flyingCoins.Length;
-                var start = _rewardCoin.rectTransform.anchoredPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 126f;
+                var start = pile.anchoredPosition + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * _flyRadius;
                 var ease = fraction * fraction;
-                fly.rectTransform.anchoredPosition = Vector2.Lerp(start, _rewardCoin.rectTransform.anchoredPosition, ease);
+                fly.rectTransform.anchoredPosition = Vector2.Lerp(start, pile.anchoredPosition, ease);
                 fly.rectTransform.localEulerAngles = new Vector3(0f, 0f, 200f * ease);
-                fly.rectTransform.localScale = Vector3.one * Mathf.Lerp(.9f, .45f, ease);
+                fly.rectTransform.localScale = _flyBase * Mathf.Lerp(.9f, .45f, ease);
+                if (fraction < 1f) continue;
+                // xu rơi vào chồng: chồng to thêm một nấc và nảy lên
+                landed++;
+                var since = _rewardElapsed - (i * .09f + .57f) * duration;
+                if (since < .14f) bounce = Mathf.Max(bounce, Mathf.Sin(Mathf.PI * since / .14f));
             }
+            var grow = _flyingCoins.Length > 0 ? landed / _flyingCoins.Length : t;
+            var size = Mathf.Lerp(_pileStartScale, 1f, grow) * (1f + _pileBounce * bounce);
+            pile.localScale = Vector3.Scale(_pileBase, new Vector3(size * (1f + .35f * _pileBounce * bounce), size, 1f));   // nảy kiểu dẹt ra
         }
 
         public void SetFrogIcon(Sprite face)

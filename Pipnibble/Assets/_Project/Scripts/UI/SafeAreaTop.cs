@@ -13,30 +13,26 @@ namespace WTF.UI
         [SerializeField] private float _extra;
 
         private RectTransform _rect;
+        private Canvas _canvas;
         private Vector2 _base;
-        private Rect _applied;
-        private int _height;
+        private float _lastInset = float.NaN;
 
         private void Awake()
         {
             _rect = (RectTransform)transform;
+            _canvas = GetComponentInParent<Canvas>().rootCanvas;
             _base = _rect.anchoredPosition;
-            Apply();
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-            if (_applied != Screen.safeArea || _height != Screen.height) Apply();
-        }
-
-        private void Apply()
-        {
-            _applied = Screen.safeArea;
-            _height = Screen.height;
-            var canvas = GetComponentInParent<Canvas>();
-            var scale = canvas != null ? canvas.rootCanvas.scaleFactor : 1f;
-            var notch = Mathf.Max(0f, Screen.height - _applied.yMax) / Mathf.Max(0.01f, scale);
-            _rect.anchoredPosition = _base + Vector2.down * (notch + _extra);
+            var area = Screen.safeArea;
+            var scale = _canvas.scaleFactor;
+            if (area.height <= 0f || scale <= 0f) return;
+            var inset = Mathf.Max(0f, Screen.height - area.yMax) / scale + _extra;
+            if (Mathf.Approximately(inset, _lastInset)) return;
+            _rect.anchoredPosition = _base + Vector2.down * inset;
+            _lastInset = inset;
         }
     }
 }

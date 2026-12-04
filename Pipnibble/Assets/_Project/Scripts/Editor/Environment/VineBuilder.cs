@@ -60,9 +60,12 @@ namespace WTF.Editor
 
             var lily = new GameObject("LilyPad").transform;
             lily.SetParent(root.transform, false);
-            Part(lily, "Rim", padRim, rimMat, Vector3.zero, Vector3.one);
-            Part(lily, "Leaf", pad, leafMat, new Vector3(0f, 0.006f, 0f), Vector3.one);
-            Part(lily, "Veins", padVein, rimMat, new Vector3(0f, 0.024f, 0f), Vector3.one);
+            var lilyParts = new[]
+            {
+                Part(lily, "Rim", padRim, rimMat, Vector3.zero, Vector3.one),
+                Part(lily, "Leaf", pad, leafMat, new Vector3(0f, 0.006f, 0f), Vector3.one),
+                Part(lily, "Veins", padVein, rimMat, new Vector3(0f, 0.024f, 0f), Vector3.one),
+            };
             Part(lily, "Dew", ball, dropMat, new Vector3(-0.06f, 0.05f, 0.03f), new Vector3(0.055f, 0.045f, 0.055f));
 
             var small = new List<Transform>();
@@ -101,6 +104,10 @@ namespace WTF.Editor
                 path.GetArrayElementAtIndex(i).FindPropertyRelative("normal").vector3Value = nodes[i].Item2;
             }
             so.FindProperty("_stem").objectReferenceValue = stem.GetComponent<MeshFilter>();
+            var lilyRenderers = so.FindProperty("_lilyPadParts");
+            lilyRenderers.arraySize = lilyParts.Length;
+            for (var i = 0; i < lilyParts.Length; i++)
+                lilyRenderers.GetArrayElementAtIndex(i).objectReferenceValue = lilyParts[i].GetComponent<MeshRenderer>();
             var leaves = so.FindProperty("_leaves");
             var setup = new[] { (lily, 0f, 0f), (small[0], 0.40f, -72f), (small[1], 0.68f, 68f) };
             leaves.arraySize = setup.Length;

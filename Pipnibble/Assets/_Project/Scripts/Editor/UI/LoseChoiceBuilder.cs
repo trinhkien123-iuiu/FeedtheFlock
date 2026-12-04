@@ -83,8 +83,8 @@ namespace WTF.Editor
             try
             {
                 var parent = root.transform.Find("AnimationGRP");
-                Delete(parent, "GiveUpButton");
-                Delete(parent, "ReviveButton");
+                // đã dựng rồi thì giữ nguyên (vị trí / cỡ chỉnh tay trên prefab) — muốn dựng lại thì xoá hai nút trước
+                if (parent.Find("GiveUpButton") != null && parent.Find("ReviveButton") != null) return;
                 var card = dialog.transform.Find("Card");
 
                 var revive = Clone(card.Find("Primary"), parent, "ReviveButton", new Vector2(250f, -430f), new Vector2(470f, 200f));
@@ -127,6 +127,8 @@ namespace WTF.Editor
         // ------------------------------------------------------------ panel Thất bại
         private static void BuildDefeat(GameObject dialog, GameObject heartLoss)
         {
+            // đã có prefab thì giữ nguyên (chỉnh tay) — muốn dựng lại thì xoá prefab trước
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(DefeatPath) != null) return;
             var root = new GameObject("DefeatPanel", typeof(RectTransform), typeof(CanvasGroup), typeof(DefeatView));
             try
             {

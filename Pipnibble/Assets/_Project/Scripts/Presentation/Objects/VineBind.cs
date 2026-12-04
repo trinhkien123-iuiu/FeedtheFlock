@@ -33,6 +33,7 @@ namespace WTF.Presentation.Objects
         [SerializeField] private Node[] _path = new Node[0];
         [SerializeField] private MeshFilter _stem;
         [SerializeField] private Leaf[] _leaves = new Leaf[0];
+        [SerializeField] private MeshRenderer[] _lilyPadParts = Array.Empty<MeshRenderer>();
 
         [Header("Giọt sương")]
         [Tooltip("Các giọt đặt sẵn trên lá; mỗi dây bật ngẫu nhiên")]
@@ -74,6 +75,28 @@ namespace WTF.Presentation.Objects
         private float _mirror = 1f;
         private bool _ready;
         private bool _destroyWhenGone;
+        private bool _useWaterEffects = true;
+
+        public void SetTipDecoration(bool onWater, GameObject flowerPrefab)
+        {
+            _useWaterEffects = onWater;
+            if (_leaves.Length == 0 || _leaves[0]?.transform == null) return;
+            var tip = _leaves[0].transform;
+            foreach (var part in _lilyPadParts)
+                if (part != null) part.enabled = onWater;
+
+            if (onWater)
+            {
+                tip.localScale *= 0.65f;
+                return;
+            }
+            if (flowerPrefab == null) return;
+
+            // The tip leaf already follows the vine and folds away as it retracts.
+            var flower = Instantiate(flowerPrefab, tip, false).transform;
+            flower.localPosition = new Vector3(0.025f, 0.044f, 0.04f);
+            flower.localScale *= 0.36f;
+        }
 
         private void Prepare()
         {
@@ -185,7 +208,7 @@ namespace WTF.Presentation.Objects
             _progress = Mathf.MoveTowards(_progress, _target, Time.deltaTime / duration);
             Apply(Mathf.Sin(_progress * Mathf.PI));
             if (_progress < 1f) return;
-            if (_ripple != null) StartCoroutine(Splash());
+            if (_useWaterEffects && _ripple != null) StartCoroutine(Splash());
             else if (_destroyWhenGone) Destroy(gameObject);
         }
 

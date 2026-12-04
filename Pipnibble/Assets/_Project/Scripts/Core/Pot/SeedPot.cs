@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace WTF.Core.Pot
 {
-    /// <summary>Nồi hạt: giữ số đơn vị hạt theo màu, giới hạn bởi sức chứa (n/12 trên HUD).</summary>
+    /// <summary>Nồi hạt: giữ số đơn vị hạt theo màu, giới hạn bởi sức chứa (HUD hiện theo khối: n/6).</summary>
     public sealed class SeedPot
     {
         private readonly SortedDictionary<int, int> _units = new SortedDictionary<int, int>();

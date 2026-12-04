@@ -4850,6 +4850,8 @@ MonoBehaviour:
   _wobbleSpeed: 2.2
   _vinePrefab: {fileID: 1280479341467821355, guid: e30e969b0cf68604db1ca333270e8a76,
     type: 3}
+  _vineFlowerPrefab: {fileID: 4982819172641530624, guid: ca264320a97669648978649b5ac74dd7,
+    type: 3}
 --- !u!114 &1692147737732747471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4863,7 +4865,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _wake: {fileID: 6582708240819510204, guid: 05948ab5e99d90e44b2836473b969e7a, type: 3}
-  _ring: {fileID: 1402885836696650771, guid: b7ccd78542bd6e14caab811188000688, type: 3}
+  _ring: {fileID: 0}
   _wakeScale: 1.25
   _dryOnly:
   - {fileID: 1630797288846170758}

@@ -25,6 +25,10 @@ namespace WTF.UI
 
         private CanvasGroup _group;
         private Coroutine _play;
+        // cỡ / vị trí đặt trên prefab (chỉnh tay) — anim chỉ cộng / nhân quanh mốc này
+        private Vector3 _rootBase;
+        private Vector2 _leftHome, _rightHome;
+        private bool _captured;
 
         /// <summary>Thời gian từ lúc bắt đầu tới khi tan hẳn.</summary>
         public float Duration => _popTime + _shakeTime + _fallTime;
@@ -42,6 +46,13 @@ namespace WTF.UI
 
         private IEnumerator Run(int left, Action onBreak)
         {
+            if (!_captured)
+            {
+                _captured = true;
+                _rootBase = _root.localScale;
+                _leftHome = _left.rectTransform.anchoredPosition;
+                _rightHome = _right.rectTransform.anchoredPosition;
+            }
             Group.blocksRaycasts = false;
             Group.alpha = 1f;
             _whole.enabled = true;
@@ -52,15 +63,15 @@ namespace WTF.UI
             for (var t = 0f; t < _popTime; t += Time.unscaledDeltaTime)
             {
                 var k = t / _popTime;
-                _root.localScale = Vector3.one * (k < 0.7f ? Mathf.Lerp(0f, 1.2f, k / 0.7f) : Mathf.Lerp(1.2f, 1f, (k - 0.7f) / 0.3f));
+                _root.localScale = _rootBase * (k < 0.7f ? Mathf.Lerp(0f, 1.2f, k / 0.7f) : Mathf.Lerp(1.2f, 1f, (k - 0.7f) / 0.3f));
                 yield return null;
             }
-            _root.localScale = Vector3.one;
+            _root.localScale = _rootBase;
             for (var t = 0f; t < _shakeTime; t += Time.unscaledDeltaTime)
             {
                 var k = t / _shakeTime;
                 _root.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(t * 60f) * 12f * k);
-                _root.localScale = Vector3.one * (1f + 0.12f * k);
+                _root.localScale = _rootBase * (1f + 0.12f * k);
                 yield return null;
             }
             _root.localEulerAngles = Vector3.zero;
@@ -72,25 +83,25 @@ namespace WTF.UI
             for (var t = 0f; t < _fallTime; t += Time.unscaledDeltaTime)
             {
                 var k = t / _fallTime;
-                Half(_left.rectTransform, -1f, k);
-                Half(_right.rectTransform, 1f, k);
-                _root.localScale = Vector3.one * Mathf.Lerp(1.12f, 1f, k * 4f);
+                Half(_left.rectTransform, _leftHome, -1f, k);
+                Half(_right.rectTransform, _rightHome, 1f, k);
+                _root.localScale = _rootBase * Mathf.Lerp(1.12f, 1f, k * 4f);
                 _minus.alpha = Mathf.Clamp01(k * 6f) * (1f - Mathf.InverseLerp(0.7f, 1f, k));
                 _minus.rectTransform.anchoredPosition = home + Vector2.up * (160f * (1f - (1f - k) * (1f - k)));
                 Group.alpha = 1f - Mathf.InverseLerp(0.75f, 1f, k);
                 yield return null;
             }
             _minus.rectTransform.anchoredPosition = home;
-            Half(_left.rectTransform, -1f, 0f);
-            Half(_right.rectTransform, 1f, 0f);
+            Half(_left.rectTransform, _leftHome, -1f, 0f);
+            Half(_right.rectTransform, _rightHome, 1f, 0f);
             Group.alpha = 0f;
             _play = null;
             gameObject.SetActive(false);
         }
 
-        private static void Half(RectTransform half, float side, float k)
+        private static void Half(RectTransform half, Vector2 home, float side, float k)
         {
-            half.anchoredPosition = new Vector2(side * 190f * k, 90f * k - 520f * k * k);
+            half.anchoredPosition = home + new Vector2(side * 190f * k, 90f * k - 520f * k * k);
             half.localEulerAngles = new Vector3(0f, 0f, -side * 55f * k);
         }
     }

@@ -5,9 +5,34 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+#if UNITY_ANDROID
+using System.Xml.Linq;
+using UnityEditor.Android;
+#endif
 
 namespace WTF.Editor
 {
+#if UNITY_ANDROID
+    internal sealed class AndroidVibrationPermission : IPostGenerateGradleAndroidProject
+    {
+        public int callbackOrder => 0;
+
+        public void OnPostGenerateGradleAndroidProject(string path)
+        {
+            var manifestPath = Path.Combine(path, "src", "main", "AndroidManifest.xml");
+            var document = XDocument.Load(manifestPath, LoadOptions.PreserveWhitespace);
+            var manifest = document.Root;
+            XNamespace android = "http://schemas.android.com/apk/res/android";
+            const string permission = "android.permission.VIBRATE";
+            if (manifest.Elements("uses-permission").Any(element => (string)element.Attribute(android + "name") == permission))
+                return;
+
+            manifest.AddFirst(new XElement("uses-permission", new XAttribute(android + "name", permission)));
+            document.Save(manifestPath);
+        }
+    }
+#endif
+
     /// <summary>
     /// Menu WTF/Build/Android APK (thử máy) và Android AAB (đưa lên Google Play). Ra ở thư mục Builds/ cạnh Assets;
     /// báo cáo dung lượng ghi vào Builds/build-report.txt.

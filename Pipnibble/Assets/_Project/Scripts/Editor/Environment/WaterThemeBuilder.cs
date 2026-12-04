@@ -47,7 +47,7 @@ namespace WTF.Editor
                     if (added)
                     {
                         so.FindProperty("_wake").objectReferenceValue = wake.GetComponent<ParticleSystem>();
-                        so.FindProperty("_ring").objectReferenceValue = ring;
+                        so.FindProperty("_ring").objectReferenceValue = path == AssetPaths.FoodPrefab ? null : ring;
                         so.FindProperty("_wakeScale").floatValue = 1.25f;
                         so.FindProperty("_zone").vector2Value = new Vector2(-3f, 13.45f); // z > 13.45 là dốc lên băng chuyền
                     }

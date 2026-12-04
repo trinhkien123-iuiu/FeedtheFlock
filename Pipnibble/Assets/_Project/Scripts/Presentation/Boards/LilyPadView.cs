@@ -44,6 +44,7 @@ namespace WTF.Presentation.Boards
         private Quaternion _rotation;
         private float _age, _sinking = -1f, _seed;
         private Vector3 _tiltAxis = Vector3.right;
+        private bool _useWaterEffects = true;
 
         private void Awake()
         {
@@ -58,13 +59,14 @@ namespace WTF.Presentation.Boards
         }
 
         /// <summary>Ếch rời lá: chìm xuống rồi tự huỷ. <paramref name="away"/> = hướng ếch đi (mép phía đó chìm trước).</summary>
-        public void Sink(Vector3 away)
+        public void Sink(Vector3 away, bool useWaterEffects = true)
         {
             if (_sinking >= 0f) return;
             _sinking = 0f;
+            _useWaterEffects = useWaterEffects;
             away.y = 0f;
             if (away.sqrMagnitude > 1e-4f) _tiltAxis = Vector3.Cross(Vector3.up, away.normalized);
-            if (_splash != null) _splash.Play();
+            if (_useWaterEffects && _splash != null) _splash.Play();
             if (_sound == null) _sound = FindObjectOfType<SoundPlayer>();
             if (_sound != null) _sound.Play(SoundId.PadSink, Random.Range(_soundPitch.x, _soundPitch.y));
         }
@@ -98,7 +100,7 @@ namespace WTF.Presentation.Boards
             if (s >= 1f) _leafRenderer.enabled = false;
 
             var done = s >= 1f;
-            for (var i = 0; i < _ripples.Length; i++)
+            for (var i = 0; _useWaterEffects && i < _ripples.Length; i++)
             {
                 var r = _ripples[i];
                 var p = (_sinking - 0.08f - i * _rippleDelay) / _rippleTime;

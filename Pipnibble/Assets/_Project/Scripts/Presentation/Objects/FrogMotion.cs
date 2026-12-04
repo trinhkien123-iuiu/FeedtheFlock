@@ -132,12 +132,20 @@ namespace WTF.Presentation.Objects
         private bool _shut;     // vừa ngậm (đang bẹp người)
         private bool _faceGape;
         private float _chewLeft;
-        private Vector3[] _cheekBase = Array.Empty<Vector3>();
+        private MeshFilter _faceSkin;
+        private Mesh _restSkin, _eatingSkin;
+        private Vector3[] _restVertices, _puffOffsets, _vertices;
+        private Vector3[] _restNormals, _fullNormals, _normals;
+        private Vector3[] _blushRest, _blushTravel;
+        private float _lastPuff;
         private bool _ready;
         private bool _leftBoard;
         private float _size = -1f;
         private bool _gaping;
         private float _gapeTime = 99f;     // thời gian từ lúc bật há / ngậm (cho nảy)
+
+        /// <summary>Đứng yên (ếch xem trước trong ống nhả đồ): vẫn ngả về camera như ếch ngoài bàn, nhưng không thở, không ngó nghiêng.</summary>
+        public bool Still { get; set; }
 
         private void Awake() => Capture();
 
@@ -155,8 +163,7 @@ namespace WTF.Presentation.Objects
                 _pivot = transform.InverseTransformPoint(b.center);
             }
             else _pivot = _basePos;
-            _cheekBase = new Vector3[_cheeks.Length];
-            for (var i = 0; i < _cheeks.Length; i++) if (_cheeks[i] != null) _cheekBase[i] = _cheeks[i].localScale;
+            _faceSkin = _model.Find("Body")?.GetComponent<MeshFilter>();
             SetLids(false);
             SetMouthOpen(false);
             _ready = true;
@@ -260,6 +267,7 @@ namespace WTF.Presentation.Objects
                 }
             }
 
+            if (Still) { squash = 0f; yaw = 0f; lift = 0f; }   // xem trước trong ống: giữ dáng ngả về camera, không thở / ngó
             UpdateBite(dt);
             if (_shut) squash += _biteSquash * Mathf.Sin(Mathf.Clamp01((_bite - _shutAt) / Mathf.Max(0.01f, _shutHold)) * Mathf.PI);
 
@@ -332,7 +340,8 @@ namespace WTF.Presentation.Objects
                 else
                 {
                     if (_gaping) { SetMouthOpen(false); _chewLeft = _chewTime; }   // ngoạm vào: ngậm lại, nhai
-                    _dip = _biteDip * (1f - Smooth((_bite - _shutAt) / up));
+                    var recovery = Mathf.Clamp01((_bite - _shutAt) / up);
+                    _dip = _biteDip * (1f - Smooth(recovery / 0.42f) - 0.38f * Mathf.Sin(Mathf.PI * recovery));
                     _shut = _bite < _shutAt + _shutHold;
                     if (_bite >= _biteTime) _bite = -1f;
                 }
@@ -362,15 +371,82 @@ namespace WTF.Presentation.Objects
         /// <summary>Má phồng khi nhai, nhịp nhàng theo nhai, xẹp dần khi hết thời gian nhai.</summary>
         private void UpdateCheeks()
         {
-            var env = _shut ? 1f : Mathf.Clamp01(_chewLeft / Mathf.Max(0.01f, _chewTime * 0.3f));
-            var beat = 0.75f + 0.25f * Mathf.Abs(Mathf.Sin(Time.time * _chewHz * Mathf.PI));
-            SetCheeks(env * beat);
+            var age = _chewTime - _chewLeft;
+            var inflate = Smooth(age / 0.055f);
+            var release = Smooth(_chewLeft / Mathf.Max(0.01f, _chewTime * 0.65f));
+            var beat = 0.94f + 0.06f * Mathf.Cos(age * _chewHz * Mathf.PI * 2f);
+            SetCheeks(inflate * release * beat);
+        }
+
+        // In Model space the lips face +Z. Fade the bulge before it reaches the eyes,
+        // centre of the mouth and back of the head.
+        private Vector3 CheekOffset(Vector3 p)
+        {
+            float x = Mathf.Abs(p.x);
+            var region = new Vector3((x - 0.34f) / 0.34f, (p.y - 0.63f) / 0.31f, (p.z - 0.29f) / 0.37f);
+            float weight = Smooth(1f - region.sqrMagnitude) * Smooth(x / 0.18f);
+            return new Vector3(Mathf.Sign(p.x) * 0.15f, 0.008f, 0.09f) * (weight * _cheekPuff);
+        }
+
+        private void PrepareCheeks()
+        {
+            _restSkin = _faceSkin.sharedMesh;
+            _eatingSkin = Instantiate(_restSkin);
+            _eatingSkin.MarkDynamic();
+            _restVertices = _restSkin.vertices;
+            _restNormals = _restSkin.normals;
+            _vertices = new Vector3[_restVertices.Length];
+            _puffOffsets = new Vector3[_vertices.Length];
+            _normals = new Vector3[_vertices.Length];
+            var skinToModel = _model.worldToLocalMatrix * _faceSkin.transform.localToWorldMatrix;
+            var modelToSkin = skinToModel.inverse;
+            for (int i = 0; i < _vertices.Length; i++)
+            {
+                _puffOffsets[i] = modelToSkin.MultiplyVector(CheekOffset(skinToModel.MultiplyPoint3x4(_restVertices[i])));
+                _vertices[i] = _restVertices[i] + _puffOffsets[i];
+            }
+            _eatingSkin.vertices = _vertices;
+            _eatingSkin.RecalculateNormals();
+            _fullNormals = _eatingSkin.normals;
+            _eatingSkin.RecalculateBounds();
+            _blushRest = new Vector3[_cheeks.Length];
+            _blushTravel = new Vector3[_cheeks.Length];
+            for (int i = 0; i < _cheeks.Length; i++)
+            {
+                var blush = _cheeks[i];
+                if (!blush) continue;
+                _blushRest[i] = blush.localPosition;
+                var center = blush.GetComponent<MeshFilter>().sharedMesh.bounds.center;
+                var offset = CheekOffset(_model.InverseTransformPoint(blush.TransformPoint(center)));
+                _blushTravel[i] = blush.parent.InverseTransformVector(_model.TransformVector(offset));
+            }
         }
 
         private void SetCheeks(float puff)
         {
-            for (var i = 0; i < _cheeks.Length; i++)
-                if (_cheeks[i] != null) _cheeks[i].localScale = _cheekBase[i] * (1f + _cheekPuff * puff);
+            if (Mathf.Approximately(puff, _lastPuff) || !_faceSkin) return;
+            if (!_eatingSkin) PrepareCheeks();
+            for (int i = 0; i < _cheeks.Length; i++)
+                if (_cheeks[i]) _cheeks[i].localPosition = _blushRest[i] + _blushTravel[i] * puff;
+
+            if (puff > 0f)
+            {
+                for (int i = 0; i < _vertices.Length; i++)
+                {
+                    _vertices[i] = _restVertices[i] + _puffOffsets[i] * puff;
+                    _normals[i] = Vector3.LerpUnclamped(_restNormals[i], _fullNormals[i], puff);
+                }
+                _eatingSkin.vertices = _vertices;
+                _eatingSkin.normals = _normals;
+                if (_faceSkin.sharedMesh != _eatingSkin) _faceSkin.sharedMesh = _eatingSkin;
+            }
+            else _faceSkin.sharedMesh = _restSkin;
+            _lastPuff = puff;
+        }
+
+        private void OnDestroy()
+        {
+            if (_eatingSkin) Destroy(_eatingSkin);
         }
     }
 }

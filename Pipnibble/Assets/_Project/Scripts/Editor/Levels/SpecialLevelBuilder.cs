@@ -28,6 +28,7 @@ namespace WTF.Editor
             public int AfterLevel;
             public int Columns, Rows;   // ma trận khối, sát mép trên của bàn
             public int Colors;
+            public bool FillBottomRow;
             public float MinWin, MaxWin; // tỉ lệ bot thường thắng
             public float MinCareful;     // bot biết mẹo phải thắng ít nhất ngần này
             public float Mix = -0.5f;    // 0 = khối xếp đúng thứ tự ếch rơi, ±1 = xáo hẳn, âm = ngược thứ tự
@@ -46,7 +47,7 @@ namespace WTF.Editor
         // cơ chế chỉ xuất hiện sau khi level thường đã giới thiệu: hòm (4), giếng (10), thang máy (13)
         private static readonly Design[] Designs =
         {
-            new Design { Name = "Special_01", AfterLevel = 3, Columns = 4, Rows = 4, Colors = 4, Mix = -0.3f, MinWin = 0.88f, MaxWin = 1f, MinCareful = 0.95f },
+            new Design { Name = "Special_01", AfterLevel = 1, Columns = 4, Rows = 4, Colors = 4, FillBottomRow = true, Mix = -0.3f, MinWin = 0.88f, MaxWin = 1f, MinCareful = 0.95f },
             new Design { Name = "Special_02", AfterLevel = 6, Columns = 5, Rows = 4, Colors = 5, Chests = 0.35f, MinWin = 0.8f, MaxWin = 0.97f, MinCareful = 0.92f },
             new Design { Name = "Special_03", AfterLevel = 9, Columns = 6, Rows = 4, Colors = 5, Walls = 2, Chests = 0.25f, MinWin = 0.72f, MaxWin = 0.95f, MinCareful = 0.9f },
             new Design { Name = "Special_04", AfterLevel = 12, Columns = 5, Rows = 4, Colors = 5, Wells = 1, WellQueue = 4, MinWin = 0.65f, MaxWin = 0.92f, MinCareful = 0.88f },
@@ -147,7 +148,7 @@ namespace WTF.Editor
             var json = new LevelJson
             {
                 levelName = d.Name, levelIndex = 0, width = width, height = height,
-                playableWidth = d.Columns, playableHeight = d.Rows + 1,
+                playableWidth = d.Columns, playableHeight = d.FillBottomRow ? d.Rows : d.Rows + 1,
                 gridOffsetX = -1.5f + (d.Columns % 2 == 0 ? 0.5f : 0f),
             };
             var corridor = d.Opening > 0 ? d.Corridor : 0;
@@ -186,7 +187,8 @@ namespace WTF.Editor
                     var inMatrix = cols.Contains(x) && y >= bottom && y <= top;
                     var inFunnel = y > top && x >= openLeft && x < openLeft + d.Opening && cols.Contains(x);
                     var open = d.Opening > 0 ? inMatrix || inFunnel : cols.Contains(x) && y >= bottom;
-                    if (!open || walls.Contains((x, y))) json.blockedCells.Add(new CellData(x, y));
+                    if (!open || (d.FillBottomRow && y == bottom) || walls.Contains((x, y)))
+                        json.blockedCells.Add(new CellData(x, y));
                 }
 
             var frogs = d.Foods / 2;

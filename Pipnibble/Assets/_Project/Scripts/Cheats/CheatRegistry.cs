@@ -27,22 +27,16 @@ namespace WTF.Cheats
             var progress = new ProgressStore();
             var lives = new LivesStore(game.Config);
 
+            // đi theo số Lv người chơi thấy: màn ếch tự rơi nằm xen giữa các level thường (vd Lv2)
             Add(new CheatItem
             {
                 group = GroupLevel, label = "Go to level", kind = CheatKind.Stepper,
-                initial = () => game.LevelIndex + 1, min = 1, max = Mathf.Max(1, game.LevelCount),
-                go = n => game.LoadLevel(n - 1),
+                initial = () => game.DisplayLevelNumber, min = 1, max = Mathf.Max(1, game.DisplayCount),
+                go = n => game.LoadDisplay(n),
             });
-            if (game.SpecialCount > 0)
-                Add(new CheatItem
-                {
-                    group = GroupLevel, label = "Play special level", kind = CheatKind.Stepper,
-                    initial = () => Mathf.Max(0, game.SpecialIndex) + 1, min = 1, max = game.SpecialCount,
-                    go = n => game.LoadSpecial(n - 1),
-                });
             Add(Btn(GroupLevel, "Restart level", () => { if (game.PlayingSpecial) game.LoadSpecial(game.SpecialIndex); else game.LoadLevel(game.LevelIndex); }));
-            Add(Btn(GroupLevel, "Previous level", () => game.LoadLevel(Mathf.Max(0, game.LevelIndex - 1))));
-            Add(Btn(GroupLevel, "Next level", () => game.LoadLevel(Mathf.Min(game.LevelCount - 1, game.LevelIndex + 1))));
+            Add(Btn(GroupLevel, "Previous level", () => game.LoadDisplay(Mathf.Max(1, game.DisplayLevelNumber - 1))));
+            Add(Btn(GroupLevel, "Next level", () => game.LoadDisplay(Mathf.Min(game.DisplayCount, game.DisplayLevelNumber + 1))));
             Add(Btn(GroupLevel, "WIN now", () => game.CheatEnd(true)));
             Add(Btn(GroupLevel, "LOSE now (revive / give up)", () => game.CheatEnd(false)));
 

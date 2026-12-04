@@ -133,7 +133,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 1
   m_Constraints: 0
-  m_CollisionDetection: 3
+  m_CollisionDetection: 0
 --- !u!114 &571993969160814494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -146,3 +146,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b77e945c1b7c2534c9bf8697533b7b95, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _tinted: []
+  _uprightOnLand: 0
+  _uprightTime: 0.18
+  _faceCamera: 0
+  _faceJitter: 35

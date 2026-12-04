@@ -18,7 +18,7 @@ MonoBehaviour:
     width: 15
     height: 13
     playableWidth: 4
-    playableHeight: 5
+    playableHeight: 4
     baseWallLeft: 0
     baseWallRight: 0
     baseWallBottom: 0
@@ -170,6 +170,8 @@ MonoBehaviour:
     - x: 5
       y: 6
     - x: 5
+      y: 7
+    - x: 5
       y: 12
     - x: 6
       y: 0
@@ -185,6 +187,8 @@ MonoBehaviour:
       y: 5
     - x: 6
       y: 6
+    - x: 6
+      y: 7
     - x: 7
       y: 0
     - x: 7
@@ -199,6 +203,8 @@ MonoBehaviour:
       y: 5
     - x: 7
       y: 6
+    - x: 7
+      y: 7
     - x: 8
       y: 0
     - x: 8
@@ -213,6 +219,8 @@ MonoBehaviour:
       y: 5
     - x: 8
       y: 6
+    - x: 8
+      y: 7
     - x: 8
       y: 12
     - x: 9
